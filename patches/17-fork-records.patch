@@ -1,9 +1,9 @@
 diff --git a/.avx1/PATCHES.json b/.avx1/PATCHES.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..2e6224cf011062390701a26ba1acb3b4cbb0ee70
+index 0000000000000000000000000000000000000000..d221010cf9dc4e3fa31bec4a579d074ec811838b
 --- /dev/null
 +++ b/.avx1/PATCHES.json
-@@ -0,0 +1,285 @@
+@@ -0,0 +1,300 @@
 +[
 +  {
 +    "id": "WEB-001",
@@ -287,6 +287,21 @@ index 0000000000000000000000000000000000000000..2e6224cf011062390701a26ba1acb3b4
 +    "id": "AVX1-RESOLVED-AUDIT",
 +    "description": "Audit every resolved third-party distribution with strict pinned requirements, including transitive dependencies. Identify the source-built local application separately and verify its source version, rather than requiring an unpublished upstream development version on PyPI. Unknown/skipped libraries and inventory differences still block publication.",
 +    "verification": "Two metadata-inventory cases and three applicability-policy cases pass. Full resolved audit and packaged browser proof remain mandatory CI gates."
++  },
++  {
++    "id": "WEB-35096",
++    "description": "Store Windows speech request metadata and transcripts as UTF-8.",
++    "url": "https://github.com/open-webui/open-webui/pull/35096"
++  },
++  {
++    "id": "WEB-35241",
++    "description": "Remove one unused full-history copy per send. Preserve the later snapshot used by the request.",
++    "url": "https://github.com/open-webui/open-webui/pull/35241"
++  },
++  {
++    "id": "WEB-35209",
++    "description": "Skip artifact parsing for replies without a code fence or tag, and skip details removal when no details tag is present.",
++    "url": "https://github.com/open-webui/open-webui/pull/35209"
 +  }
 +]
 diff --git a/.avx1/measurements/latest.json b/.avx1/measurements/latest.json

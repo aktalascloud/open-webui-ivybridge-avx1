@@ -484,7 +484,7 @@ index 2ce450eab2aa1d8c5db8eb2eda74a9dc5582da96..bcfe0ad06ef3db4816aaea6859aa0b05
  
      form_data.access_grants = await filter_allowed_access_grants(
 diff --git a/backend/open_webui/routers/openai.py b/backend/open_webui/routers/openai.py
-index 76a4507b49d79f2453214d6be2fb17a5e159fa1f..9c55cd64628052166f1b0480dac29c70ffed9831 100644
+index 76a4507b49d79f2453214d6be2fb17a5e159fa1f..338709409bac973da0b3d90e30bdcf47a65041a2 100644
 --- a/backend/open_webui/routers/openai.py
 +++ b/backend/open_webui/routers/openai.py
 @@ -2,6 +2,8 @@ from __future__ import annotations
@@ -546,6 +546,15 @@ index 76a4507b49d79f2453214d6be2fb17a5e159fa1f..9c55cd64628052166f1b0480dac29c70
  
      headers, cookies = await get_headers_and_cookies(request, url, key, api_config, user=user)
  
+@@ -602,7 +615,7 @@ async def speech(request: Request, user=Depends(get_verified_user)):
+                 async for chunk in r.content.iter_chunked(8192):
+                     await f.write(chunk)
+ 
+-            async with aiofiles.open(file_body_path, 'w') as f:
++            async with aiofiles.open(file_body_path, 'w', encoding='utf-8') as f:
+                 await f.write(JSONCodec.dumps(JSONCodec.loads(body.decode('utf-8'))))
+ 
+             # Return the saved file
 @@ -1459,7 +1472,10 @@ async def generate_chat_completion(
      if not await Config.get('openai.enable'):
          raise HTTPException(status_code=503, detail='OpenAI API is disabled')
@@ -673,7 +682,7 @@ index 374b5b49045e33e6727b31a1f3ac41b9511d845d..28e3e7d766814cce91884e45df5745c4
  
  from open_webui.utils.json_codec import JSONCodec
 diff --git a/src/lib/components/chat/Chat.svelte b/src/lib/components/chat/Chat.svelte
-index 7eec01e380df1d055f3d492d463078f42931b0c4..bb59f8990e32442b755edbfe168e6511a22f22b2 100644
+index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea6e385e20 100644
 --- a/src/lib/components/chat/Chat.svelte
 +++ b/src/lib/components/chat/Chat.svelte
 @@ -1,4 +1,6 @@
@@ -683,6 +692,15 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..bb59f8990e32442b755edbfe168e6511
  	import { getTerminalServers } from '$lib/apis/terminal';
  	import { resolveToolApprovalMode } from '$lib/utils/toolPermissions';
  	import type { AppLayoutContext, TerminalContext } from '$lib/types';
+@@ -2883,7 +2885,7 @@
+ 			if (message?.role !== 'user') {
+ 				const messageContent =
+ 					getOutputText(message?.output) || removeAllDetails(message?.content ?? '');
+-				if (!messageContent.trim()) {
++				if (!messageContent.includes('```') && !messageContent.includes('<')) {
+ 					return;
+ 				}
+ 
 @@ -4124,7 +4126,8 @@
  	const submitPrompt = async (
  		inputContent: string,
@@ -718,7 +736,15 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..bb59f8990e32442b755edbfe168e6511
  				status: 'rejected'
  			}
  		);
-@@ -5127,12 +5132,12 @@
+@@ -4785,7 +4790,6 @@
+ 		}
+ 
+ 		let _chatId = JSON.parse(JSON.stringify($chatId));
+-		_history = structuredClone(_history);
+ 
+ 		const responseMessageIds: Record<PropertyKey, string> = {};
+ 		if (!modelId && atSelectedModel) {
+@@ -5127,12 +5131,12 @@
  				stream: stream,
  				model: model.id,
  				...(messages.length > 0 ? { messages } : {}),
@@ -733,7 +759,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..bb59f8990e32442b755edbfe168e6511
  
  				files: embedded
  					? [...(files ?? []), ...noteFiles]
-@@ -5152,7 +5157,7 @@
+@@ -5152,7 +5156,7 @@
  				skill_ids: skillIds.length > 0 ? skillIds : undefined,
  				terminal_id: terminalEnabled && requestTerminalId ? requestTerminalId : null,
  				terminal_cwd: !_chatId ? requestTerminalCwd : undefined,
@@ -914,3 +940,15 @@ index 0000000000000000000000000000000000000000..29f683ba56a2519dc34418ac11f57154
 +})();
 +
 +export { __assistantMicOrigin, __assistantVoiceBudget };
+diff --git a/src/lib/utils/index.ts b/src/lib/utils/index.ts
+index d9b3b53641393858bb13c58a6c94c39bc0b0393e..80dc1e3d1f66328b49d6ae80478c78a581043933 100644
+--- a/src/lib/utils/index.ts
++++ b/src/lib/utils/index.ts
+@@ -1093,6 +1093,7 @@ export const removeDetails = (content, types) => {
+ };
+ 
+ export const removeAllDetails = (content) => {
++	if (!/<details/i.test(content)) return content.trim();
+ 	// Strip details before splitting code fences, which can separate opening and closing tags.
+ 	content = content.replace(/<details[^>]*>[\s\S]*?<\/details>/gi, '');
+ 	// Second pass: catch any remaining blocks that live outside code fences
