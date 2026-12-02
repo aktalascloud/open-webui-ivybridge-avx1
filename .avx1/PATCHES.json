@@ -281,5 +281,20 @@
     "id": "AVX1-RESOLVED-AUDIT",
     "description": "Audit every resolved third-party distribution with strict pinned requirements, including transitive dependencies. Identify the source-built local application separately and verify its source version, rather than requiring an unpublished upstream development version on PyPI. Unknown/skipped libraries and inventory differences still block publication.",
     "verification": "Two metadata-inventory cases and three applicability-policy cases pass. Full resolved audit and packaged browser proof remain mandatory CI gates."
+  },
+  {
+    "id": "WEB-35096",
+    "description": "Store Windows speech request metadata and transcripts as UTF-8.",
+    "url": "https://github.com/open-webui/open-webui/pull/35096"
+  },
+  {
+    "id": "WEB-35241",
+    "description": "Remove one unused full-history copy per send. Preserve the later snapshot used by the request.",
+    "url": "https://github.com/open-webui/open-webui/pull/35241"
+  },
+  {
+    "id": "WEB-35209",
+    "description": "Skip artifact parsing for replies without a code fence or tag, and skip details removal when no details tag is present.",
+    "url": "https://github.com/open-webui/open-webui/pull/35209"
   }
 ]
