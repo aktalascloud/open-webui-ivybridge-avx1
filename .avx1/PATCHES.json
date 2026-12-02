@@ -296,5 +296,15 @@
     "id": "WEB-35209",
     "description": "Skip artifact parsing for replies without a code fence or tag, and skip details removal when no details tag is present.",
     "url": "https://github.com/open-webui/open-webui/pull/35209"
+  },
+  {
+    "id": "WEB-NPM-AUDIT-20261202",
+    "description": "Pin cross-spawn 7.1.0, tar 8.0.2, and ws 8.23.0 across the locked npm graph. The build uses its pinned Node 22 toolchain.",
+    "urls": [
+      "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+      "https://github.com/advisories/GHSA-7c32-79xj-j3jp",
+      "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
+    ],
+    "verification": "Lock-only registry audit: zero critical findings and only the previously reviewed SvelteKit server advisory at high severity. The wheel still must pass the existing static-scope inspection."
   }
 ]
