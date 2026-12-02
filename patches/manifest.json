@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "b39fb33259cf013451a66aa1d46b91f2cd00afec",
-  "downstream_tree_without_patches": "394a430bab3ce8b7d1346330351f714741f6f97c",
+  "snapshot_source": "7246a8b9aa81c9fb073fe1cdd0bad1ab5809e76c",
+  "downstream_tree_without_patches": "9dbcebdada0eda03972261967c5aa371235eaadd",
   "groups": [
     {
       "patch": "01-dependencies.patch",
@@ -155,7 +155,7 @@
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "d688b75cbc77c440b870408fa8b2d33437cce8f05b033c0b6fe89a7d23b747f3"
+      "sha256": "c27c1e887db2111281eb2d092cc3654ecd529f89116499fa82e7aa5ffc022955"
     },
     {
       "patch": "10-localization.patch",
@@ -279,7 +279,7 @@
     "06-terminal-browser-access.patch": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e",
     "07-tools-and-subagents.patch": "c574541c2a68d592a86ed564bb6aab06c0066c0d29412606aa6da57b0999e5de",
     "08-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
-    "09-chat-integration.patch": "d688b75cbc77c440b870408fa8b2d33437cce8f05b033c0b6fe89a7d23b747f3",
+    "09-chat-integration.patch": "c27c1e887db2111281eb2d092cc3654ecd529f89116499fa82e7aa5ffc022955",
     "10-localization.patch": "380aa08a28c1480096aa6a323dd32992b1697f5980465a746a913637cb098f92",
     "11-native-json.patch": "47d947346106cfa21a1fc801abada6245090826a1ca441a21237a95c37cb783a",
     "12-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
@@ -292,6 +292,6 @@
     "19-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "a4e8dba3f4c816f00b03e9c3b04e6d971107bc3d2d979d4db20ece0885d3ebc9",
-    "README.md": "3f36f6078843614504f2cb47520fc28414d8f896fd9dba7f16ffae6803b0674d"
+    "README.md": "5f7e2c3c570d16aa9d60a2b90a9dca70193b5009a3a765015be6e79ec974c953"
   }
 }
