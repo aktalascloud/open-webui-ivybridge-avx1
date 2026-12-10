@@ -1,3 +1,32 @@
+diff --git a/backend/open_webui/models/files.py b/backend/open_webui/models/files.py
+index f2eaab3b1aa717af9b096c4dd54ae71fc687cafa..c569b370056929b45a1ca290e57101593720a3b6 100644
+--- a/backend/open_webui/models/files.py
++++ b/backend/open_webui/models/files.py
+@@ -195,6 +195,24 @@ class FilesTable:
+             except Exception:
+                 return None
+ 
++    async def get_file_status_by_id(self, id: str, db: AsyncSession | None = None) -> dict | None:
++        """Read the processing status, and the error once failed, without loading the extracted content."""
++        async with get_async_db_context(db) as db:
++            try:
++                result = await db.execute(select(File.data['status'].as_string()).filter_by(id=id))
++                row = result.first()
++                if not row:
++                    return None
++                status = row[0]
++                # Each JSON field read parses the whole data column, so read the error only on failure.
++                error = None
++                if status == 'failed':
++                    result = await db.execute(select(File.data['error'].as_string()).filter_by(id=id))
++                    error = result.scalar()
++                return {'status': status, 'error': error}
++            except Exception:
++                return None
++
+     async def get_files(self, db: AsyncSession | None = None) -> list[FileModel]:
+         async with get_async_db_context(db) as db:
+             result = await db.execute(select(File))
 diff --git a/src/lib/components/chat/Tabs/ChromeBrowser.svelte b/src/lib/components/chat/Tabs/ChromeBrowser.svelte
 index 5d1d744d682520ea23a37b94f197fe979c05819f..67cfa3fe78638522f8db5f3e728fe0bedaa56cd9 100644
 --- a/src/lib/components/chat/Tabs/ChromeBrowser.svelte

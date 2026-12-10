@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "4d2c001fab2d45f82d1abf0d23c3279aca76a1a1",
-  "downstream_tree_without_patches": "4b9ac8f74da42cf554058c0837fbdd94a6cd782a",
+  "snapshot_source": "6a13b6749392171db9e1a05aa77f41de4ca320db",
+  "downstream_tree_without_patches": "ebdee071529c259a093cc48716c145cf99b34c21",
   "groups": [
     {
       "patch": "01-dependencies.patch",
@@ -141,6 +141,7 @@
         "backend/open_webui/config.py",
         "backend/open_webui/routers/analytics.py",
         "backend/open_webui/routers/configs.py",
+        "backend/open_webui/routers/files.py",
         "backend/open_webui/routers/models.py",
         "backend/open_webui/routers/openai.py",
         "backend/open_webui/utils/audit.py",
@@ -155,7 +156,7 @@
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "c27c1e887db2111281eb2d092cc3654ecd529f89116499fa82e7aa5ffc022955"
+      "sha256": "75f70e34045858b1e2876dab1f221caee30cf12937137d8a0302fab879f99542"
     },
     {
       "patch": "10-localization.patch",
@@ -251,15 +252,16 @@
         ".avx1/measurements/latest.json",
         ".avx1/measurements/performance-20261119.json"
       ],
-      "sha256": "be216ff1ade7034f7f7238b01300cd5fff8b4a7e28825530daee017ad904f937"
+      "sha256": "6e414490869cbfc8dadb4830626df264cb204a619a6348b7d7334e064cea8fea"
     },
     {
       "patch": "18-runtime.patch",
       "description": "Local runtime, integration, security, dependency and platform adaptations / Наши изменения работы, интеграций, безопасности и платформ.",
       "paths": [
+        "backend/open_webui/models/files.py",
         "src/lib/components/chat/Tabs/ChromeBrowser.svelte"
       ],
-      "sha256": "386f5d7f757465eb9fd9c45718015ec925aa2d0ccfe2afa15721b1f75af12392"
+      "sha256": "0f81b9b6dab2d03db5626a03413236010f46c190d01e5d2e91af855fea9e034d"
     },
     {
       "patch": "19-build.patch",
@@ -279,7 +281,7 @@
     "06-terminal-browser-access.patch": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e",
     "07-tools-and-subagents.patch": "c574541c2a68d592a86ed564bb6aab06c0066c0d29412606aa6da57b0999e5de",
     "08-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
-    "09-chat-integration.patch": "c27c1e887db2111281eb2d092cc3654ecd529f89116499fa82e7aa5ffc022955",
+    "09-chat-integration.patch": "75f70e34045858b1e2876dab1f221caee30cf12937137d8a0302fab879f99542",
     "10-localization.patch": "380aa08a28c1480096aa6a323dd32992b1697f5980465a746a913637cb098f92",
     "11-native-json.patch": "47d947346106cfa21a1fc801abada6245090826a1ca441a21237a95c37cb783a",
     "12-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
@@ -287,11 +289,11 @@
     "14-ci-build.patch": "222ba7044bd23469e0fbd13237f19dce2466bcf267d22f34abf40bc7d57d56a9",
     "15-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
     "16-project-docs.patch": "c16d9844c68bf930045e2b9d9e4a78d947ccf1ebc1131e01011b43ca8dd84fc4",
-    "17-fork-records.patch": "be216ff1ade7034f7f7238b01300cd5fff8b4a7e28825530daee017ad904f937",
-    "18-runtime.patch": "386f5d7f757465eb9fd9c45718015ec925aa2d0ccfe2afa15721b1f75af12392",
+    "17-fork-records.patch": "6e414490869cbfc8dadb4830626df264cb204a619a6348b7d7334e064cea8fea",
+    "18-runtime.patch": "0f81b9b6dab2d03db5626a03413236010f46c190d01e5d2e91af855fea9e034d",
     "19-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "a4e8dba3f4c816f00b03e9c3b04e6d971107bc3d2d979d4db20ece0885d3ebc9",
-    "README.md": "7045f26b9a86a195213d62d927a1563e9119a2d8438c7fa794eb244ed5eab206"
+    "README.md": "93ee38f15288c9b4a94407ba3f83bd533d50e197203fb65f9b4cc80c99760e2a"
   }
 }

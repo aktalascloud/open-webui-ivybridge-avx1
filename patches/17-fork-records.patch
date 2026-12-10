@@ -1,9 +1,9 @@
 diff --git a/.avx1/PATCHES.json b/.avx1/PATCHES.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..9f605d0fac0ac8af112d3ce926d546f40380ec50
+index 0000000000000000000000000000000000000000..1f1f72c3c926004e52d9cde6f4ed02236ab1e14d
 --- /dev/null
 +++ b/.avx1/PATCHES.json
-@@ -0,0 +1,310 @@
+@@ -0,0 +1,315 @@
 +[
 +  {
 +    "id": "WEB-001",
@@ -312,6 +312,11 @@ index 0000000000000000000000000000000000000000..9f605d0fac0ac8af112d3ce926d546f4
 +      "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
 +    ],
 +    "verification": "Lock-only registry audit: zero critical findings and only the previously reviewed SvelteKit server advisory at high severity. The wheel still must pass the existing static-scope inspection."
++  },
++  {
++    "id": "WEB-35618",
++    "description": "File processing streams query only status and fetch the error on failure. Initial authorization and legacy event behavior are preserved.",
++    "url": "https://github.com/open-webui/open-webui/pull/35618"
 +  }
 +]
 diff --git a/.avx1/measurements/latest.json b/.avx1/measurements/latest.json

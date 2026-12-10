@@ -451,6 +451,30 @@ index 4c30d6caf435d97d479bd4c230bb6c68b1bf9af0..33413284974bb71209aa5be5eaf891ec
      values = await get_config_values(SUBAGENTS_CONFIG_KEYS)
      await publish_event(
          request,
+diff --git a/backend/open_webui/routers/files.py b/backend/open_webui/routers/files.py
+index 8d63693d1b5fce7cb09b2782379d75608db819c2..73cf599ae0f0ca291c0510054f43d90e4a0f2c53 100644
+--- a/backend/open_webui/routers/files.py
++++ b/backend/open_webui/routers/files.py
+@@ -681,15 +681,14 @@ async def get_file_process_status(
+ 
+             async def event_stream(file_id):
+                 for _ in range(MAX_FILE_PROCESSING_DURATION):
+-                    file_item = await Files.get_file_by_id(file_id)
+-                    if file_item:
+-                        data = file_item.model_dump().get('data', {})
+-                        status = data.get('status')
++                    file_status = await Files.get_file_status_by_id(file_id)
++                    if file_status:
++                        status = file_status['status']
+ 
+                         if status:
+                             event = {'status': status}
+                             if status == 'failed':
+-                                event['error'] = data.get('error')
++                                event['error'] = file_status['error']
+ 
+                             yield f'data: {JSONCodec.dumps(event)}\n\n'
+                             if status in ('completed', 'failed'):
 diff --git a/backend/open_webui/routers/models.py b/backend/open_webui/routers/models.py
 index 2ce450eab2aa1d8c5db8eb2eda74a9dc5582da96..bcfe0ad06ef3db4816aaea6859aa0b050b2a8a0e 100644
 --- a/backend/open_webui/routers/models.py
