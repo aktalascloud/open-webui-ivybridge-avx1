@@ -306,5 +306,10 @@
       "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
     ],
     "verification": "Lock-only registry audit: zero critical findings and only the previously reviewed SvelteKit server advisory at high severity. The wheel still must pass the existing static-scope inspection."
+  },
+  {
+    "id": "WEB-35618",
+    "description": "File processing streams query only status and fetch the error on failure. Initial authorization and legacy event behavior are preserved.",
+    "url": "https://github.com/open-webui/open-webui/pull/35618"
   }
 ]
