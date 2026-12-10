@@ -311,5 +311,14 @@
     "id": "WEB-35618",
     "description": "File processing streams query only status and fetch the error on failure. Initial authorization and legacy event behavior are preserved.",
     "url": "https://github.com/open-webui/open-webui/pull/35618"
+  },
+  {
+    "id": "WEB-NPM-AUDIT-20261210",
+    "description": "Pin cross-spawn 7.1.1 and DOMPurify 3.5.1 through the lockfile. Retain the static frontend wheel scope gate.",
+    "urls": [
+      "https://github.com/advisories/GHSA-w3gc-668g-rf8f",
+      "https://github.com/advisories/GHSA-qm7q-q8h9-jg8q",
+      "https://github.com/advisories/GHSA-hrxw-jjj6-2g2j"
+    ]
   }
 ]
