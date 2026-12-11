@@ -29,6 +29,7 @@
 
 	// Addons
 	let enableMemory = false;
+	let memoryAutoLearn = false;
 	let memories: Memory[] = [];
 	let loadingMemories = true;
 
@@ -98,6 +99,7 @@
 
 	onMount(async () => {
 		enableMemory = $settings?.memory ?? $config?.features?.enable_memories ?? false;
+		memoryAutoLearn = $settings?.memoryAutoLearn ?? false;
 		await loadMemories();
 	});
 </script>
@@ -142,6 +144,17 @@
 			</UserSettingRow>
 
 			{#if enableMemory}
+				<UserSettingRow
+					let:labelId
+					description={$i18n.t('Review chats in the background and update saved memories. FreeLLM is excluded.')}
+				>
+					<span slot="label">{$i18n.t('Learn from chats')}</span>
+					<Switch
+						ariaLabelledbyId={labelId}
+						bind:state={memoryAutoLearn}
+						on:change={() => saveSettings({ memoryAutoLearn })}
+					/>
+				</UserSettingRow>
 				<div>
 					<div class="mb-1 flex items-center">
 						<div class="text-xs text-gray-600 dark:text-gray-400">

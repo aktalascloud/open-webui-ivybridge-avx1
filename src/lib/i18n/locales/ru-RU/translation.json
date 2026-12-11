@@ -2870,6 +2870,8 @@
 	"Search knowledge": "Поиск знаний",
 	"Search Knowledge": "Поиск знания",
 	"Search Memories": "Поиск воспоминаний",
+	"Learn from chats": "Учиться на диалогах",
+	"Review chats in the background and update saved memories. FreeLLM is excluded.": "Анализировать диалоги в фоне и обновлять сохранённые воспоминания. FreeLLM не участвует.",
 	"Search Models": "Поиск моделей",
 	"Search Notes": "Поиск заметок",
 	"Search options": "Параметры поиска",
