@@ -320,5 +320,15 @@
       "https://github.com/advisories/GHSA-qm7q-q8h9-jg8q",
       "https://github.com/advisories/GHSA-hrxw-jjj6-2g2j"
     ]
+  },
+  {
+    "id": "WEB-36103",
+    "description": "Read a scalar ownership projection and the status fields without materializing raw extracted text. Keep existing file access checks.",
+    "url": "https://github.com/open-webui/open-webui/pull/36103"
+  },
+  {
+    "id": "WEB-FREELLM-AA-20261211",
+    "description": "Rank three anonymous zero-price models with verified total parameter counts by the current Artificial Analysis Intelligence Index.",
+    "url": "https://artificialanalysis.ai/leaderboards/models"
   }
 ]
