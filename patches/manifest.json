@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "524e81f84a44f7f77c02e2cf6eee7c8217c30425",
-  "downstream_tree_without_patches": "7089c45f6fc4ce88541f8c72c9c95caddd778edc",
+  "snapshot_source": "38d014a0be1a447ac0fbe819d1657540d4483e3f",
+  "downstream_tree_without_patches": "7e5216f9134642f0f3076b5b078dd450c550d038",
   "groups": [
     {
       "patch": "01-dependencies.patch",
@@ -153,7 +153,7 @@
         "backend/open_webui/utils/json_codec.py",
         "backend/open_webui/utils/json_response.py"
       ],
-      "sha256": "316a77b84542bf88b5698488e792b931242295d7b3971406033a06202c25ff48"
+      "sha256": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0"
     },
     {
       "patch": "11-chat-integration.patch",
@@ -296,7 +296,7 @@
     "07-tools-and-subagents.patch": "c574541c2a68d592a86ed564bb6aab06c0066c0d29412606aa6da57b0999e5de",
     "08-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
     "09-memory-and-ponytail.patch": "3c5b9d07ff65374796b0d1d928d6ee81e927236cf1f38b7a4b3322c92a2cc391",
-    "10-native-json.patch": "316a77b84542bf88b5698488e792b931242295d7b3971406033a06202c25ff48",
+    "10-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
     "11-chat-integration.patch": "909524eaad2e35099b5b8441b2ee95159d055618e2253b3416ce2d0c4b26305a",
     "12-localization.patch": "689462e69584ce877bee11165ab163b74e8424eb82acc4083f0983109859ff3f",
     "13-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
@@ -309,6 +309,6 @@
     "20-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "51f0358c578fd4e6125c455fefee8dc66de7fcd620a1b126e6b2100687c9158d",
-    "README.md": "d46ae6a29cc9a0ae137e56eb22ec4176f26ccbeda786c1250f9196c9c9aa0dc9"
+    "README.md": "eea9552d67cf8bb2cde86b1a4dafcfefca891628f0d40496949113f741c76619"
   }
 }

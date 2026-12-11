@@ -159,10 +159,10 @@ index 0000000000000000000000000000000000000000..dd3298768100247c2b8c3f9677eb7780
 +        output.write('key='+key+'\ncacheable='+str(enabled()).lower()+'\n')
 diff --git a/.avx1/native_json.py b/.avx1/native_json.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..9dbef25113866695833b01452f71a939b07acac2
+index 0000000000000000000000000000000000000000..84fa5ab85252b894d362447e13dd66e456a8157e
 --- /dev/null
 +++ b/.avx1/native_json.py
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,82 @@
 +"""Build meteorjson for Ivy Bridge with O3 and LTO or ThinLTO; no PGO."""
 +from __future__ import annotations
 +import argparse
@@ -216,6 +216,9 @@ index 0000000000000000000000000000000000000000..9dbef25113866695833b01452f71a939
 +        if cached is not None:return cached
 +    environment = dict(os.environ, CARGO_BUILD_JOBS="4", CARGO_INCREMENTAL="0", RUSTFLAGS=base_flags,
 +                       CARGO_PROFILE_RELEASE_LTO=lto, CARGO_TARGET_DIR=str(WORK / ("cargo-" + lto)))
++    if os.name == "nt":
++        # Match MeteorJSON's Windows recipe for CPython's private dictionary symbols.
++        environment["PYO3_USE_RAW_DYLIB"] = "0"
 +    if profile:
 +        environment.update(CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(profile['codegen']),
 +                           CARGO_PROFILE_RELEASE_OPT_LEVEL=str(profile['opt']))
