@@ -1,6 +1,6 @@
 # Open WebUI for Ivy Bridge · AVX1
 
-[Русский](#русский) · [Release / Скачать](https://github.com/aktalascloud/open-webui-ivybridge-avx1/releases/tag/daily-20261118-97ef89ca) · [Guide / Документация](patches/README.md) · [Evidence / Данные](https://github.com/aktalascloud/open-webui-ivybridge-avx1/blob/97ef89cab11eb39ffd34a0183eefd5b7f45d83db/.avx1/measurements/latest.json) · [Upstream](https://github.com/open-webui/open-webui)
+[Русский](#русский) · [Release / Скачать](https://github.com/aktalascloud/open-webui-ivybridge-avx1/releases/latest) · [Guide / Документация](patches/README.md) · [Evidence / Данные](https://github.com/aktalascloud/open-webui-ivybridge-avx1/blob/97ef89cab11eb39ffd34a0183eefd5b7f45d83db/.avx1/measurements/latest.json) · [Upstream](https://github.com/open-webui/open-webui)
 
 Self-host Open WebUI on older Windows x64 PCs. The Ivy Bridge build adds Russian localization and integrates agent tools, MCP and local model servers.
 
