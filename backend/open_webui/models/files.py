@@ -195,6 +195,11 @@ class FilesTable:
             except Exception:
                 return None
 
+    async def get_owner_ids_by_file_ids(self, ids: list[str]) -> dict[str, str | None]:
+        async with get_async_db_context() as db:
+            result = await db.execute(select(File.id, File.user_id).where(File.id.in_(ids)))
+            return {file_id: owner_id for file_id, owner_id in result.all()}
+
     async def get_file_status_by_id(self, id: str, db: AsyncSession | None = None) -> dict | None:
         """Read the processing status, and the error once failed, without loading the extracted content."""
         async with get_async_db_context(db) as db:

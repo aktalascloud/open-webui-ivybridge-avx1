@@ -667,15 +667,15 @@ async def get_file_process_status(
     user=Depends(get_verified_user),
 ):
     # Let DB helpers own short-lived sessions so remote calls and streams do not hold pool connections.
-    file = await Files.get_file_by_id(id)
+    owners = await Files.get_owner_ids_by_file_ids([id])
 
-    if not file:
+    if id not in owners:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=ERROR_MESSAGES.NOT_FOUND,
         )
 
-    if file.user_id == user.id or user.role == 'admin' or await has_access_to_file(id, 'read', user):
+    if owners[id] == user.id or user.role == 'admin' or await has_access_to_file(id, 'read', user):
         if stream:
             MAX_FILE_PROCESSING_DURATION = 3600 * 2
 
@@ -703,11 +703,14 @@ async def get_file_process_status(
                     await asyncio.sleep(1)
 
             return StreamingResponse(
-                event_stream(file.id),
+                event_stream(id),
                 media_type='text/event-stream',
             )
         else:
-            return {'status': file.data.get('status', 'pending')}
+            file_status = await Files.get_file_status_by_id(id)
+            if file_status is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
+            return {'status': file_status['status'] or 'pending'}
     else:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
