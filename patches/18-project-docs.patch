@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 82d20f3a2b4700c09bbfc25515869a279fd5334c..6af3819ab9cce585abc77debb80a1e19bb45b88b 100644
+index 82d20f3a2b4700c09bbfc25515869a279fd5334c..a4fb0fcbf71f746355be7bf71b297ccb0544d953 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,134 +1,23 @@
@@ -7,7 +7,7 @@ index 82d20f3a2b4700c09bbfc25515869a279fd5334c..6af3819ab9cce585abc77debb80a1e19
 +# Open WebUI for Ivy Bridge · AVX1
  
 -<p>Open WebUI is <a href="https://docs.openwebui.com/"><strong>a home for AI</strong></a>: an extensible, easy-to-use, self-hosted platform built to run entirely offline. Connect local models through Ollama or use OpenAI-compatible APIs for local and cloud models.</p>
-+[Русский](#русский) · [Release / Скачать](https://github.com/aktalascloud/open-webui-ivybridge-avx1/releases/tag/daily-20261118-97ef89ca) · [Guide / Документация](patches/README.md) · [Evidence / Данные](https://github.com/aktalascloud/open-webui-ivybridge-avx1/blob/97ef89cab11eb39ffd34a0183eefd5b7f45d83db/.avx1/measurements/latest.json) · [Upstream](https://github.com/open-webui/open-webui)
++[Русский](#русский) · [Release / Скачать](https://github.com/aktalascloud/open-webui-ivybridge-avx1/releases/latest) · [Guide / Документация](patches/README.md) · [Evidence / Данные](https://github.com/aktalascloud/open-webui-ivybridge-avx1/blob/97ef89cab11eb39ffd34a0183eefd5b7f45d83db/.avx1/measurements/latest.json) · [Upstream](https://github.com/open-webui/open-webui)
  
 -[English](README.md) |
 -[简体中文](README.zh.md) |
