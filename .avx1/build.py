@@ -62,6 +62,8 @@ def audit_python(wheels, manifest):
     if audited != {(item['name'],item['version']) for item in libraries}:
         raise RuntimeError('Resolved dependency audit inventory differs')
     if manifest['project']=='webui':
+        if any(item['name']=='orjson' for item in libraries):
+            raise RuntimeError('Upstream orjson is present in the audited package')
         from security_scope import review
         assessment=review(data,ROOT)
     else:
@@ -93,6 +95,8 @@ def build_python(project, package, manifest):
         run(sys.executable, "-m", "build", "--wheel", "--no-isolation", "--outdir", wheels, env=environment)
         from audit_frontend import audit as audit_frontend
         frontend_audit = audit_frontend(next(wheels.glob('open_webui-*.whl')), environment)
+        from json_dependencies import prepare
+        prepare(wheels)
         from native_json import build
         manifest["native_json"] = build(wheels)
         policy = json.loads((ROOT / ".avx1/native-policy.json").read_text("utf-8"))
@@ -117,6 +121,7 @@ def build_python(project, package, manifest):
         measurement=WORK/'grep-preview-measurement.json'
         if measurement.exists():manifest['context_guard']=json.loads(measurement.read_text('utf-8'))
     else:
+        checked_script(ROOT / '.avx1/test_json_dependencies.py')
         checked_script(ROOT / '.avx1/test_upstream_daily.py')
         checked_script(ROOT / '.avx1/test_daily_20261029.py')
         checked_script(ROOT / '.avx1/test_daily_20261030.py')
@@ -138,7 +143,7 @@ def build_python(project, package, manifest):
     run(sys.executable, "-m", "pip", "download", "--no-deps", "--only-binary=:all:", "pip", "--dest", bootstrap)
     manifest["python"] = json.loads((ROOT / ".avx1/toolchains.json").read_text("utf-8"))["python"]
     manifest["optimization_scope"] = (
-        "orjson experiment: Rust O3 + LTO for Ivy Bridge, no PGO; stock wheel is the measured faster default; Python/TypeScript retain normal semantics"
+        "MeteorJSON built with Rust O3 + LTO for Ivy Bridge, no PGO"
         if project == "webui" else "Pure Python application; native compiler flags do not optimize Python bytecode"
     )
 

@@ -6,8 +6,8 @@
   },
   {
     "id": "WEB-002",
-    "description": "Build orjson for Ivy Bridge with Rust O3 and LTO/ThinLTO, without PGO; compare on the actual CPU.",
-    "source": "local recipe"
+    "description": "Build MeteorJSON for Ivy Bridge with Rust O3 and LTO. Patch only the exact wheel requirements of Chroma, LangSmith and LangGraph SDK to use the reviewed compatibility package.",
+    "source": "Trail of Bits MeteorJSON 3.13.0 and hash-pinned upstream wheels"
   },
   {
     "id": "WEB-003",

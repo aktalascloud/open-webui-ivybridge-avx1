@@ -1,5 +1,4 @@
 {
-  "default": "stock",
-  "selection_reason": "Four explicit Ivy Bridge O2/O3 Fat/ThinLTO/codegen profiles passed23 compatibility vectors. Best mixed JSON CPU throughput was +0.40%, with a -5.42% tool-schema dumps regression; stock remains the default.",
-  "measurement": ".avx1/measurements/ivy-flags-20261024.json"
+  "default": "optimized",
+  "selection_reason": "Use the reviewed MeteorJSON source built for Ivy Bridge. Stock and optimized MeteorJSON performance has not been compared."
 }

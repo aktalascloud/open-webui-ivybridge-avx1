@@ -1,4 +1,4 @@
-"""Build orjson for Ivy Bridge with O3 and LTO or ThinLTO; no PGO."""
+"""Build meteorjson for Ivy Bridge with O3 and LTO or ThinLTO; no PGO."""
 from __future__ import annotations
 import argparse
 import json
@@ -26,11 +26,14 @@ def build(destination, lto=None, experiment=None):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     dependencies = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["dependencies"]
-    version = next(item.split("==")[1] for item in dependencies if item.startswith("orjson=="))
-    with urllib.request.urlopen(f"https://pypi.org/pypi/orjson/{version}/json", timeout=60) as response:
+    version = next(item.split("==")[1] for item in dependencies if item.startswith("meteorjson=="))
+    with urllib.request.urlopen(f"https://pypi.org/pypi/meteorjson/{version}/json", timeout=60) as response:
         metadata = json.load(response)
     source = next(item for item in metadata["urls"] if item["packagetype"] == "sdist")
-    archive = download(source["url"], WORK / "orjson.tar.gz", source["digests"]["sha256"])
+    expected = "0e88f4df859e88580cda521e9c84a22260f35cddd94fe9be91b2938e6ba35cdd"
+    if source["digests"]["sha256"] != expected:
+        raise RuntimeError("MeteorJSON source checksum differs from the reviewed release")
+    archive = download(source["url"], WORK / "meteorjson.tar.gz", expected)
     source_root = WORK / ("native-source-" + lto)
     source_root.mkdir(parents=True, exist_ok=True)
     with tarfile.open(archive) as stream:
@@ -54,8 +57,8 @@ def build(destination, lto=None, experiment=None):
     environment.pop("LLVM_PROFILE_FILE", None)
     run(sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "--wheel-dir", destination,
         checkout, env=environment)
-    wheel = next(Path(destination).glob("orjson*.whl"))
-    result = {"package": "orjson", "version": version, "source_sha256": sha256(archive),
+    wheel = next(Path(destination).glob("meteorjson*.whl"))
+    result = {"package": "meteorjson", "version": version, "source_sha256": sha256(archive),
               "flags": base_flags, "pgo": False, "lto": lto, "wheel_sha256": sha256(wheel),
               "rustc": run("rustc", "--version", capture=True).stdout.strip()}
     if profile:result.update(experiment=experiment,codegen_units=profile['codegen'],opt_level=profile['opt'])

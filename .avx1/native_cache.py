@@ -40,7 +40,7 @@ def restore(destination,input_hash):
     for name,digest in value.get('files',{}).items():
         if Path(name).name!=name or not (cache/name).is_file() or (cache/name).is_symlink() or sha256(cache/name)!=digest:return None
     files=value.get('files',{})
-    if 'native-build.json' not in files or 'wheel.sha256' not in files or len([n for n in files if n.startswith('orjson-') and n.endswith('.whl')])!=1:return None
+    if 'native-build.json' not in files or 'wheel.sha256' not in files or len([n for n in files if n.startswith('meteorjson-') and n.endswith('.whl')])!=1:return None
     for name in files:shutil.copy2(cache/name,Path(destination)/name)
     result=json.loads((cache/'native-build.json').read_text('utf-8'))
     result.update(native_qualification_reuse=True,native_input_hash=input_hash)

@@ -15,7 +15,8 @@ dependencies = [
     "itsdangerous==2.2.0",
 
     "python-socketio==5.16.2",
-    "orjson==3.11.9",
+    "meteorjson==3.13.0",
+    "meteorjson-orjson==0.1.0",
     "cryptography==50.0.2",
     "pyotp==2.9.0",
     "qrcode==8.2",
@@ -245,3 +246,6 @@ flake8-import-conventions.aliases = { datetime = "dt" }
 flake8-quotes.inline-quotes = "single"
 mccabe.max-complexity = 10
 pydocstyle.convention = "google"
+
+[tool.uv]
+exclude-dependencies = ["orjson"]

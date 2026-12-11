@@ -25,7 +25,7 @@ def apply_orjson_http_json() -> None:
     if not ENABLE_ORJSON:
         return
 
-    import orjson
+    import meteorjson as orjson
 
     def render(self, content: Any) -> bytes:
         try:

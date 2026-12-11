@@ -11,7 +11,7 @@ class NativeCacheGates(unittest.TestCase):
     def test_exact_cache_reuses_bytes_but_wrong_input_and_corruption_do_not(self):
         with tempfile.TemporaryDirectory(prefix='native-cache-fixture-') as name:
             root=Path(name);source=root/'produced';source.mkdir();destination=root/'restored';destination.mkdir()
-            wheel=source/'orjson-fixture.whl';wheel.write_bytes(b'fixture-native-binary')
+            wheel=source/'meteorjson-fixture.whl';wheel.write_bytes(b'fixture-native-binary')
             write_json(source/'native-build.json',{'wheel_sha256':sha256(wheel),'pgo':False,'lto':'fat'})
             (source/'wheel.sha256').write_text(sha256(wheel)+'  '+wheel.name)
             with patch.object(cache,'ROOT',root):
