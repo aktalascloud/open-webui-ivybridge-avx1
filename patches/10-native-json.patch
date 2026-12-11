@@ -82,18 +82,17 @@ index 0000000000000000000000000000000000000000..5628d30505e9d81b8231df63380f6652
 +}
 diff --git a/.avx1/native-policy.json b/.avx1/native-policy.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..ebade131ebac0f4a00936bdc439ec2d4ab0e2aae
+index 0000000000000000000000000000000000000000..07b4517f64cce31a598a3de766ac5c01f35782cb
 --- /dev/null
 +++ b/.avx1/native-policy.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,4 @@
 +{
-+  "default": "stock",
-+  "selection_reason": "Four explicit Ivy Bridge O2/O3 Fat/ThinLTO/codegen profiles passed23 compatibility vectors. Best mixed JSON CPU throughput was +0.40%, with a -5.42% tool-schema dumps regression; stock remains the default.",
-+  "measurement": ".avx1/measurements/ivy-flags-20261024.json"
++  "default": "optimized",
++  "selection_reason": "Use the reviewed MeteorJSON source built for Ivy Bridge. Stock and optimized MeteorJSON performance has not been compared."
 +}
 diff --git a/.avx1/native_cache.py b/.avx1/native_cache.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..ac213b7a73da9f347cd01ebfcd427783a05dfc5c
+index 0000000000000000000000000000000000000000..dd3298768100247c2b8c3f9677eb77803dfaad86
 --- /dev/null
 +++ b/.avx1/native_cache.py
 @@ -0,0 +1,61 @@
@@ -139,7 +138,7 @@ index 0000000000000000000000000000000000000000..ac213b7a73da9f347cd01ebfcd427783
 +    for name,digest in value.get('files',{}).items():
 +        if Path(name).name!=name or not (cache/name).is_file() or (cache/name).is_symlink() or sha256(cache/name)!=digest:return None
 +    files=value.get('files',{})
-+    if 'native-build.json' not in files or 'wheel.sha256' not in files or len([n for n in files if n.startswith('orjson-') and n.endswith('.whl')])!=1:return None
++    if 'native-build.json' not in files or 'wheel.sha256' not in files or len([n for n in files if n.startswith('meteorjson-') and n.endswith('.whl')])!=1:return None
 +    for name in files:shutil.copy2(cache/name,Path(destination)/name)
 +    result=json.loads((cache/'native-build.json').read_text('utf-8'))
 +    result.update(native_qualification_reuse=True,native_input_hash=input_hash)
@@ -160,11 +159,11 @@ index 0000000000000000000000000000000000000000..ac213b7a73da9f347cd01ebfcd427783
 +        output.write('key='+key+'\ncacheable='+str(enabled()).lower()+'\n')
 diff --git a/.avx1/native_json.py b/.avx1/native_json.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..002f9d71a817749750afa4e0e52fe4e00cee1b7c
+index 0000000000000000000000000000000000000000..9dbef25113866695833b01452f71a939b07acac2
 --- /dev/null
 +++ b/.avx1/native_json.py
-@@ -0,0 +1,76 @@
-+"""Build orjson for Ivy Bridge with O3 and LTO or ThinLTO; no PGO."""
+@@ -0,0 +1,79 @@
++"""Build meteorjson for Ivy Bridge with O3 and LTO or ThinLTO; no PGO."""
 +from __future__ import annotations
 +import argparse
 +import json
@@ -192,11 +191,14 @@ index 0000000000000000000000000000000000000000..002f9d71a817749750afa4e0e52fe4e0
 +    destination = Path(destination)
 +    destination.mkdir(parents=True, exist_ok=True)
 +    dependencies = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["dependencies"]
-+    version = next(item.split("==")[1] for item in dependencies if item.startswith("orjson=="))
-+    with urllib.request.urlopen(f"https://pypi.org/pypi/orjson/{version}/json", timeout=60) as response:
++    version = next(item.split("==")[1] for item in dependencies if item.startswith("meteorjson=="))
++    with urllib.request.urlopen(f"https://pypi.org/pypi/meteorjson/{version}/json", timeout=60) as response:
 +        metadata = json.load(response)
 +    source = next(item for item in metadata["urls"] if item["packagetype"] == "sdist")
-+    archive = download(source["url"], WORK / "orjson.tar.gz", source["digests"]["sha256"])
++    expected = "0e88f4df859e88580cda521e9c84a22260f35cddd94fe9be91b2938e6ba35cdd"
++    if source["digests"]["sha256"] != expected:
++        raise RuntimeError("MeteorJSON source checksum differs from the reviewed release")
++    archive = download(source["url"], WORK / "meteorjson.tar.gz", expected)
 +    source_root = WORK / ("native-source-" + lto)
 +    source_root.mkdir(parents=True, exist_ok=True)
 +    with tarfile.open(archive) as stream:
@@ -220,8 +222,8 @@ index 0000000000000000000000000000000000000000..002f9d71a817749750afa4e0e52fe4e0
 +    environment.pop("LLVM_PROFILE_FILE", None)
 +    run(sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "--wheel-dir", destination,
 +        checkout, env=environment)
-+    wheel = next(Path(destination).glob("orjson*.whl"))
-+    result = {"package": "orjson", "version": version, "source_sha256": sha256(archive),
++    wheel = next(Path(destination).glob("meteorjson*.whl"))
++    result = {"package": "meteorjson", "version": version, "source_sha256": sha256(archive),
 +              "flags": base_flags, "pgo": False, "lto": lto, "wheel_sha256": sha256(wheel),
 +              "rustc": run("rustc", "--version", capture=True).stdout.strip()}
 +    if profile:result.update(experiment=experiment,codegen_units=profile['codegen'],opt_level=profile['opt'])
@@ -265,7 +267,7 @@ index 0000000000000000000000000000000000000000..254d4bb4b86384ab814122b6e7d9d7d5
 +print(json.dumps(results,separators=(',',':')))
 diff --git a/.avx1/test_native_cache.py b/.avx1/test_native_cache.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..abbcac3ae65c395a6a3e2571be3f61a30a21607f
+index 0000000000000000000000000000000000000000..7690630e7a73facfb14a72c84981d907371092bf
 --- /dev/null
 +++ b/.avx1/test_native_cache.py
 @@ -0,0 +1,25 @@
@@ -282,7 +284,7 @@ index 0000000000000000000000000000000000000000..abbcac3ae65c395a6a3e2571be3f61a3
 +    def test_exact_cache_reuses_bytes_but_wrong_input_and_corruption_do_not(self):
 +        with tempfile.TemporaryDirectory(prefix='native-cache-fixture-') as name:
 +            root=Path(name);source=root/'produced';source.mkdir();destination=root/'restored';destination.mkdir()
-+            wheel=source/'orjson-fixture.whl';wheel.write_bytes(b'fixture-native-binary')
++            wheel=source/'meteorjson-fixture.whl';wheel.write_bytes(b'fixture-native-binary')
 +            write_json(source/'native-build.json',{'wheel_sha256':sha256(wheel),'pgo':False,'lto':'fat'})
 +            (source/'wheel.sha256').write_text(sha256(wheel)+'  '+wheel.name)
 +            with patch.object(cache,'ROOT',root):
@@ -294,3 +296,29 @@ index 0000000000000000000000000000000000000000..abbcac3ae65c395a6a3e2571be3f61a3
 +                self.assertIsNone(cache.restore(destination,'input-a'))
 +
 +if __name__=='__main__':unittest.main()
+diff --git a/backend/open_webui/utils/json_codec.py b/backend/open_webui/utils/json_codec.py
+index c3a42d95cbe71061f80fbd3f374ede62083bc7eb..52aeea66734dcb5b3100fad28874dd973a2c57d1 100644
+--- a/backend/open_webui/utils/json_codec.py
++++ b/backend/open_webui/utils/json_codec.py
+@@ -17,7 +17,7 @@ from engineio import json as engineio_json
+ from open_webui.env import ENABLE_ORJSON
+ 
+ if ENABLE_ORJSON:
+-    import orjson
++    import meteorjson as orjson
+ 
+     # Module-level because CPython rebuilds these dicts on every call.
+     FAST_PATH_KWARGS = ({'separators': (',', ':')}, {'ensure_ascii': False})
+diff --git a/backend/open_webui/utils/json_response.py b/backend/open_webui/utils/json_response.py
+index b6b31dd5d311d24014fdb4bfd7bf36de96297b19..e9074cb20d95f340741623c8a4d4cb5dc8e0f9d0 100644
+--- a/backend/open_webui/utils/json_response.py
++++ b/backend/open_webui/utils/json_response.py
+@@ -25,7 +25,7 @@ def apply_orjson_http_json() -> None:
+     if not ENABLE_ORJSON:
+         return
+ 
+-    import orjson
++    import meteorjson as orjson
+ 
+     def render(self, content: Any) -> bytes:
+         try:

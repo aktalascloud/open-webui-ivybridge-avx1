@@ -913,7 +913,7 @@ index 82041609d0b2393783d37e45d1d6a73dfad163cc..2f1768a6060657e143bb2f4f6b621d06
  
  			id = model.id;
 diff --git a/src/lib/stores/index.ts b/src/lib/stores/index.ts
-index 748f1e71c1dfaf9a67b2fd190602c7f1e1db05a7..208f0a9864ba76e06266ca8daca942177caf8cd2 100644
+index 748f1e71c1dfaf9a67b2fd190602c7f1e1db05a7..93a8f7192dffdf97fdcbe7a4fdbda4b860092810 100644
 --- a/src/lib/stores/index.ts
 +++ b/src/lib/stores/index.ts
 @@ -296,6 +296,7 @@ type OllamaModelDetails = {
@@ -924,6 +924,14 @@ index 748f1e71c1dfaf9a67b2fd190602c7f1e1db05a7..208f0a9864ba76e06266ca8daca94217
  	pinnedModels?: string[];
  	temporaryChatByDefault?: boolean;
  	detectArtifacts?: boolean;
+@@ -326,6 +327,7 @@ type Settings = {
+ 	userLocation?: any;
+ 	webSearch?: any;
+ 	memory?: boolean;
++	memoryAutoLearn?: boolean;
+ 	autoTags?: boolean;
+ 	autoFollowUps?: boolean;
+ 	splitLargeChunks?(body: any, splitLargeChunks: any): unknown;
 diff --git a/src/lib/utils/assistantCompatibility.js b/src/lib/utils/assistantCompatibility.js
 new file mode 100644
 index 0000000000000000000000000000000000000000..29f683ba56a2519dc34418ac11f5715480523393

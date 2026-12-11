@@ -1,6 +1,6 @@
 diff --git a/.avx1/PATCHES.json b/.avx1/PATCHES.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..9cf66e57d736eff4af1fd63d9eceb0d1d046f144
+index 0000000000000000000000000000000000000000..eb9f59faf6acad2d47a508bdf0dc17c9c0f188e6
 --- /dev/null
 +++ b/.avx1/PATCHES.json
 @@ -0,0 +1,334 @@
@@ -12,8 +12,8 @@ index 0000000000000000000000000000000000000000..9cf66e57d736eff4af1fd63d9eceb0d1
 +  },
 +  {
 +    "id": "WEB-002",
-+    "description": "Build orjson for Ivy Bridge with Rust O3 and LTO/ThinLTO, without PGO; compare on the actual CPU.",
-+    "source": "local recipe"
++    "description": "Build MeteorJSON for Ivy Bridge with Rust O3 and LTO. Patch only the exact wheel requirements of Chroma, LangSmith and LangGraph SDK to use the reviewed compatibility package.",
++    "source": "Trail of Bits MeteorJSON 3.13.0 and hash-pinned upstream wheels"
 +  },
 +  {
 +    "id": "WEB-003",
