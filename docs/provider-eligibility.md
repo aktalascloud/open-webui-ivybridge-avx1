@@ -1,21 +1,11 @@
 # FreeLLM
 
-One provider in OWUI → Connections. No account, personal API key, Cline, DSH Desktop or extra router. The current anonymous Kilo gateway has a **shared limit of 200 requests/hour/public IP**, across all three models and clients. Hourly limits were explicitly accepted by the user on 30 October 2026.
+Три модели от 120B в Open WebUI, в порядке Artificial Analysis Intelligence Index v5.0.2 на 11 декабря 2026 года. Места относятся к моделям, доступным через FreeLLM. Анонимный Kilo Gateway предоставляет общий лимит 200 запросов в час на IP.
 
-Один провайдер в OWUI → Подключения. Без аккаунта, личного API-ключа, Cline, DSH Desktop и лишнего роутера. Общий лимит анонимного Kilo — **200 запросов/час на публичный IP**, суммарно для трёх моделей и клиентов. Почасовой лимит согласован пользователем 30.10.2026.
+| Место | Модель | Баллы | Параметры |
+| --- | --- | --- | --- |
+| 1 | [Reflection Beam 1.0 Contributor](https://artificialanalysis.ai/models/reflection-beam) | 18 | 501B |
+| 2 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 14 | 120B |
+| 3 | [NVIDIA Nemotron 3 Ultra](https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b) | 12 | 550B |
 
-| Model / Модель | Selection evidence / Основание выбора |
-| --- | --- |
-| Reflection Beam1.0 | [Official model card](https://reflection.ai/beam-model-card): coding, reasoning, MCP/tool use. |
-| Poolside Laguna S2.1 | [Official report](https://poolside.ai/blog/introducing-laguna-s-2-1): long-horizon coding/tool workflows. |
-| NVIDIA Nemotron3.5 Super VL | [Official model card](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4): reasoning, vision, long context. |
-
-These are three distinct vendors, not three Nemotron variants. Selection is workload-based, not a universal intelligence ranking. All three passed one anonymous streaming tool-call probe; no private data was sent. Gateway-served precision and availability can change. No paid model or hidden retry/fallback is selected.
-
-Три разных вендора, без повторов Nemotron. Выбор ориентирован на задачи пользователя и не объявляется универсальным рейтингом интеллекта. Каждая модель прошла анонимную потоковую проверку tool calling на искусственном запросе. Личные данные не отправлялись. Платный fallback и скрытый повтор запросов не включены.
-
-**Privacy / Приватность:** providers may retain prompts/outputs for training; avoid personal/confidential data. Поставщики могут сохранять запросы и ответы для обучения; не передавайте конфиденциальные данные. [Gateway terms](https://kilo.ai/docs/gateway/models-and-providers) · [Quota](https://kilo.ai/docs/gateway/usage-and-billing).
-
-Daily review checks the live free catalog and the sources [DSH Desktop](https://github.com/dataelement/dsh-desktop), [Free-LLM](https://github.com/nejib1/Free-LLM), [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi), including relevant PR/issues/forks. Maintain one strongest qualified option per vendor, three vendors total; preserve the list when unchanged. Unverified, paid or account/key-required channels are not added. DSW2API/browser integration stays removed; existing local services/history/ACLs are preserved.
-
-Ежедневно проверяются каталог и указанные источники, PR/issues/форки. По одному сильному проверенному варианту от каждого из трёх вендоров; неизменный список не требует пересборки. Платные каналы, обязательные аккаунты/ключи и неподтверждённые модели исключаются. DSW2API и браузерная интеграция не возвращаются; локальные сервисы, история и ACL сохранены.
+У каждого маршрута подтверждены нулевые тарифы и ответ на синтетический запрос без аккаунта и ключа. Условия Kilo и Reflection Contributor допускают использование запросов для улучшения моделей. Отправляйте только данные, которые можно передавать поставщикам. [Условия Kilo](https://kilo.ai/docs/gateway/models-and-providers)

@@ -3,28 +3,47 @@
   "prefix_id": "FreeLLM",
   "hourly_requests_per_ip": 200,
   "quota_scope": "shared across all models and clients on the same public IP",
-  "reviewed": "2026-11-17",
+  "reviewed": "2026-12-11",
   "models": [
     {
-      "id": "reflection/beam-free",
-      "name": "Reflection Beam 1.0 · 501B",
+      "id": "reflection/beam-contributor",
+      "name": "Reflection Beam 1.0 · 501B · 1 место AA",
       "context_length": 1048576,
       "vision": false,
       "source": "https://reflection.ai/beam-model-card",
       "vendor": "reflection",
-      "parameters_b": 501.3
+      "parameters_b": 501.3,
+      "aa_rank": 1,
+      "aa_score": 18,
+      "aa_source": "https://artificialanalysis.ai/models/reflection-beam"
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 2 место AA",
+      "context_length": 1000000,
+      "vision": true,
+      "source": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/modelcard",
+      "vendor": "nvidia",
+      "parameters_b": 120,
+      "aa_rank": 2,
+      "aa_score": 14,
+      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl"
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "name": "NVIDIA Nemotron 3 Ultra · 550B",
+      "name": "NVIDIA Nemotron 3 Ultra · 550B · 3 место AA",
       "context_length": 1000000,
       "vision": false,
       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
       "vendor": "nvidia",
-      "parameters_b": 550
+      "parameters_b": 550,
+      "aa_rank": 3,
+      "aa_score": 12,
+      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b"
     }
   ],
   "terms": "https://kilo.ai/docs/gateway/models-and-providers",
   "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
-  "selection_count": 2
+  "selection_count": 3,
+  "ranking_scope": "Artificial Analysis Intelligence Index v5.0.2, among verified anonymous Kilo models with at least 120B total parameters"
 }
