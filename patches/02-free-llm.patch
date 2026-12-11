@@ -1,21 +1,22 @@
 diff --git a/.avx1/test_free_llm.mjs b/.avx1/test_free_llm.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..83bda7cd14e2425e3245a4c569b9c8f2f08df8e4
+index 0000000000000000000000000000000000000000..4691b820e60da6d0c2d7c3bda0593aab9957244c
 --- /dev/null
 +++ b/.avx1/test_free_llm.mjs
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,15 @@
 +import {test} from 'node:test';
 +import assert from 'node:assert/strict';
 +import {freeLlmPreset,FREE_LLM_CATALOG} from '../src/lib/utils/freeLlm.js';
 +
-+test('one anonymous preset exposes two fixed models without changing the catalog',()=>{
++test('one anonymous preset exposes the three ranked models without changing the catalog',()=>{
 + const preset=freeLlmPreset();
 + assert.equal(preset.key,'');assert.equal(preset.auth_type,'none');
 + assert.equal(preset.forward_cookies,false);assert.deepEqual(preset.headers,{});
 + assert.equal(preset.provider,'freellm');assert.equal(preset.prefix_id,'FreeLLM');
-+ assert.equal(preset.model_ids.length,2);assert.equal(FREE_LLM_CATALOG.hourly_requests_per_ip,200);
++ assert.equal(preset.model_ids.length,3);assert.equal(FREE_LLM_CATALOG.hourly_requests_per_ip,200);
 + assert.equal(new Set(FREE_LLM_CATALOG.models.map(m=>m.vendor)).size,2);
-+ preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,2);
++ preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,3);
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,3]);
 + assert.ok(FREE_LLM_CATALOG.models.every(m => m.parameters_b >= 120));
 +});
 diff --git a/.avx1/test_free_llm.py b/.avx1/test_free_llm.py
