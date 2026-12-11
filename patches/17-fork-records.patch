@@ -1,9 +1,9 @@
 diff --git a/.avx1/PATCHES.json b/.avx1/PATCHES.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..66494e07f246b9f94909f99b54c712601399c102
+index 0000000000000000000000000000000000000000..9cf66e57d736eff4af1fd63d9eceb0d1d046f144
 --- /dev/null
 +++ b/.avx1/PATCHES.json
-@@ -0,0 +1,324 @@
+@@ -0,0 +1,334 @@
 +[
 +  {
 +    "id": "WEB-001",
@@ -326,6 +326,16 @@ index 0000000000000000000000000000000000000000..66494e07f246b9f94909f99b54c71260
 +      "https://github.com/advisories/GHSA-qm7q-q8h9-jg8q",
 +      "https://github.com/advisories/GHSA-hrxw-jjj6-2g2j"
 +    ]
++  },
++  {
++    "id": "WEB-36103",
++    "description": "Read a scalar ownership projection and the status fields without materializing raw extracted text. Keep existing file access checks.",
++    "url": "https://github.com/open-webui/open-webui/pull/36103"
++  },
++  {
++    "id": "WEB-FREELLM-AA-20261211",
++    "description": "Rank three anonymous zero-price models with verified total parameter counts by the current Artificial Analysis Intelligence Index.",
++    "url": "https://artificialanalysis.ai/leaderboards/models"
 +  }
 +]
 diff --git a/.avx1/measurements/latest.json b/.avx1/measurements/latest.json

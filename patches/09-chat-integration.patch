@@ -452,10 +452,27 @@ index 4c30d6caf435d97d479bd4c230bb6c68b1bf9af0..33413284974bb71209aa5be5eaf891ec
      await publish_event(
          request,
 diff --git a/backend/open_webui/routers/files.py b/backend/open_webui/routers/files.py
-index 8d63693d1b5fce7cb09b2782379d75608db819c2..73cf599ae0f0ca291c0510054f43d90e4a0f2c53 100644
+index 8d63693d1b5fce7cb09b2782379d75608db819c2..0e3521f3ca6984e7e4e728559f72560ac3586c1a 100644
 --- a/backend/open_webui/routers/files.py
 +++ b/backend/open_webui/routers/files.py
-@@ -681,15 +681,14 @@ async def get_file_process_status(
+@@ -667,29 +667,28 @@ async def get_file_process_status(
+     user=Depends(get_verified_user),
+ ):
+     # Let DB helpers own short-lived sessions so remote calls and streams do not hold pool connections.
+-    file = await Files.get_file_by_id(id)
++    owners = await Files.get_owner_ids_by_file_ids([id])
+ 
+-    if not file:
++    if id not in owners:
+         raise HTTPException(
+             status_code=status.HTTP_404_NOT_FOUND,
+             detail=ERROR_MESSAGES.NOT_FOUND,
+         )
+ 
+-    if file.user_id == user.id or user.role == 'admin' or await has_access_to_file(id, 'read', user):
++    if owners[id] == user.id or user.role == 'admin' or await has_access_to_file(id, 'read', user):
+         if stream:
+             MAX_FILE_PROCESSING_DURATION = 3600 * 2
  
              async def event_stream(file_id):
                  for _ in range(MAX_FILE_PROCESSING_DURATION):
@@ -475,6 +492,23 @@ index 8d63693d1b5fce7cb09b2782379d75608db819c2..73cf599ae0f0ca291c0510054f43d90e
  
                              yield f'data: {JSONCodec.dumps(event)}\n\n'
                              if status in ('completed', 'failed'):
+@@ -704,11 +703,14 @@ async def get_file_process_status(
+                     await asyncio.sleep(1)
+ 
+             return StreamingResponse(
+-                event_stream(file.id),
++                event_stream(id),
+                 media_type='text/event-stream',
+             )
+         else:
+-            return {'status': file.data.get('status', 'pending')}
++            file_status = await Files.get_file_status_by_id(id)
++            if file_status is None:
++                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
++            return {'status': file_status['status'] or 'pending'}
+     else:
+         raise HTTPException(
+             status_code=status.HTTP_404_NOT_FOUND,
 diff --git a/backend/open_webui/routers/models.py b/backend/open_webui/routers/models.py
 index 2ce450eab2aa1d8c5db8eb2eda74a9dc5582da96..bcfe0ad06ef3db4816aaea6859aa0b050b2a8a0e 100644
 --- a/backend/open_webui/routers/models.py

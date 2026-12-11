@@ -20,10 +20,10 @@ index 0000000000000000000000000000000000000000..83bda7cd14e2425e3245a4c569b9c8f2
 +});
 diff --git a/.avx1/test_free_llm.py b/.avx1/test_free_llm.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..2bf22d93f95cb9614c65eee2bd42d1c9ac897b13
+index 0000000000000000000000000000000000000000..5b0672bb229d9909db690de1b7a34a691238d619
 --- /dev/null
 +++ b/.avx1/test_free_llm.py
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,60 @@
 +"""Free-model allowlist and actual outbound identity isolation; offline only."""
 +import copy
 +import importlib.util
@@ -42,10 +42,11 @@ index 0000000000000000000000000000000000000000..2bf22d93f95cb9614c65eee2bd42d1c9
 +
 +
 +class FreeLLM(unittest.IsolatedAsyncioTestCase):
-+    def test_only_two_reviewed_models_and_no_paid_or_credential_fallback(self):
++    def test_only_three_reviewed_models_and_no_paid_or_credential_fallback(self):
 +        cfg={'provider':'freellm','auth_type':'none'}
 +        models=[m['id'] for m in policy.CATALOG['models']]
-+        self.assertEqual(len(set(models)),2)
++        self.assertEqual(len(set(models)),3)
++        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3])
 +        self.assertEqual(len({m['vendor'] for m in policy.CATALOG['models']}),2)
 +        for model in models:policy.check_free_llm_request(cfg,policy.CATALOG['base_url'],'',model)
 +        for override in ({'auth_type':'session'},{'headers':{'Authorization':'secret'}},
@@ -116,67 +117,76 @@ index 0000000000000000000000000000000000000000..af93dd806da1f8cbd379b4059ce2ce2c
 +    return {name: value for name, value in payload.items() if name not in {'user', 'metadata'}}
 diff --git a/backend/open_webui/utils/free_llm_catalog.json b/backend/open_webui/utils/free_llm_catalog.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..fee9649c8cfb9d214179febb72faab5f0635cb57
+index 0000000000000000000000000000000000000000..251675f7d822a4d146181727893618ecb69b07f6
 --- /dev/null
 +++ b/backend/open_webui/utils/free_llm_catalog.json
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,49 @@
 +{
 +  "base_url": "https://ai-gateway.kilo.ai/api/v1",
 +  "prefix_id": "FreeLLM",
 +  "hourly_requests_per_ip": 200,
 +  "quota_scope": "shared across all models and clients on the same public IP",
-+  "reviewed": "2026-11-17",
++  "reviewed": "2026-12-11",
 +  "models": [
 +    {
-+      "id": "reflection/beam-free",
-+      "name": "Reflection Beam 1.0 · 501B",
++      "id": "reflection/beam-contributor",
++      "name": "Reflection Beam 1.0 · 501B · 1 место AA",
 +      "context_length": 1048576,
 +      "vision": false,
 +      "source": "https://reflection.ai/beam-model-card",
 +      "vendor": "reflection",
-+      "parameters_b": 501.3
++      "parameters_b": 501.3,
++      "aa_rank": 1,
++      "aa_score": 18,
++      "aa_source": "https://artificialanalysis.ai/models/reflection-beam"
++    },
++    {
++      "id": "nvidia/nemotron-3.5-super-vl:free",
++      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 2 место AA",
++      "context_length": 1000000,
++      "vision": true,
++      "source": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/modelcard",
++      "vendor": "nvidia",
++      "parameters_b": 120,
++      "aa_rank": 2,
++      "aa_score": 14,
++      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl"
 +    },
 +    {
 +      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
-+      "name": "NVIDIA Nemotron 3 Ultra · 550B",
++      "name": "NVIDIA Nemotron 3 Ultra · 550B · 3 место AA",
 +      "context_length": 1000000,
 +      "vision": false,
 +      "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
 +      "vendor": "nvidia",
-+      "parameters_b": 550
++      "parameters_b": 550,
++      "aa_rank": 3,
++      "aa_score": 12,
++      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b"
 +    }
 +  ],
 +  "terms": "https://kilo.ai/docs/gateway/models-and-providers",
 +  "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
-+  "selection_count": 2
++  "selection_count": 3,
++  "ranking_scope": "Artificial Analysis Intelligence Index v5.0.2, among verified anonymous Kilo models with at least 120B total parameters"
 +}
 diff --git a/docs/provider-eligibility.md b/docs/provider-eligibility.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..eeedd80cffe80307478f85efd476133d83da8f84
+index 0000000000000000000000000000000000000000..165f393eb4874f1777b2bf58af6f66a21f94c914
 --- /dev/null
 +++ b/docs/provider-eligibility.md
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,11 @@
 +# FreeLLM
 +
-+One provider in OWUI → Connections. No account, personal API key, Cline, DSH Desktop or extra router. The current anonymous Kilo gateway has a **shared limit of 200 requests/hour/public IP**, across all three models and clients. Hourly limits were explicitly accepted by the user on 30 October 2026.
++Три модели от 120B в Open WebUI, в порядке Artificial Analysis Intelligence Index v5.0.2 на 11 декабря 2026 года. Места относятся к моделям, доступным через FreeLLM. Анонимный Kilo Gateway предоставляет общий лимит 200 запросов в час на IP.
 +
-+Один провайдер в OWUI → Подключения. Без аккаунта, личного API-ключа, Cline, DSH Desktop и лишнего роутера. Общий лимит анонимного Kilo — **200 запросов/час на публичный IP**, суммарно для трёх моделей и клиентов. Почасовой лимит согласован пользователем 30.10.2026.
++| Место | Модель | Баллы | Параметры |
++| --- | --- | --- | --- |
++| 1 | [Reflection Beam 1.0 Contributor](https://artificialanalysis.ai/models/reflection-beam) | 18 | 501B |
++| 2 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 14 | 120B |
++| 3 | [NVIDIA Nemotron 3 Ultra](https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b) | 12 | 550B |
 +
-+| Model / Модель | Selection evidence / Основание выбора |
-+| --- | --- |
-+| Reflection Beam1.0 | [Official model card](https://reflection.ai/beam-model-card): coding, reasoning, MCP/tool use. |
-+| Poolside Laguna S2.1 | [Official report](https://poolside.ai/blog/introducing-laguna-s-2-1): long-horizon coding/tool workflows. |
-+| NVIDIA Nemotron3.5 Super VL | [Official model card](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4): reasoning, vision, long context. |
-+
-+These are three distinct vendors, not three Nemotron variants. Selection is workload-based, not a universal intelligence ranking. All three passed one anonymous streaming tool-call probe; no private data was sent. Gateway-served precision and availability can change. No paid model or hidden retry/fallback is selected.
-+
-+Три разных вендора, без повторов Nemotron. Выбор ориентирован на задачи пользователя и не объявляется универсальным рейтингом интеллекта. Каждая модель прошла анонимную потоковую проверку tool calling на искусственном запросе. Личные данные не отправлялись. Платный fallback и скрытый повтор запросов не включены.
-+
-+**Privacy / Приватность:** providers may retain prompts/outputs for training; avoid personal/confidential data. Поставщики могут сохранять запросы и ответы для обучения; не передавайте конфиденциальные данные. [Gateway terms](https://kilo.ai/docs/gateway/models-and-providers) · [Quota](https://kilo.ai/docs/gateway/usage-and-billing).
-+
-+Daily review checks the live free catalog and the sources [DSH Desktop](https://github.com/dataelement/dsh-desktop), [Free-LLM](https://github.com/nejib1/Free-LLM), [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi), including relevant PR/issues/forks. Maintain one strongest qualified option per vendor, three vendors total; preserve the list when unchanged. Unverified, paid or account/key-required channels are not added. DSW2API/browser integration stays removed; existing local services/history/ACLs are preserved.
-+
-+Ежедневно проверяются каталог и указанные источники, PR/issues/форки. По одному сильному проверенному варианту от каждого из трёх вендоров; неизменный список не требует пересборки. Платные каналы, обязательные аккаунты/ключи и неподтверждённые модели исключаются. DSW2API и браузерная интеграция не возвращаются; локальные сервисы, история и ACL сохранены.
++У каждого маршрута подтверждены нулевые тарифы и ответ на синтетический запрос без аккаунта и ключа. Условия Kilo и Reflection Contributor допускают использование запросов для улучшения моделей. Отправляйте только данные, которые можно передавать поставщикам. [Условия Kilo](https://kilo.ai/docs/gateway/models-and-providers)
 diff --git a/src/lib/components/AddConnectionModal.svelte b/src/lib/components/AddConnectionModal.svelte
 index f3d8da26d4079832b8b42d7bf6534a5efe30f014..33363d0d1c8f56c80af7cadd227f1a76a0578386 100644
 --- a/src/lib/components/AddConnectionModal.svelte
