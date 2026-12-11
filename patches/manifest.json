@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "38d014a0be1a447ac0fbe819d1657540d4483e3f",
-  "downstream_tree_without_patches": "7e5216f9134642f0f3076b5b078dd450c550d038",
+  "snapshot_source": "a49eb19a90f69d2f8cad9a74c1b10b0d79eabc2f",
+  "downstream_tree_without_patches": "79d9058e956273280c63a103ea6d9e55c1770110",
   "groups": [
     {
       "patch": "01-dependencies.patch",
@@ -236,7 +236,7 @@
         ".github/workflows/avx1-build.yml",
         ".gitignore"
       ],
-      "sha256": "634e835be819d162677b9a69e8f4932efdf18ab4459fc49cf932251b1bcc3876"
+      "sha256": "a06adef0f80ebe7414106d73083f8f073cc94dd2fc0c174eaa2fd932745813f0"
     },
     {
       "patch": "16-upstream-regressions.patch",
@@ -301,7 +301,7 @@
     "12-localization.patch": "689462e69584ce877bee11165ab163b74e8424eb82acc4083f0983109859ff3f",
     "13-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
     "14-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
-    "15-ci-build.patch": "634e835be819d162677b9a69e8f4932efdf18ab4459fc49cf932251b1bcc3876",
+    "15-ci-build.patch": "a06adef0f80ebe7414106d73083f8f073cc94dd2fc0c174eaa2fd932745813f0",
     "16-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
     "17-project-docs.patch": "cff3ceea0adeae70d2d3ed25e5eb930773bedddc9d041a9dba362f63a8f282c3",
     "18-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
@@ -309,6 +309,6 @@
     "20-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "51f0358c578fd4e6125c455fefee8dc66de7fcd620a1b126e6b2100687c9158d",
-    "README.md": "eea9552d67cf8bb2cde86b1a4dafcfefca891628f0d40496949113f741c76619"
+    "README.md": "f31e75b53be9633330bd25eb056ab3a38e413b7ab0ee92067a3954657483a4a0"
   }
 }
