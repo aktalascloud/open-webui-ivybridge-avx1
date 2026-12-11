@@ -69,8 +69,8 @@ class SecretPatternError(ValueError):
         super().__init__(f'Secret pattern in {label}; pattern={number}; length={len(matched)}; contents withheld')
 
 
-def scan_bytes(data, label):
-    for content in (data, data.replace(b"\x00", b"")):
+def scan_bytes(data, label, ignored_null_merge=None):
+    for normalized, content in enumerate((data, data.replace(b"\x00", b""))):
         for number, pattern in enumerate(SECRET_PATTERNS):
             expression=re.compile(pattern)
             prefixes=SECRET_PREFIXES[number]
@@ -81,7 +81,14 @@ def scan_bytes(data, label):
                     for width in range(8,13):
                         if colon>=width:
                             match=expression.match(content,colon-width)
-                            if match:raise SecretPatternError(label,number,match.group(0))
+                            if match:
+                                found = match.group(0)
+                                if normalized and ignored_null_merge:
+                                    complete = expression.search(content, colon-12, match.end())
+                                    if (complete and complete.end() == match.end()
+                                            and ignored_null_merge == hashlib.sha256(complete.group(0)).hexdigest()):
+                                        continue
+                                raise SecretPatternError(label,number,found)
                     colon=content.find(b':',colon+1)
             else:
                 for prefix in prefixes:
@@ -93,6 +100,11 @@ def scan_bytes(data, label):
 
 
 def verify_archive(path):
+    chroma = Path(path).name == "chromadb-1.5.9-1owui-cp39-abi3-win_amd64.whl"
+    chroma_sources = {
+        "chromadb/segment/impl/manager/cache/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "chromadb/segment/impl/manager/cache/cache.py": "7fa4e30af5a491ed8d1fa2caf6ad87be1005ace9a131b3c0848470a91b1c9d1c",
+    }
     with zipfile.ZipFile(path) as archive:
         bad = archive.testzip()
         if bad:
@@ -102,12 +114,21 @@ def verify_archive(path):
             if entry.filename.startswith(("/", "\\")) or ".." in parts:
                 raise ValueError("Unsafe archive member")
             forbidden = set(parts) & FORBIDDEN_PARTS
+            content = archive.read(entry) if not entry.is_dir() else b""
+            if (chroma and entry.filename in chroma_sources
+                    and chroma_sources[entry.filename] == hashlib.sha256(content).hexdigest()):
+                forbidden.discard("cache")
             if entry.filename.startswith("desktop/resources/app.asar.unpacked/node_modules/"):
                 forbidden.discard("node_modules")
             if forbidden or Path(entry.filename).suffix.lower() in FORBIDDEN_SUFFIXES:
                 raise ValueError(f"Private/runtime residue: {entry.filename}")
             if not entry.is_dir():
-                scan_bytes(archive.read(entry), entry.filename)
+                ignored_null_merge = None
+                if (chroma and entry.filename == "chromadb_rust_bindings/chromadb_rust_bindings.pyd"
+                        and hashlib.sha256(content).hexdigest() == "43e00b2792bf31bac0eabc85b9bd7b06095db4c61c0cdac25246ed5852623dd5"):
+                    # One Telegram-like match appears only after joining null-separated bytes.
+                    ignored_null_merge = "2ea51b6b380b891af65fa2c5aefa468d1d25f2a191deae3e7625e7a70ba82f1b"
+                scan_bytes(content, entry.filename, ignored_null_merge)
 
 
 def zip_folder(folder, target):
