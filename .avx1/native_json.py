@@ -51,6 +51,9 @@ def build(destination, lto=None, experiment=None):
         if cached is not None:return cached
     environment = dict(os.environ, CARGO_BUILD_JOBS="4", CARGO_INCREMENTAL="0", RUSTFLAGS=base_flags,
                        CARGO_PROFILE_RELEASE_LTO=lto, CARGO_TARGET_DIR=str(WORK / ("cargo-" + lto)))
+    if os.name == "nt":
+        # Match MeteorJSON's Windows recipe for CPython's private dictionary symbols.
+        environment["PYO3_USE_RAW_DYLIB"] = "0"
     if profile:
         environment.update(CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(profile['codegen']),
                            CARGO_PROFILE_RELEASE_OPT_LEVEL=str(profile['opt']))
