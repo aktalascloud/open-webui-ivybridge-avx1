@@ -21,7 +21,7 @@ class FreeLLM(unittest.IsolatedAsyncioTestCase):
         models=[m['id'] for m in policy.CATALOG['models']]
         self.assertEqual(len(set(models)),3)
         self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3])
-        self.assertEqual(len({m['vendor'] for m in policy.CATALOG['models']}),2)
+        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [41, 18, 14])
         for model in models:policy.check_free_llm_request(cfg,policy.CATALOG['base_url'],'',model)
         for override in ({'auth_type':'session'},{'headers':{'Authorization':'secret'}},
                          {'forward_cookies':True},{'azure':True},{'api_type':'responses'}):
