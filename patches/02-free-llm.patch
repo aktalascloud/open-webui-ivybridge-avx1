@@ -1,6 +1,6 @@
 diff --git a/.avx1/test_free_llm.mjs b/.avx1/test_free_llm.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..4691b820e60da6d0c2d7c3bda0593aab9957244c
+index 0000000000000000000000000000000000000000..a036cfedf88464f87d7946b57de8338468fe4654
 --- /dev/null
 +++ b/.avx1/test_free_llm.mjs
 @@ -0,0 +1,15 @@
@@ -14,14 +14,14 @@ index 0000000000000000000000000000000000000000..4691b820e60da6d0c2d7c3bda0593aab
 + assert.equal(preset.forward_cookies,false);assert.deepEqual(preset.headers,{});
 + assert.equal(preset.provider,'freellm');assert.equal(preset.prefix_id,'FreeLLM');
 + assert.equal(preset.model_ids.length,3);assert.equal(FREE_LLM_CATALOG.hourly_requests_per_ip,200);
-+ assert.equal(new Set(FREE_LLM_CATALOG.models.map(m=>m.vendor)).size,2);
++ assert.equal(new Set(preset.model_ids).size,3);
 + preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,3);
 + assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,3]);
-+ assert.ok(FREE_LLM_CATALOG.models.every(m => m.parameters_b >= 120));
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[41,18,14]);
 +});
 diff --git a/.avx1/test_free_llm.py b/.avx1/test_free_llm.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..5b0672bb229d9909db690de1b7a34a691238d619
+index 0000000000000000000000000000000000000000..a66d809b358247637f1faa68a6ad1ca1a94ec87c
 --- /dev/null
 +++ b/.avx1/test_free_llm.py
 @@ -0,0 +1,60 @@
@@ -48,7 +48,7 @@ index 0000000000000000000000000000000000000000..5b0672bb229d9909db690de1b7a34a69
 +        models=[m['id'] for m in policy.CATALOG['models']]
 +        self.assertEqual(len(set(models)),3)
 +        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3])
-+        self.assertEqual(len({m['vendor'] for m in policy.CATALOG['models']}),2)
++        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [41, 18, 14])
 +        for model in models:policy.check_free_llm_request(cfg,policy.CATALOG['base_url'],'',model)
 +        for override in ({'auth_type':'session'},{'headers':{'Authorization':'secret'}},
 +                         {'forward_cookies':True},{'azure':True},{'api_type':'responses'}):
@@ -87,7 +87,7 @@ index 0000000000000000000000000000000000000000..5b0672bb229d9909db690de1b7a34a69
 +if __name__=='__main__':unittest.main()
 diff --git a/backend/open_webui/utils/free_llm.py b/backend/open_webui/utils/free_llm.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..af93dd806da1f8cbd379b4059ce2ce2cc3b87456
+index 0000000000000000000000000000000000000000..22346c10cc13700656b530301d14f7e7369a3b9f
 --- /dev/null
 +++ b/backend/open_webui/utils/free_llm.py
 @@ -0,0 +1,25 @@
@@ -107,7 +107,7 @@ index 0000000000000000000000000000000000000000..af93dd806da1f8cbd379b4059ce2ce2c
 +            or config.get('forward_cookies') or config.get('azure')
 +            or config.get('api_type')):
 +        raise HTTPException(400, 'FreeLLM requires its anonymous gateway profile without credentials or custom headers')
-+    if model is not None and model not in {row['id'] for row in CATALOG['models'] if row['parameters_b'] >= 120}:
++    if model is not None and model not in {row['id'] for row in CATALOG['models']}:
 +        raise HTTPException(400, 'This model is not in the reviewed FreeLLM catalog')
 +
 +
@@ -118,74 +118,75 @@ index 0000000000000000000000000000000000000000..af93dd806da1f8cbd379b4059ce2ce2c
 +    return {name: value for name, value in payload.items() if name not in {'user', 'metadata'}}
 diff --git a/backend/open_webui/utils/free_llm_catalog.json b/backend/open_webui/utils/free_llm_catalog.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..251675f7d822a4d146181727893618ecb69b07f6
+index 0000000000000000000000000000000000000000..7f274cd6fd7bbcf3d917c9c38b295eb3ea91270d
 --- /dev/null
 +++ b/backend/open_webui/utils/free_llm_catalog.json
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,48 @@
 +{
 +  "base_url": "https://ai-gateway.kilo.ai/api/v1",
 +  "prefix_id": "FreeLLM",
 +  "hourly_requests_per_ip": 200,
 +  "quota_scope": "shared across all models and clients on the same public IP",
-+  "reviewed": "2026-12-11",
++  "reviewed": "2026-12-12",
 +  "models": [
 +    {
++      "id": "meta/muse-ember-1.1:free",
++      "name": "Meta Muse Ember 1.1 · 1 место AA",
++      "context_length": 1048576,
++      "vision": true,
++      "vendor": "meta",
++      "source": "https://artificialanalysis.ai/models/muse-ember-1-1",
++      "aa_rank": 1,
++      "aa_score": 41,
++      "aa_source": "https://artificialanalysis.ai/models/muse-ember-1-1"
++    },
++    {
 +      "id": "reflection/beam-contributor",
-+      "name": "Reflection Beam 1.0 · 501B · 1 место AA",
++      "name": "Reflection Beam 1.0 · 501B · 2 место AA",
 +      "context_length": 1048576,
 +      "vision": false,
 +      "source": "https://reflection.ai/beam-model-card",
 +      "vendor": "reflection",
 +      "parameters_b": 501.3,
-+      "aa_rank": 1,
++      "aa_rank": 2,
 +      "aa_score": 18,
 +      "aa_source": "https://artificialanalysis.ai/models/reflection-beam"
 +    },
 +    {
 +      "id": "nvidia/nemotron-3.5-super-vl:free",
-+      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 2 место AA",
++      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 3 место AA",
 +      "context_length": 1000000,
 +      "vision": true,
 +      "source": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/modelcard",
 +      "vendor": "nvidia",
 +      "parameters_b": 120,
-+      "aa_rank": 2,
++      "aa_rank": 3,
 +      "aa_score": 14,
 +      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl"
-+    },
-+    {
-+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
-+      "name": "NVIDIA Nemotron 3 Ultra · 550B · 3 место AA",
-+      "context_length": 1000000,
-+      "vision": false,
-+      "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
-+      "vendor": "nvidia",
-+      "parameters_b": 550,
-+      "aa_rank": 3,
-+      "aa_score": 12,
-+      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b"
 +    }
 +  ],
 +  "terms": "https://kilo.ai/docs/gateway/models-and-providers",
 +  "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
 +  "selection_count": 3,
-+  "ranking_scope": "Artificial Analysis Intelligence Index v5.0.2, among verified anonymous Kilo models with at least 120B total parameters"
++  "ranking_scope": "Artificial Analysis Intelligence Index v5.0.2 among verified anonymous Kilo models. Muse Ember 1.1 uses the AA Max result. Gateway reasoning settings may vary."
 +}
 diff --git a/docs/provider-eligibility.md b/docs/provider-eligibility.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..165f393eb4874f1777b2bf58af6f66a21f94c914
+index 0000000000000000000000000000000000000000..d1715221b749e8c4ed8737c18b1fcc067ed682dc
 --- /dev/null
 +++ b/docs/provider-eligibility.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# FreeLLM
 +
-+Три модели от 120B в Open WebUI, в порядке Artificial Analysis Intelligence Index v5.0.2 на 11 декабря 2026 года. Места относятся к моделям, доступным через FreeLLM. Анонимный Kilo Gateway предоставляет общий лимит 200 запросов в час на IP.
++Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.0.2 на 12 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
 +
-+| Место | Модель | Баллы | Параметры |
-+| --- | --- | --- | --- |
-+| 1 | [Reflection Beam 1.0 Contributor](https://artificialanalysis.ai/models/reflection-beam) | 18 | 501B |
-+| 2 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 14 | 120B |
-+| 3 | [NVIDIA Nemotron 3 Ultra](https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b) | 12 | 550B |
++| Место | Модель | Баллы |
++| --- | --- | --- |
++| 1 | [Meta Muse Ember 1.1 (Max)](https://artificialanalysis.ai/models/muse-ember-1-1) | 41 |
++| 2 | [Reflection Beam 1.0 Contributor](https://artificialanalysis.ai/models/reflection-beam) | 18 |
++| 3 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 14 |
++
++Для Muse использован результат режима Max. Настройки рассуждения на шлюзе могут отличаться.
 +
 +У каждого маршрута подтверждены нулевые тарифы и ответ на синтетический запрос без аккаунта и ключа. Условия Kilo и Reflection Contributor допускают использование запросов для улучшения моделей. Отправляйте только данные, которые можно передавать поставщикам. [Условия Kilo](https://kilo.ai/docs/gateway/models-and-providers)
 diff --git a/src/lib/components/AddConnectionModal.svelte b/src/lib/components/AddConnectionModal.svelte
@@ -250,7 +251,7 @@ index b85e4ac35c5aa13d61f3f75049b4d0a3e06873dc..50bd073a54375458f5c545c9fd8cbd97
  									<Plus />
 diff --git a/src/lib/utils/freeLlm.js b/src/lib/utils/freeLlm.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..298a365fcf296d9027151fc67879b1f34853a846
+index 0000000000000000000000000000000000000000..7d094a5dcaa6b108222bdc588acd6d2dd276eb7a
 --- /dev/null
 +++ b/src/lib/utils/freeLlm.js
 @@ -0,0 +1,11 @@
@@ -261,7 +262,7 @@ index 0000000000000000000000000000000000000000..298a365fcf296d9027151fc67879b1f3
 +  return {
 +    url: catalog.base_url, key: '', provider: 'freellm',
 +    auth_type: 'none', prefix_id: catalog.prefix_id,
-+    model_ids: catalog.models.filter(model => model.parameters_b >= 120).map(model => model.id),
++    model_ids: catalog.models.map(model => model.id),
 +    forward_cookies: false, headers: {}, api_type: '', connection_type: 'external'
 +  };
 +}

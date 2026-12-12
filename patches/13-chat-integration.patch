@@ -690,10 +690,37 @@ index 36d5bb07c79e2fd3f91cb9b3cd46e3a38759852f..f716f0a8f5f26fd835177c698e73a8c0
      headers = {
          'Content-Type': 'application/json',
 diff --git a/backend/open_webui/utils/middleware.py b/backend/open_webui/utils/middleware.py
-index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..fecbae69de7a5744ccf1d0467134f651c21b71f6 100644
+index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..8513cf3da767aa3d6b636a79ffad04c644e90284 100644
 --- a/backend/open_webui/utils/middleware.py
 +++ b/backend/open_webui/utils/middleware.py
-@@ -1932,13 +1932,17 @@ def strip_reasoning_details(output: list) -> list:
+@@ -1828,6 +1828,7 @@ async def chat_completion_files_handler(
+ 
+ 
+ async def convert_url_images_to_base64(form_data, user=None):
++    image_cache: dict[str, str] = {}
+     messages = form_data.get('messages', [])
+ 
+     for message in messages:
+@@ -1849,12 +1850,16 @@ async def convert_url_images_to_base64(form_data, user=None):
+                 image_url = image_url_data
+             else:
+                 image_url = ''
+-            if image_url.startswith('data:image/'):
++            if not image_url or image_url.startswith('data:image/'):
+                 new_content.append(item)
+                 continue
+ 
+             try:
+-                base64_data = await get_image_base64_from_url(image_url, user=user)
++                base64_data = image_cache.get(image_url)
++                if base64_data is None:
++                    base64_data = await get_image_base64_from_url(image_url, user=user)
++                    if base64_data:
++                        image_cache[image_url] = base64_data
+                 if base64_data and isinstance(image_url_data, str):
+                     new_content.append({**item, 'image_url': base64_data})
+                 elif base64_data:
+@@ -1932,13 +1937,17 @@ def strip_reasoning_details(output: list) -> list:
  
  def strip_tool_images(output: list, model: dict) -> list:
      """Replace tool result images with a text note when the model has Vision turned off."""

@@ -586,7 +586,7 @@ index 0000000000000000000000000000000000000000..89aba843a47b2bb538a04896319cc374
 +
 +if __name__=='__main__':unittest.main()
 diff --git a/backend/requirements.txt b/backend/requirements.txt
-index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..f1a62cc23019bc3c4a2a6531d4838f55f22fd749 100644
+index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..9e7301b07c1e66cf2e149792e86e45c137145051 100644
 --- a/backend/requirements.txt
 +++ b/backend/requirements.txt
 @@ -1,3 +1,4 @@
@@ -651,7 +651,12 @@ index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..f1a62cc23019bc3c4a2a6531d4838f55
  docx2txt==0.9
  python-docx==1.2.0
  python-pptx==1.0.2
-@@ -97,7 +99,7 @@ rank-bm25==0.2.2
+@@ -92,12 +94,11 @@ soundfile==0.13.1
+ pillow==13.0.0
+ opencv-python-headless==4.13.0.92
+ rapidocr==3.10.0
+-rank-bm25==0.2.2
+ 
  onnxruntime==1.26.0
  faster-whisper==1.2.1
  
@@ -10320,7 +10325,7 @@ index 359afd9223d849dfe2d34d73aaecad035055d978..80f47baf0d85ccc3a5c41172d32a3384
  	}
  }
 diff --git a/pyproject.toml b/pyproject.toml
-index e8700c77f635070f08d19ef1c8e91304cb4f314c..052ace3d9eac797cec20b15588d07178d4ae4384 100644
+index e8700c77f635070f08d19ef1c8e91304cb4f314c..084cb90e71ca9fc72654c5fff8bc3833c6e39e8c 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -6,6 +6,8 @@ authors = [
@@ -10388,7 +10393,11 @@ index e8700c77f635070f08d19ef1c8e91304cb4f314c..052ace3d9eac797cec20b15588d07178
      "docx2txt==0.9",
      "python-docx==1.2.0",
      "python-pptx==1.0.2",
-@@ -103,9 +106,8 @@ dependencies = [
+@@ -99,13 +102,11 @@ dependencies = [
+     "pillow==13.0.0",
+     "opencv-python-headless==4.13.0.92",
+     "rapidocr==3.10.0",
+-    "rank-bm25==0.2.2",
  
      "onnxruntime==1.26.0",
      "faster-whisper==1.2.1",
@@ -10399,7 +10408,7 @@ index e8700c77f635070f08d19ef1c8e91304cb4f314c..052ace3d9eac797cec20b15588d07178
      "youtube-transcript-api==1.2.4",
  
      "pydub==0.25.1",
-@@ -244,3 +246,6 @@ flake8-import-conventions.aliases = { datetime = "dt" }
+@@ -244,3 +245,6 @@ flake8-import-conventions.aliases = { datetime = "dt" }
  flake8-quotes.inline-quotes = "single"
  mccabe.max-complexity = 10
  pydocstyle.convention = "google"
@@ -10407,7 +10416,7 @@ index e8700c77f635070f08d19ef1c8e91304cb4f314c..052ace3d9eac797cec20b15588d07178
 +[tool.uv]
 +exclude-dependencies = ["orjson"]
 diff --git a/uv.lock b/uv.lock
-index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340715d4366 100644
+index b08baf0631c9bbec93782dc20be8e535ef31130a..aab44d51efc971a1c2a61ecde0b3ac0b5d010cf8 100644
 --- a/uv.lock
 +++ b/uv.lock
 @@ -10,9 +10,12 @@ resolution-markers = [
@@ -10815,7 +10824,15 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
      { name = "pandas" },
      { name = "pillow" },
      { name = "psutil" },
-@@ -2952,32 +3007,31 @@ dev = [
+@@ -2897,7 +2952,6 @@ dependencies = [
+     { name = "pytz" },
+     { name = "pyxlsb" },
+     { name = "qrcode" },
+-    { name = "rank-bm25" },
+     { name = "rapidocr" },
+     { name = "redis" },
+     { name = "regex" },
+@@ -2952,32 +3006,31 @@ dev = [
  
  [package.metadata]
  requires-dist = [
@@ -10853,7 +10870,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
      { name = "ddgs", specifier = "==9.14.4" },
      { name = "docx2txt", specifier = "==0.9" },
      { name = "einops", specifier = "==0.8.2" },
-@@ -2993,7 +3047,7 @@ requires-dist = [
+@@ -2993,7 +3046,7 @@ requires-dist = [
      { name = "httpx", extras = ["brotli", "cli", "http2", "socks", "zstd"], specifier = "==0.28.1" },
      { name = "httpx2", specifier = "==2.16.0" },
      { name = "itsdangerous", specifier = "==2.2.0" },
@@ -10862,7 +10879,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
      { name = "langchain-classic", specifier = "==1.0.7" },
      { name = "langchain-core", specifier = "==1.4.8" },
      { name = "langchain-text-splitters", specifier = "==1.1.2" },
-@@ -3003,14 +3057,16 @@ requires-dist = [
+@@ -3003,14 +3056,16 @@ requires-dist = [
      { name = "mariadb", marker = "extra == 'mariadb'", specifier = "==1.1.14" },
      { name = "markdown", specifier = "==3.10.2" },
      { name = "mcp", specifier = "==2.3.0" },
@@ -10880,7 +10897,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
      { name = "pandas", specifier = "==3.0.3" },
      { name = "pgvector", marker = "extra == 'all'", specifier = "==0.4.2" },
      { name = "pgvector", marker = "extra == 'postgres'", specifier = "==0.4.2" },
-@@ -3023,16 +3079,16 @@ requires-dist = [
+@@ -3023,16 +3078,16 @@ requires-dist = [
      { name = "psycopg", extras = ["binary"], specifier = "==3.3.4" },
      { name = "psycopg2-binary", marker = "extra == 'all'", specifier = "==2.9.12" },
      { name = "psycopg2-binary", marker = "extra == 'postgres'", specifier = "==2.9.12" },
@@ -10900,7 +10917,12 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
      { name = "python-docx", specifier = "==1.2.0" },
      { name = "python-mimeparse", specifier = "==2.0.0" },
      { name = "python-multipart", specifier = "==0.0.32" },
-@@ -3047,14 +3103,14 @@ requires-dist = [
+@@ -3042,19 +3097,18 @@ requires-dist = [
+     { name = "pyxlsb", specifier = "==1.0.10" },
+     { name = "qdrant-client", marker = "extra == 'all'", specifier = "==1.20.0" },
+     { name = "qrcode", specifier = "==8.2" },
+-    { name = "rank-bm25", specifier = "==0.2.2" },
+     { name = "rapidocr", specifier = "==3.10.0" },
      { name = "redis", specifier = "==8.0.1" },
      { name = "regex", specifier = "==2026.5.9" },
      { name = "requests", specifier = "==2.34.2" },
@@ -10917,7 +10939,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
      { name = "unstructured", marker = "extra == 'all'", specifier = "==0.22.31" },
      { name = "unstructured", marker = "extra == 'unstructured'", specifier = "==0.22.31" },
      { name = "uvicorn", extras = ["standard"], specifier = "==0.54.0" },
-@@ -3252,44 +3308,6 @@ wheels = [
+@@ -3252,44 +3306,6 @@ wheels = [
      { url = "https://files.pythonhosted.org/packages/4c/78/c939f3c16fb39400c4734d5a3340db5659ba4e9dce23032d7b33ccfd3fe5/oracledb-3.4.2-cp312-cp312-win_amd64.whl", hash = "sha256:ac25a0448fc830fb7029ad50cd136cdbfcd06975d53967e269772cc5cb8c203a", size = 1794445, upload-time = "2026-01-28T17:26:10.66Z" },
  ]
  
@@ -10962,7 +10984,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
  [[package]]
  name = "overrides"
  version = "7.7.0"
-@@ -3684,28 +3702,24 @@ wheels = [
+@@ -3684,28 +3700,24 @@ wheels = [
  
  [[package]]
  name = "pyarrow"
@@ -11009,7 +11031,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
  ]
  
  [[package]]
-@@ -4020,11 +4034,11 @@ wheels = [
+@@ -4020,11 +4032,11 @@ wheels = [
  
  [[package]]
  name = "pyjwt"
@@ -11024,7 +11046,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
  ]
  
  [package.optional-dependencies]
-@@ -4039,7 +4053,6 @@ source = { registry = "https://pypi.org/simple" }
+@@ -4039,7 +4051,6 @@ source = { registry = "https://pypi.org/simple" }
  dependencies = [
      { name = "cachetools" },
      { name = "grpcio" },
@@ -11032,7 +11054,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
      { name = "pandas" },
      { name = "protobuf" },
      { name = "python-dotenv" },
-@@ -4080,11 +4093,11 @@ wheels = [
+@@ -4080,11 +4091,11 @@ wheels = [
  
  [[package]]
  name = "pypdf"
@@ -11047,7 +11069,26 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
  ]
  
  [[package]]
-@@ -4784,7 +4797,7 @@ wheels = [
+@@ -4394,18 +4405,6 @@ wheels = [
+     { url = "https://files.pythonhosted.org/packages/dd/b8/d2d6d731733f51684bbf76bf34dab3b70a9148e8f2cef2bb544fccec681a/qrcode-8.2-py3-none-any.whl", hash = "sha256:16e64e0716c14960108e85d853062c9e8bba5ca8252c0b4d0231b9df4060ff4f", size = 45986, upload-time = "2025-05-01T15:44:22.781Z" },
+ ]
+ 
+-[[package]]
+-name = "rank-bm25"
+-version = "0.2.2"
+-source = { registry = "https://pypi.org/simple" }
+-dependencies = [
+-    { name = "numpy" },
+-]
+-sdist = { url = "https://files.pythonhosted.org/packages/fc/0a/f9579384aa017d8b4c15613f86954b92a95a93d641cc849182467cf0bb3b/rank_bm25-0.2.2.tar.gz", hash = "sha256:096ccef76f8188563419aaf384a02f0ea459503fdf77901378d4fd9d87e5e51d", size = 8347, upload-time = "2022-02-16T12:10:52.196Z" }
+-wheels = [
+-    { url = "https://files.pythonhosted.org/packages/2a/21/f691fb2613100a62b3fa91e9988c991e9ca5b89ea31c0d3152a3210344f9/rank_bm25-0.2.2-py3-none-any.whl", hash = "sha256:7bd4a95571adadfc271746fa146a4bcfd89c0cf731e49c3d1ad863290adbe8ae", size = 8584, upload-time = "2022-02-16T12:10:50.626Z" },
+-]
+-
+ [[package]]
+ name = "rapidfuzz"
+ version = "3.14.5"
+@@ -4784,7 +4783,7 @@ wheels = [
  
  [[package]]
  name = "sentence-transformers"
@@ -11056,7 +11097,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
  source = { registry = "https://pypi.org/simple" }
  dependencies = [
      { name = "huggingface-hub" },
-@@ -4797,9 +4810,9 @@ dependencies = [
+@@ -4797,9 +4796,9 @@ dependencies = [
      { name = "transformers" },
      { name = "typing-extensions" },
  ]
@@ -11068,7 +11109,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
  ]
  
  [[package]]
-@@ -5305,7 +5318,7 @@ wheels = [
+@@ -5305,7 +5304,7 @@ wheels = [
  
  [[package]]
  name = "transformers"
@@ -11077,7 +11118,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..b42478051fa6a74f7d3d709a1d725340
  source = { registry = "https://pypi.org/simple" }
  dependencies = [
      { name = "huggingface-hub" },
-@@ -5318,9 +5331,9 @@ dependencies = [
+@@ -5318,9 +5317,9 @@ dependencies = [
      { name = "tqdm" },
      { name = "typer" },
  ]

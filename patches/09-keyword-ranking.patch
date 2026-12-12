@@ -1,0 +1,181 @@
+diff --git a/backend/open_webui/retrieval/utils.py b/backend/open_webui/retrieval/utils.py
+index 97f1700a5ea087eac716eecd2da399849405b3ab..b15057c3134009c71a357506b295f188fd71d9ca 100644
+--- a/backend/open_webui/retrieval/utils.py
++++ b/backend/open_webui/retrieval/utils.py
+@@ -53,7 +53,7 @@ from open_webui.retrieval.web.utils import get_web_loader
+ from open_webui.utils.access_control.files import get_owner_accessible_folder_files, has_access_to_file
+ from open_webui.utils.access_control.folders import has_folder_access
+ from open_webui.utils.headers import get_json_bearer_headers, include_user_info_headers
+-from open_webui.utils.misc import get_content_from_message, get_message_list, strict_match_mime_type
++from open_webui.utils.misc import bm25_scores, get_content_from_message, get_message_list, strict_match_mime_type
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -66,11 +66,11 @@ from langchain_core.retrievers import BaseRetriever
+ 
+ class BM25Retriever(BaseRetriever):
+     docs: list[Document]
+-    vectorizer: Any
+     k: int
+ 
+     def _get_relevant_documents(self, query: str, *, run_manager: CallbackManagerForRetrieverRun) -> list[Document]:
+-        return self.vectorizer.get_top_n(query.split(), self.docs, n=self.k)
++        scores = bm25_scores([doc.page_content.split() for doc in self.docs], query.split())
++        return [doc for doc, _ in sorted(zip(self.docs, scores), key=lambda item: item[1], reverse=True)[: self.k]]
+ 
+ 
+ def is_youtube_url(url: str) -> bool:
+@@ -534,11 +534,8 @@ async def query_doc_with_hybrid_search(
+ 
+     bm25_texts = get_enriched_texts(collection_result) if enable_enriched_texts else original_texts
+ 
+-    from rank_bm25 import BM25Okapi
+-
+     bm25_retriever = BM25Retriever(
+         docs=[Document(page_content=text, metadata=meta) for text, meta in zip(bm25_texts, bm25_metadatas)],
+-        vectorizer=BM25Okapi([text.split() for text in bm25_texts]),
+         k=k,
+     )
+ 
+diff --git a/backend/open_webui/utils/misc.py b/backend/open_webui/utils/misc.py
+index 7cbba0ea9464d942c42071e7d0ffe6e846976d3f..a7c9108fec588787d751d9ffdf7e6c257ee5cbd7 100644
+--- a/backend/open_webui/utils/misc.py
++++ b/backend/open_webui/utils/misc.py
+@@ -5,6 +5,8 @@ import difflib
+ import hashlib
+ import ipaddress
+ import logging
++import math
++from collections import Counter
+ import re
+ import threading
+ import time
+@@ -1452,3 +1454,39 @@ def unified_text_diff(old: str, new: str, fromfile: str, tofile: str) -> list[st
+     if max(len(old_lines), len(new_lines)) > MAX_DIFF_LINES:
+         raise HTTPException(status_code=413, detail=f'Diff is limited to {MAX_DIFF_LINES} lines per version')
+     return list(difflib.unified_diff(old_lines, new_lines, fromfile=fromfile, tofile=tofile, lineterm=''))
++
++
++def bm25_scores(corpus: Sequence[Sequence[str]], query: Sequence[str]) -> list[float]:
++    """Score tokenized documents against a tokenized query with Okapi BM25."""
++    k1 = 1.5
++    b = 0.75
++    epsilon = 0.25
++
++    doc_lengths = [len(document) for document in corpus]
++    total_length = sum(doc_lengths)
++    if not total_length or not query:
++        return [0.0] * len(corpus)
++
++    corpus_size = len(corpus)
++    avg_doc_length = total_length / corpus_size
++    doc_term_counts = [Counter(document) for document in corpus]
++    term_doc_counts = Counter(term for counts in doc_term_counts for term in counts)
++    raw_idf = {
++        term: math.log(corpus_size - doc_count + 0.5) - math.log(doc_count + 0.5)
++        for term, doc_count in term_doc_counts.items()
++    }
++    floor_idf = epsilon * (sum(raw_idf.values()) / len(raw_idf))
++
++    length_norms = [k1 * (1 - b + b * length / avg_doc_length) for length in doc_lengths]
++    scores = [0.0] * corpus_size
++    for term in query:
++        idf = raw_idf.get(term)
++        if not idf:
++            continue
++        if idf < 0:
++            idf = floor_idf
++        for index, counts in enumerate(doc_term_counts):
++            freq = counts.get(term, 0)
++            if freq:
++                scores[index] += idf * (freq * (k1 + 1) / (freq + length_norms[index]))
++    return scores
+diff --git a/backend/open_webui/utils/tool_search.py b/backend/open_webui/utils/tool_search.py
+index ca34a603de197c74569647b1bc1ba873daf65103..b5da827808eb0a0970bf4f5a259bb1ee16c04a85 100644
+--- a/backend/open_webui/utils/tool_search.py
++++ b/backend/open_webui/utils/tool_search.py
+@@ -19,7 +19,7 @@ import regex
+ from open_webui.env import AIOHTTP_CLIENT_SESSION_SSL
+ from open_webui.models.config import Config
+ from open_webui.utils.json_codec import JSONCodec
+-from open_webui.utils.misc import add_or_update_system_message
++from open_webui.utils.misc import bm25_scores, add_or_update_system_message
+ from open_webui.utils.tool_calling import parse_arguments
+ 
+ SEARCH_TOOL_NAME = 'search_tools'
+@@ -252,8 +252,6 @@ def _document_text(name: str, spec: dict) -> str:
+ 
+ def search_deferred_tools(query: str, candidates: dict[str, dict], count: int = DEFAULT_SEARCH_COUNT) -> list[str]:
+     """Rank candidate tools (name -> spec) against the query; an exact tool name wins outright."""
+-    from rank_bm25 import BM25Okapi
+-
+     query = (query or '').strip()
+     if query in candidates:
+         return [query]
+@@ -266,7 +264,7 @@ def search_deferred_tools(query: str, candidates: dict[str, dict], count: int =
+     documents = [tokenize(_document_text(name, candidates[name])) or ['_'] for name in names]
+     # BM25 IDF is zero for a term found in half the corpus, common with small tool sets,
+     # so raw token overlap keeps every matching term rankable.
+-    bm25 = BM25Okapi(documents).get_scores(query_tokens)
++    bm25 = bm25_scores(documents, query_tokens)
+     scores = {
+         name: max(0.0, float(bm25[index])) + len(set(query_tokens) & set(documents[index]))
+         for index, name in enumerate(names)
+diff --git a/backend/requirements-slim.lock b/backend/requirements-slim.lock
+index ad7a4b204d18c2fec34199c6cf9c9d60efe52160..4e44bfffafc52f2f6d845f9e0262326086945f4e 100644
+--- a/backend/requirements-slim.lock
++++ b/backend/requirements-slim.lock
+@@ -2367,7 +2367,6 @@ numpy==2.4.6 \
+     # via
+     #   -r requirements-slim.txt
+     #   pgvector
+-    #   rank-bm25
+ openai==2.29.0 \
+     --hash=sha256:32d09eb2f661b38d3edd7d7e1a2943d1633f572596febe64c0cd370c86d52bec \
+     --hash=sha256:b7c5de513c3286d17c5e29b92c4c98ceaf0d775244ac8159aeb1bddf840eb42a
+@@ -3502,10 +3501,6 @@ qrcode==8.2 \
+     --hash=sha256:16e64e0716c14960108e85d853062c9e8bba5ca8252c0b4d0231b9df4060ff4f \
+     --hash=sha256:35c3f2a4172b33136ab9f6b3ef1c00260dd2f66f858f24d88418a015f446506c
+     # via -r requirements-slim.txt
+-rank-bm25==0.2.2 \
+-    --hash=sha256:096ccef76f8188563419aaf384a02f0ea459503fdf77901378d4fd9d87e5e51d \
+-    --hash=sha256:7bd4a95571adadfc271746fa146a4bcfd89c0cf731e49c3d1ad863290adbe8ae
+-    # via -r requirements-slim.txt
+ redis==8.0.1 \
+     --hash=sha256:47daa35a058c23468d6437f17a8c76882cb316b838ef763036af99b96cedd743 \
+     --hash=sha256:afc5a7a2f5a084f5b1880dec548dd45be17db7e43c82a30d84f952aefb05cfb0
+diff --git a/backend/requirements-slim.txt b/backend/requirements-slim.txt
+index e3c256c4daa5bdfdaf4c5ad17944295ec6c373b1..0aafe07b2d4e9a2cbab31fadfaff1ad6b714567d 100644
+--- a/backend/requirements-slim.txt
++++ b/backend/requirements-slim.txt
+@@ -71,7 +71,6 @@ validators==0.35.0
+ psutil==7.2.2
+ 
+ pillow==13.0.0
+-rank-bm25==0.2.2
+ 
+ black==26.5.1
+ youtube-transcript-api==1.2.4
+diff --git a/backend/requirements.lock b/backend/requirements.lock
+index 0984d62f25f37e986eb5cc0480f2e98aee4eb786..194289f8e27bff56f48dad36b11d18588a7cf66c 100644
+--- a/backend/requirements.lock
++++ b/backend/requirements.lock
+@@ -3438,7 +3438,6 @@ numpy==2.5.4 \
+     #   pandas
+     #   pgvector
+     #   qdrant-client
+-    #   rank-bm25
+     #   rapidocr
+     #   scikit-learn
+     #   scipy
+@@ -5325,10 +5324,6 @@ qrcode==8.2 \
+     --hash=sha256:16e64e0716c14960108e85d853062c9e8bba5ca8252c0b4d0231b9df4060ff4f \
+     --hash=sha256:35c3f2a4172b33136ab9f6b3ef1c00260dd2f66f858f24d88418a015f446506c
+     # via -r requirements.txt
+-rank-bm25==0.2.2 \
+-    --hash=sha256:096ccef76f8188563419aaf384a02f0ea459503fdf77901378d4fd9d87e5e51d \
+-    --hash=sha256:7bd4a95571adadfc271746fa146a4bcfd89c0cf731e49c3d1ad863290adbe8ae
+-    # via -r requirements.txt
+ rapidfuzz==3.14.6 \
+     --hash=sha256:07c7aa0b1e4b9999a54f9e73317d6743ff85442c8ef7b7fbbe6b190fd37d9e75 \
+     --hash=sha256:0844066900cdc9909ce4ab4fb5ba1d8e0c021252d770f2ea476f3443df1d22ef \
