@@ -303,6 +303,23 @@ async def memory_context_enabled(user, features: dict) -> bool:
     )
 
 
+def _render_memory_parts(parts: list[tuple[str, list[str]]], limit: int) -> str:
+    """Render memory sections within `limit` chars, keeping whole memories in the order given."""
+    remaining_chars = limit + 2  # the first section has no leading blank line
+    rendered_parts = []
+    for title, labels in parts:
+        kept = []
+        for label in labels:
+            label_chars = len(f'\n- {label}') + (0 if kept else len(f'\n\n[{title}]'))
+            if label_chars <= remaining_chars:
+                kept.append(label)
+                remaining_chars -= label_chars
+        if kept:
+            ordered = sorted(kept, key=lambda memory: (memory.casefold(), memory))
+            rendered_parts.append(f'[{title}]\n' + '\n'.join(f'- {memory}' for memory in ordered))
+    return '\n\n'.join(rendered_parts)
+
+
 async def recall_memories(request, messages: list[dict], user, model: dict | None = None, sent: str = '') -> str:
     """Recall memories for the latest turn, leaving out any whose line is already in the earlier recall text `sent`."""
     if not model_allows_memory(model):
@@ -341,7 +358,7 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
     seen_ids = set()
     for memory in sorted(
         [memory for memory in (all_memories or []) if memory.type == 'user'],
-        key=lambda item: (item.path or '', item.updated_at or 0, item.id or ''),
+        key=lambda item: (-(item.updated_at or 0), item.id or ''),
     ):
         seen_ids.add(memory.id)
         sections['user'].append(memory_label(memory))
@@ -387,14 +404,9 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
         ('Memory Neighborhood', 'neighborhood'),
         ('Relevant Context', 'context'),
     ):
-        if sections[key]:
-            ordered = sorted(
-                (memory for memory in sections[key] if f'- {memory}\n' not in sent),
-                key=lambda memory: (memory.casefold(), memory),
-            )
-            if not ordered:
-                continue
-            parts.append(f'[{title}]\n' + '\n'.join(f'- {memory}' for memory in ordered))
+        labels = [label for label in sections[key] if f'- {label}\n' not in sent]
+        if labels:
+            parts.append((title, labels))
     if not parts:
         return ''
 
@@ -408,12 +420,12 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
     except Exception:
         context_limit = 2000
 
-    user_parts = [part for part in parts if part.startswith('[User Memory]')]
-    context_parts = [part for part in parts if not part.startswith('[User Memory]')]
+    user_parts = [(title, labels) for title, labels in parts if title == 'User Memory']
+    context_parts = [(title, labels) for title, labels in parts if title != 'User Memory']
     rendered = '\n\n'.join(
         [
-            '\n\n'.join(user_parts)[:user_limit],
-            '\n\n'.join(context_parts)[:context_limit],
+            _render_memory_parts(user_parts, user_limit),
+            _render_memory_parts(context_parts, context_limit),
         ]
     ).strip()
     if not rendered:
