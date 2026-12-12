@@ -1828,6 +1828,7 @@ async def chat_completion_files_handler(
 
 
 async def convert_url_images_to_base64(form_data, user=None):
+    image_cache: dict[str, str] = {}
     messages = form_data.get('messages', [])
 
     for message in messages:
@@ -1849,12 +1850,16 @@ async def convert_url_images_to_base64(form_data, user=None):
                 image_url = image_url_data
             else:
                 image_url = ''
-            if image_url.startswith('data:image/'):
+            if not image_url or image_url.startswith('data:image/'):
                 new_content.append(item)
                 continue
 
             try:
-                base64_data = await get_image_base64_from_url(image_url, user=user)
+                base64_data = image_cache.get(image_url)
+                if base64_data is None:
+                    base64_data = await get_image_base64_from_url(image_url, user=user)
+                    if base64_data:
+                        image_cache[image_url] = base64_data
                 if base64_data and isinstance(image_url_data, str):
                     new_content.append({**item, 'image_url': base64_data})
                 elif base64_data:
