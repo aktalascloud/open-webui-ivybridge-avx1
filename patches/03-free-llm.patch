@@ -1,6 +1,6 @@
 diff --git a/.avx1/test_free_llm.mjs b/.avx1/test_free_llm.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a036cfedf88464f87d7946b57de8338468fe4654
+index 0000000000000000000000000000000000000000..ce2030531a3972eb2a64dc08b9ea81c13e2523f5
 --- /dev/null
 +++ b/.avx1/test_free_llm.mjs
 @@ -0,0 +1,15 @@
@@ -17,11 +17,11 @@ index 0000000000000000000000000000000000000000..a036cfedf88464f87d7946b57de83384
 + assert.equal(new Set(preset.model_ids).size,3);
 + preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,3);
 + assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,3]);
-+ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[41,18,14]);
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[41,24,14]);
 +});
 diff --git a/.avx1/test_free_llm.py b/.avx1/test_free_llm.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..a66d809b358247637f1faa68a6ad1ca1a94ec87c
+index 0000000000000000000000000000000000000000..af0b4b648604bfc123f55ce4b04cf169a67f0828
 --- /dev/null
 +++ b/.avx1/test_free_llm.py
 @@ -0,0 +1,60 @@
@@ -48,7 +48,7 @@ index 0000000000000000000000000000000000000000..a66d809b358247637f1faa68a6ad1ca1
 +        models=[m['id'] for m in policy.CATALOG['models']]
 +        self.assertEqual(len(set(models)),3)
 +        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3])
-+        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [41, 18, 14])
++        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [41, 24, 14])
 +        for model in models:policy.check_free_llm_request(cfg,policy.CATALOG['base_url'],'',model)
 +        for override in ({'auth_type':'session'},{'headers':{'Authorization':'secret'}},
 +                         {'forward_cookies':True},{'azure':True},{'api_type':'responses'}):
@@ -118,16 +118,16 @@ index 0000000000000000000000000000000000000000..22346c10cc13700656b530301d14f7e7
 +    return {name: value for name, value in payload.items() if name not in {'user', 'metadata'}}
 diff --git a/backend/open_webui/utils/free_llm_catalog.json b/backend/open_webui/utils/free_llm_catalog.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7f274cd6fd7bbcf3d917c9c38b295eb3ea91270d
+index 0000000000000000000000000000000000000000..b534d353a7dee2f7c7f86e4ddff7c679f6fe642f
 --- /dev/null
 +++ b/backend/open_webui/utils/free_llm_catalog.json
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,47 @@
 +{
 +  "base_url": "https://ai-gateway.kilo.ai/api/v1",
 +  "prefix_id": "FreeLLM",
 +  "hourly_requests_per_ip": 200,
 +  "quota_scope": "shared across all models and clients on the same public IP",
-+  "reviewed": "2026-12-12",
++  "reviewed": "2026-12-16",
 +  "models": [
 +    {
 +      "id": "meta/muse-ember-1.1:free",
@@ -141,16 +141,15 @@ index 0000000000000000000000000000000000000000..7f274cd6fd7bbcf3d917c9c38b295eb3
 +      "aa_source": "https://artificialanalysis.ai/models/muse-ember-1-1"
 +    },
 +    {
-+      "id": "reflection/beam-contributor",
-+      "name": "Reflection Beam 1.0 · 501B · 2 место AA",
-+      "context_length": 1048576,
++      "id": "upstage/solar-mini-4-5-free",
++      "name": "Upstage Solar Mini 4.5 · 2 место AA",
++      "context_length": 524288,
 +      "vision": false,
-+      "source": "https://reflection.ai/beam-model-card",
-+      "vendor": "reflection",
-+      "parameters_b": 501.3,
++      "vendor": "upstage",
++      "source": "https://artificialanalysis.ai/models/solar-mini-4-5",
 +      "aa_rank": 2,
-+      "aa_score": 18,
-+      "aa_source": "https://artificialanalysis.ai/models/reflection-beam"
++      "aa_score": 24,
++      "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5"
 +    },
 +    {
 +      "id": "nvidia/nemotron-3.5-super-vl:free",
@@ -172,23 +171,23 @@ index 0000000000000000000000000000000000000000..7f274cd6fd7bbcf3d917c9c38b295eb3
 +}
 diff --git a/docs/provider-eligibility.md b/docs/provider-eligibility.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..d1715221b749e8c4ed8737c18b1fcc067ed682dc
+index 0000000000000000000000000000000000000000..6abdea12c94cdb7ea4f5b4d45bea51375de39b2d
 --- /dev/null
 +++ b/docs/provider-eligibility.md
 @@ -0,0 +1,13 @@
 +# FreeLLM
 +
-+Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.0.2 на 12 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
++Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.0.2 на 16 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
 +
 +| Место | Модель | Баллы |
 +| --- | --- | --- |
 +| 1 | [Meta Muse Ember 1.1 (Max)](https://artificialanalysis.ai/models/muse-ember-1-1) | 41 |
-+| 2 | [Reflection Beam 1.0 Contributor](https://artificialanalysis.ai/models/reflection-beam) | 18 |
++| 2 | [Upstage Solar Mini 4.5](https://artificialanalysis.ai/models/solar-mini-4-5) | 24 |
 +| 3 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 14 |
 +
-+Для Muse использован результат режима Max. Настройки рассуждения на шлюзе могут отличаться.
++GLM-5.3 (32 балла) при проверке трижды вернула HTTP 429. Для Muse использован результат режима Max. Настройки рассуждения на шлюзе могут отличаться.
 +
-+У каждого маршрута подтверждены нулевые тарифы и ответ на синтетический запрос без аккаунта и ключа. Условия Kilo и Reflection Contributor допускают использование запросов для улучшения моделей. Отправляйте только данные, которые можно передавать поставщикам. [Условия Kilo](https://kilo.ai/docs/gateway/models-and-providers)
++У каждого маршрута подтверждены нулевые тарифы и ответ на синтетический запрос без аккаунта и ключа. Условия Kilo допускают использование запросов для улучшения моделей. Отправляйте только данные, которые можно передавать поставщикам. [Условия Kilo](https://kilo.ai/docs/gateway/models-and-providers)
 diff --git a/src/lib/components/AddConnectionModal.svelte b/src/lib/components/AddConnectionModal.svelte
 index f3d8da26d4079832b8b42d7bf6534a5efe30f014..33363d0d1c8f56c80af7cadd227f1a76a0578386 100644
 --- a/src/lib/components/AddConnectionModal.svelte

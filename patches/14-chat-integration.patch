@@ -1,6 +1,6 @@
 diff --git a/.avx1/frontend-contract.json b/.avx1/frontend-contract.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..2675743ae6d194663bde003d36d5c4ee3366cb39
+index 0000000000000000000000000000000000000000..b1b3b1ceea0854774e5e9a361734e5da4a8b1387
 --- /dev/null
 +++ b/.avx1/frontend-contract.json
 @@ -0,0 +1,28 @@
@@ -16,7 +16,7 @@ index 0000000000000000000000000000000000000000..2675743ae6d194663bde003d36d5c4ee
 +  "sources": {
 +    "src/lib/utils/assistantCompatibility.js": "44efcb7b1fffefbf17c25e0a3596ba65775a337de6f30df9f353428a46ec8abb",
 +    "src/lib/components/chat/MessageInput.svelte": "02bc019854a7ec7df73a8e02024f4b959a4159986befb1bbf0e9f8ac2eedb841",
-+    "src/lib/components/chat/Chat.svelte": "6cd21fa47dfbd510a6f19338f63be5cb13a30a99e59c6b5de7bd1cb734bb653b",
++    "src/lib/components/chat/Chat.svelte": "ed61c0a5d5bd6df42a5b8be4b450c5a3ebd4ea9f063f8e33117fe6ce472d0ad1",
 +    "src/lib/apis/audio/index.ts": "f64a9d2ea7483c181e34216055690cd839530a2ff1a7c253a2c865cf760955f1",
 +    "src/lib/components/chat/Messages/ResponseMessage.svelte": "9d86d161b82b66fc989bdd5b4b64ec115668c454a0e99e5b720389fce68cffd3",
 +    "src/lib/components/chat/MessageInput/CallOverlay.svelte": "ed3a64f4a3a9f30873084850b55d6ce193556585c01756c605cc5160e3e324b3"
@@ -768,7 +768,7 @@ index 374b5b49045e33e6727b31a1f3ac41b9511d845d..28e3e7d766814cce91884e45df5745c4
  
  from open_webui.utils.json_codec import JSONCodec
 diff --git a/src/lib/components/chat/Chat.svelte b/src/lib/components/chat/Chat.svelte
-index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea6e385e20 100644
+index 7eec01e380df1d055f3d492d463078f42931b0c4..3d54e5b50b3bbdae2ee1dbe1098da68b300b5e5c 100644
 --- a/src/lib/components/chat/Chat.svelte
 +++ b/src/lib/components/chat/Chat.svelte
 @@ -1,4 +1,6 @@
@@ -778,7 +778,24 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  	import { getTerminalServers } from '$lib/apis/terminal';
  	import { resolveToolApprovalMode } from '$lib/utils/toolPermissions';
  	import type { AppLayoutContext, TerminalContext } from '$lib/types';
-@@ -2883,7 +2885,7 @@
+@@ -1612,6 +1614,8 @@
+ 	};
+ 
+ 	let joinedChatId = '';
++	// Keep the last real socket ID while Socket.IO reconnects.
++	let lastSessionId: string | undefined = $socket?.id;
+ 	let liveParticipants: { id: string; name: string }[] = [];
+ 	const clearPresence = () => (liveParticipants = []);
+ 	let chatRefresh: { id: string; promise: Promise<void> } | null = null;
+@@ -2195,6 +2199,7 @@
+ 		);
+ 
+ 	const handleSocketConnect = async () => {
++		lastSessionId = $socket?.id;
+ 		clearTyping();
+ 		if (!$chatId || !$socket?.id) return;
+ 		if (isTemporaryChatId($chatId)) {
+@@ -2883,7 +2888,7 @@
  			if (message?.role !== 'user') {
  				const messageContent =
  					getOutputText(message?.output) || removeAllDetails(message?.content ?? '');
@@ -787,7 +804,16 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  					return;
  				}
  
-@@ -4124,7 +4126,8 @@
+@@ -3777,7 +3782,7 @@
+ 			})),
+ 			...(event ? { event: event } : {}),
+ 			chat_id: _chatId,
+-			session_id: $socket?.id,
++			session_id: $socket?.id ?? lastSessionId,
+ 			id: responseMessageId
+ 		}).catch((error) => {
+ 			toast.error(`${error}`);
+@@ -4124,7 +4129,8 @@
  	const submitPrompt = async (
  		inputContent: string,
  		inputFiles: any[],
@@ -797,7 +823,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  	) => {
  		if (selectedModels.includes('')) throw new Error($i18n.t('Model not selected'));
  		const _files = structuredClone(inputFiles);
-@@ -4158,6 +4161,7 @@
+@@ -4158,6 +4164,7 @@
  			user: { id: $user?.id, name: $user?.name },
  			user_id: $user?.id,
  			content: inputContent,
@@ -805,7 +831,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  			files: _files.length > 0 ? _files : undefined,
  			timestamp: Math.floor(Date.now() / 1000), // Unix epoch
  			models: selectedModels,
-@@ -4564,6 +4568,7 @@
+@@ -4564,6 +4571,7 @@
  			}
  		}
  		if (processing === 'uploading') return { status: 'deferred' };
@@ -813,7 +839,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  		emitTyping(false);
  		if (bridgeRequest && (selectedModelIds.length !== 1 || !bridgeRequest.modelId))
  			return { status: 'rejected' };
-@@ -4742,7 +4747,7 @@
+@@ -4742,7 +4750,7 @@
  		messageInput?.setText('');
  
  		return (
@@ -822,7 +848,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  				status: 'rejected'
  			}
  		);
-@@ -4785,7 +4790,6 @@
+@@ -4785,7 +4793,6 @@
  		}
  
  		let _chatId = JSON.parse(JSON.stringify($chatId));
@@ -830,7 +856,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  
  		const responseMessageIds: Record<PropertyKey, string> = {};
  		if (!modelId && atSelectedModel) {
-@@ -5127,12 +5131,12 @@
+@@ -5127,12 +5134,12 @@
  				stream: stream,
  				model: model.id,
  				...(messages.length > 0 ? { messages } : {}),
@@ -845,7 +871,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  
  				files: embedded
  					? [...(files ?? []), ...noteFiles]
-@@ -5152,7 +5156,7 @@
+@@ -5152,7 +5159,7 @@
  				skill_ids: skillIds.length > 0 ? skillIds : undefined,
  				terminal_id: terminalEnabled && requestTerminalId ? requestTerminalId : null,
  				terminal_cwd: !_chatId ? requestTerminalCwd : undefined,
@@ -854,6 +880,15 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..04a5cf90a15c3f87a666f1cfd8c082ea
  				variables: {
  					...getPromptVariables(
  						$user?.name,
+@@ -5162,7 +5169,7 @@
+ 				},
+ 				...(useChatVariablesFallback ? { chat_variables: chatVariables } : {}),
+ 
+-				session_id: $socket?.id,
++				session_id: $socket?.id ?? lastSessionId,
+ 				chat_id: _chatId || undefined,
+ 				folder_id: $selectedFolder?.id ?? undefined,
+ 
 diff --git a/src/lib/components/chat/MessageInput.svelte b/src/lib/components/chat/MessageInput.svelte
 index c9bc35fa3401738a792c8fe1b327ba31b6cc4b13..1e25bb60bdcef917a365bb9930fbe93b7a09847e 100644
 --- a/src/lib/components/chat/MessageInput.svelte
