@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "1c1f94462910fb39a25f6caaaa3fffd91dfd3bfa",
-  "downstream_tree_without_patches": "d83afd058437820ece645983ea763cd7fef254f6",
+  "snapshot_source": "67ae2dee691f5b377caec5d55f01a44728b510f6",
+  "downstream_tree_without_patches": "312f632b515d1ea000455a8fab329cc8d3b31162",
   "groups": [
     {
       "patch": "01-socket-reconnect.patch",
@@ -36,7 +36,7 @@
         "pyproject.toml",
         "uv.lock"
       ],
-      "sha256": "a2b685306d0704a2cfb3546e8dcab66991cbfb4a4a0df5ccad635e90e0dd1c34"
+      "sha256": "99aff68175787453568bcbcb80385270f387e8ea3094cda9c0d84c244766c02f"
     },
     {
       "patch": "03-free-llm.patch",
@@ -148,7 +148,7 @@
         "backend/requirements-slim.txt",
         "backend/requirements.lock"
       ],
-      "sha256": "31f1a2ef466245f5626a4d5a77e71041cc9376689db9f565f2cbefa56729859e"
+      "sha256": "2e9d9e92196c8e7f82dbc814bca580b7a875e999281556c7310fd312b47ef3bd"
     },
     {
       "patch": "11-memory-learning.patch",
@@ -316,7 +316,7 @@
   ],
   "files": {
     "01-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
-    "02-dependencies.patch": "a2b685306d0704a2cfb3546e8dcab66991cbfb4a4a0df5ccad635e90e0dd1c34",
+    "02-dependencies.patch": "99aff68175787453568bcbcb80385270f387e8ea3094cda9c0d84c244766c02f",
     "03-free-llm.patch": "c504c055ec6de52b1e2c0c4566d7628907110f0f65685a1ed40ebfd341449637",
     "04-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
     "05-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
@@ -324,7 +324,7 @@
     "07-terminal-browser-access.patch": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e",
     "08-tools-and-subagents.patch": "c574541c2a68d592a86ed564bb6aab06c0066c0d29412606aa6da57b0999e5de",
     "09-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
-    "10-keyword-ranking.patch": "31f1a2ef466245f5626a4d5a77e71041cc9376689db9f565f2cbefa56729859e",
+    "10-keyword-ranking.patch": "2e9d9e92196c8e7f82dbc814bca580b7a875e999281556c7310fd312b47ef3bd",
     "11-memory-learning.patch": "6c040cbae839ffefb2b8decec2cd091371240c0f0c75c1e3b1b0f63acbc4681f",
     "12-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "13-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
@@ -340,6 +340,6 @@
     "23-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "4b7f4d9683aa7495fc3bb567fa44b64a3cf18b3da248878f0af34e3d9188a91a",
-    "README.md": "970c0529fda12a4dce6d019dcc7a21c559a473cdea5f47d09b2db73f7f0c321e"
+    "README.md": "93719eaeaf4f31f361b1aff9c17c0f6374cd70025557b390fdcbacaf2e2f96bf"
   }
 }
