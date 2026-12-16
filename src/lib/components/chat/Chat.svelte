@@ -1614,6 +1614,8 @@
 	};
 
 	let joinedChatId = '';
+	// Keep the last real socket ID while Socket.IO reconnects.
+	let lastSessionId: string | undefined = $socket?.id;
 	let liveParticipants: { id: string; name: string }[] = [];
 	const clearPresence = () => (liveParticipants = []);
 	let chatRefresh: { id: string; promise: Promise<void> } | null = null;
@@ -2197,6 +2199,7 @@
 		);
 
 	const handleSocketConnect = async () => {
+		lastSessionId = $socket?.id;
 		clearTyping();
 		if (!$chatId || !$socket?.id) return;
 		if (isTemporaryChatId($chatId)) {
@@ -3779,7 +3782,7 @@
 			})),
 			...(event ? { event: event } : {}),
 			chat_id: _chatId,
-			session_id: $socket?.id,
+			session_id: $socket?.id ?? lastSessionId,
 			id: responseMessageId
 		}).catch((error) => {
 			toast.error(`${error}`);
@@ -5166,7 +5169,7 @@
 				},
 				...(useChatVariablesFallback ? { chat_variables: chatVariables } : {}),
 
-				session_id: $socket?.id,
+				session_id: $socket?.id ?? lastSessionId,
 				chat_id: _chatId || undefined,
 				folder_id: $selectedFolder?.id ?? undefined,
 
