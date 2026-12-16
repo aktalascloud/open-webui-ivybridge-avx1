@@ -3,7 +3,7 @@
   "prefix_id": "FreeLLM",
   "hourly_requests_per_ip": 200,
   "quota_scope": "shared across all models and clients on the same public IP",
-  "reviewed": "2026-12-12",
+  "reviewed": "2026-12-16",
   "models": [
     {
       "id": "meta/muse-ember-1.1:free",
@@ -17,16 +17,15 @@
       "aa_source": "https://artificialanalysis.ai/models/muse-ember-1-1"
     },
     {
-      "id": "reflection/beam-contributor",
-      "name": "Reflection Beam 1.0 · 501B · 2 место AA",
-      "context_length": 1048576,
+      "id": "upstage/solar-mini-4-5-free",
+      "name": "Upstage Solar Mini 4.5 · 2 место AA",
+      "context_length": 524288,
       "vision": false,
-      "source": "https://reflection.ai/beam-model-card",
-      "vendor": "reflection",
-      "parameters_b": 501.3,
+      "vendor": "upstage",
+      "source": "https://artificialanalysis.ai/models/solar-mini-4-5",
       "aa_rank": 2,
-      "aa_score": 18,
-      "aa_source": "https://artificialanalysis.ai/models/reflection-beam"
+      "aa_score": 24,
+      "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5"
     },
     {
       "id": "nvidia/nemotron-3.5-super-vl:free",

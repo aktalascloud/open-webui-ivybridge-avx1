@@ -11,5 +11,5 @@ test('one anonymous preset exposes the three ranked models without changing the 
  assert.equal(new Set(preset.model_ids).size,3);
  preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,3);
  assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,3]);
- assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[41,18,14]);
+ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[41,24,14]);
 });
