@@ -675,7 +675,7 @@ index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..dbdf0dada68a2a01519a9054e347d106
  
  pydub==0.25.1
 diff --git a/package-lock.json b/package-lock.json
-index abd77b4b6f6da8c8cee4c412f291a7676a201eca..116eb7bbfa45040a3a87d06241d03f2f8dd3d015 100644
+index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d1e728818 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -23,7 +23,6 @@
@@ -732,7 +732,7 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..116eb7bbfa45040a3a87d06241d03f2f
  				"tslib": "^2.4.1",
  				"typescript": "^5.5.4",
 -				"vite": "^5.4.21",
-+				"vite": "^7.3.7",
++				"vite": "^7.3.8",
 +				"vite-plugin-static-copy": "^3.3.0",
  				"vitest": "^1.6.1"
  			},
@@ -8181,9 +8181,9 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..116eb7bbfa45040a3a87d06241d03f2f
 -			"version": "5.4.21",
 -			"resolved": "https://registry.npmjs.org/vite/-/vite-5.4.21.tgz",
 -			"integrity": "sha512-o5a9xKjbtuhY6Bi5S3+HvbRERmouabWbyUcpXXUA1u+GNUKoROi9byOJ8M0nHbHYHkYICiMlqxkg1KkYmm25Sw==",
-+			"version": "7.3.7",
-+			"resolved": "https://registry.npmjs.org/vite/-/vite-7.3.7.tgz",
-+			"integrity": "sha512-AHEzTORMbi7/7aXp7w7KZ5+DCUdSeLsJz0grY8xHpc9DHdYb0vQu6DqJfm2tOw3gDExNgPgnJTXxM6syYFHaCA==",
++			"version": "7.3.8",
++			"resolved": "https://registry.npmjs.org/vite/-/vite-7.3.8.tgz",
++			"integrity": "sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==",
 +			"devOptional": true,
  			"license": "MIT",
  			"dependencies": {
@@ -10257,7 +10257,7 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..116eb7bbfa45040a3a87d06241d03f2f
  		},
  		"node_modules/zod": {
 diff --git a/package.json b/package.json
-index 359afd9223d849dfe2d34d73aaecad035055d978..80f47baf0d85ccc3a5c41172d32a3384b180c3e5 100644
+index 359afd9223d849dfe2d34d73aaecad035055d978..371090dc5be71322c41d18e400587e2c131a2484 100644
 --- a/package.json
 +++ b/package.json
 @@ -29,9 +29,10 @@
@@ -10278,7 +10278,7 @@ index 359afd9223d849dfe2d34d73aaecad035055d978..80f47baf0d85ccc3a5c41172d32a3384
  		"tslib": "^2.4.1",
  		"typescript": "^5.5.4",
 -		"vite": "^5.4.21",
-+		"vite": "^7.3.7",
++		"vite": "^7.3.8",
 +		"vite-plugin-static-copy": "^3.3.0",
  		"vitest": "^1.6.1"
  	},

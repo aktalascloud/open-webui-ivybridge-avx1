@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "86fac6b1bd3469e2b77fc794fd5d4320d350400b",
-  "downstream_tree_without_patches": "087adb85b1febbe45e90e9d3b9a172074f656af7",
+  "snapshot_source": "feabd4824f47ff43a90b4db97b80774a602347c6",
+  "downstream_tree_without_patches": "6fc526beaa9ddf5e6d64a01fd2536736d110a978",
   "groups": [
     {
       "patch": "01-socket-reconnect.patch",
@@ -36,7 +36,7 @@
         "pyproject.toml",
         "uv.lock"
       ],
-      "sha256": "99aff68175787453568bcbcb80385270f387e8ea3094cda9c0d84c244766c02f"
+      "sha256": "34be726a78d73725c8cedb10c61eeb977ca9bf9ea3c63b6ce54df82c848b3721"
     },
     {
       "patch": "03-free-llm.patch",
@@ -317,7 +317,7 @@
   ],
   "files": {
     "01-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
-    "02-dependencies.patch": "99aff68175787453568bcbcb80385270f387e8ea3094cda9c0d84c244766c02f",
+    "02-dependencies.patch": "34be726a78d73725c8cedb10c61eeb977ca9bf9ea3c63b6ce54df82c848b3721",
     "03-free-llm.patch": "1fa64f32330fe9fa3ed7fccdcb1700f5b0340f4a90271c32d0d8e51999ede047",
     "04-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
     "05-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
@@ -341,6 +341,6 @@
     "23-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "4b7f4d9683aa7495fc3bb567fa44b64a3cf18b3da248878f0af34e3d9188a91a",
-    "README.md": "fae1c87ddd599e9881987190f106774e7c659d0784c6e5eed113e35c0bf71523"
+    "README.md": "9fcd47ef0dccb02fafdc2ab05c39983b41ed1020acc0ed78f4df416afdca8da4"
   }
 }
