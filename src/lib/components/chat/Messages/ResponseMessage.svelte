@@ -706,9 +706,11 @@
 />
 
 {#key message.id}
+	{@const messageId = message.id}
+	{@const messageRole = message.role}
 	<div
-		class=" flex w-full message-{message.id}"
-		id="message-{message.id}"
+		class=" flex w-full message-{messageId}"
+		id="message-{messageId}"
 		dir={$settings.chatDirection}
 		style="scroll-margin-top: 3rem;"
 	>
@@ -735,7 +737,7 @@
 			{/if}
 
 			<div>
-				<div class="chat-{message.role} w-full min-w-full">
+				<div class="chat-{messageRole} w-full min-w-full">
 					<div>
 						{#if model?.info?.meta?.capabilities?.status_updates ?? true}
 							<StatusHistory statusHistory={message?.statusHistory} />
