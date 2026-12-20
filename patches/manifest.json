@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "865ae20059701fe6e40bb799b29901d72c81526f",
-  "downstream_tree_without_patches": "afee2c82d3f29995f07b81c58c0777217aa5bab4",
+  "snapshot_source": "86fac6b1bd3469e2b77fc794fd5d4320d350400b",
+  "downstream_tree_without_patches": "087adb85b1febbe45e90e9d3b9a172074f656af7",
   "groups": [
     {
       "patch": "01-socket-reconnect.patch",
@@ -213,7 +213,7 @@
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "60f5d93e7503d6f546671fed2b201f74bc518c36c98be03bed7af45701727011"
+      "sha256": "337e4c802e9da9fb2015787f11e53e0fd903fce964bcacbb28e5843d8afeab7e"
     },
     {
       "patch": "15-localization.patch",
@@ -329,7 +329,7 @@
     "11-memory-learning.patch": "6c040cbae839ffefb2b8decec2cd091371240c0f0c75c1e3b1b0f63acbc4681f",
     "12-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "13-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
-    "14-chat-integration.patch": "60f5d93e7503d6f546671fed2b201f74bc518c36c98be03bed7af45701727011",
+    "14-chat-integration.patch": "337e4c802e9da9fb2015787f11e53e0fd903fce964bcacbb28e5843d8afeab7e",
     "15-localization.patch": "689462e69584ce877bee11165ab163b74e8424eb82acc4083f0983109859ff3f",
     "16-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
     "17-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
@@ -341,6 +341,6 @@
     "23-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "4b7f4d9683aa7495fc3bb567fa44b64a3cf18b3da248878f0af34e3d9188a91a",
-    "README.md": "634b22abe22c9b9fc5efb0e81c099872d4cffc8f4473dd24ae73687961844e1b"
+    "README.md": "fae1c87ddd599e9881987190f106774e7c659d0784c6e5eed113e35c0bf71523"
   }
 }

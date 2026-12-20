@@ -1,6 +1,6 @@
 diff --git a/.avx1/frontend-contract.json b/.avx1/frontend-contract.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..b1b3b1ceea0854774e5e9a361734e5da4a8b1387
+index 0000000000000000000000000000000000000000..6826441991549ea4bb5a3d6209f122a8c4eca5a8
 --- /dev/null
 +++ b/.avx1/frontend-contract.json
 @@ -0,0 +1,28 @@
@@ -18,7 +18,7 @@ index 0000000000000000000000000000000000000000..b1b3b1ceea0854774e5e9a361734e5da
 +    "src/lib/components/chat/MessageInput.svelte": "02bc019854a7ec7df73a8e02024f4b959a4159986befb1bbf0e9f8ac2eedb841",
 +    "src/lib/components/chat/Chat.svelte": "ed61c0a5d5bd6df42a5b8be4b450c5a3ebd4ea9f063f8e33117fe6ce472d0ad1",
 +    "src/lib/apis/audio/index.ts": "f64a9d2ea7483c181e34216055690cd839530a2ff1a7c253a2c865cf760955f1",
-+    "src/lib/components/chat/Messages/ResponseMessage.svelte": "9d86d161b82b66fc989bdd5b4b64ec115668c454a0e99e5b720389fce68cffd3",
++    "src/lib/components/chat/Messages/ResponseMessage.svelte": "ca6477f52e9a0ab24d4ae3a450b7f909a819f81dd05d82cbd91a6f2ce1885624",
 +    "src/lib/components/chat/MessageInput/CallOverlay.svelte": "ed3a64f4a3a9f30873084850b55d6ce193556585c01756c605cc5160e3e324b3"
 +  },
 +  "reviewed_upstream_change": {
