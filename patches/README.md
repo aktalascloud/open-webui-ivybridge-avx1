@@ -5,7 +5,7 @@ Only currently applied maintainer differences from the exact official baseline a
 Mainstream-only commits, rejected proposals and reverted experiments are excluded.
 Коммиты самого mainstream, неприменённые предложения и отменённые эксперименты исключены.
 
-Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `67ae2dee691f5b377caec5d55f01a44728b510f6`.
+Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `865ae20059701fe6e40bb799b29901d72c81526f`.
 Patches are already applied in this fork. Apply `series` only to a clean checkout of that exact baseline.
 В этом форке патчи уже применены. `series` предназначен только для чистого checkout указанной базы.
 Apply the numbered patches in the order listed in `series`. Each row describes one topic.
@@ -21,11 +21,11 @@ Assistant microphone/voice/VRM hooks, Strata/FreeLLM controls, scoped tool polic
 | 3 | [03-free-llm.patch](03-free-llm.patch) | Add the FreeLLM provider catalog, request policy and connection preset / Добавляет каталог FreeLLM, правила запросов и шаблон подключения. | 8 |
 | 4 | [04-strata-reasoning.patch](04-strata-reasoning.patch) | Add Strata reasoning controls and adaptive Mnemosyne profile selection / Добавляет настройки рассуждений Strata и адаптивный выбор профиля Mnemosyne. | 9 |
 | 5 | [05-voice-avatars.patch](05-voice-avatars.patch) | Render model VRMs with bounded textures and wire voice call and avatar controls / Отображает VRM моделей с лимитами текстур и подключает настройки звонков и аватаров. | 11 |
-| 6 | [06-protected-media.patch](06-protected-media.patch) | Load and download protected audio, video and files through authenticated requests / Загружает защищённые аудио, видео и файлы с авторизацией. | 8 |
+| 6 | [06-protected-media.patch](06-protected-media.patch) | Load and download protected audio, video and files through authenticated requests and skip redundant direction updates (#36762) / Загружает защищённые аудио, видео и файлы с авторизацией. Убирает повторные обновления направления текста при стриминге. | 9 |
 | 7 | [07-terminal-browser-access.patch](07-terminal-browser-access.patch) | Bind browser and watch tickets to the terminal owner, token and chat scope / Привязывает браузерные и файловые билеты к владельцу терминала, токену и чату. | 5 |
-| 8 | [08-tools-and-subagents.patch](08-tools-and-subagents.patch) | Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. | 8 |
+| 8 | [08-tools-and-subagents.patch](08-tools-and-subagents.patch) | Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights. Preserve Unicode in tool descriptions (#36767) / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. Сохраняет кириллицу в описаниях инструментов. | 8 |
 | 9 | [09-audio-utf8.patch](09-audio-utf8.patch) | Write speech metadata and transcripts in UTF-8 on Windows / Записывает метаданные и расшифровки речи в UTF-8 на Windows. | 1 |
-| 10 | [10-keyword-ranking.patch](10-keyword-ranking.patch) | Use built-in BM25 for search and tool matching (#36211) / Встроенный BM25 для поиска и выбора инструментов. | 6 |
+| 10 | [10-keyword-ranking.patch](10-keyword-ranking.patch) | Use built-in BM25 for search and tool matching (#36211) and preserve Unicode in batched results (#36767) / Встроенный BM25 для поиска и выбора инструментов. Сохраняет кириллицу в результатах. | 6 |
 | 11 | [11-memory-learning.patch](11-memory-learning.patch) | Review memories in the background and keep complete entries (#36194) / Фоновое обучение и сохранение целых записей памяти. | 2 |
 | 12 | [12-ponytail.patch](12-ponytail.patch) | Add an importable Ponytail skill / Добавляет импортируемый навык Ponytail. | 1 |
 | 13 | [13-native-json.patch](13-native-json.patch) | Build reviewed MeteorJSON for AVX1 and qualify native cache reuse / Собирает проверенную MeteorJSON для AVX1 и проверяет переиспользование нативного кэша. | 9 |

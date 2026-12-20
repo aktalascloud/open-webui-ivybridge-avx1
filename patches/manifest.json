@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "67ae2dee691f5b377caec5d55f01a44728b510f6",
-  "downstream_tree_without_patches": "312f632b515d1ea000455a8fab329cc8d3b31162",
+  "snapshot_source": "865ae20059701fe6e40bb799b29901d72c81526f",
+  "downstream_tree_without_patches": "afee2c82d3f29995f07b81c58c0777217aa5bab4",
   "groups": [
     {
       "patch": "01-socket-reconnect.patch",
@@ -51,7 +51,7 @@
         "src/lib/components/admin/Settings/Connections.svelte",
         "src/lib/utils/freeLlm.js"
       ],
-      "sha256": "c504c055ec6de52b1e2c0c4566d7628907110f0f65685a1ed40ebfd341449637"
+      "sha256": "1fa64f32330fe9fa3ed7fccdcb1700f5b0340f4a90271c32d0d8e51999ede047"
     },
     {
       "patch": "04-strata-reasoning.patch",
@@ -89,18 +89,19 @@
     },
     {
       "patch": "06-protected-media.patch",
-      "description": "Load and download protected audio, video and files through authenticated requests / Загружает защищённые аудио, видео и файлы с авторизацией.",
+      "description": "Load and download protected audio, video and files through authenticated requests and skip redundant direction updates (#36762) / Загружает защищённые аудио, видео и файлы с авторизацией. Убирает повторные обновления направления текста при стриминге.",
       "paths": [
         "src/lib/components/chat/Messages/Markdown.svelte",
         "src/lib/components/chat/Messages/Markdown/HTMLToken.svelte",
         "src/lib/components/chat/Messages/Markdown/MarkdownInlineTokens.svelte",
+        "src/lib/components/chat/Messages/Markdown/MarkdownTokens.svelte",
         "src/lib/components/chat/Messages/ResponseMessage.svelte",
         "src/lib/components/common/ProtectedMedia.svelte",
         "src/lib/utils/marked/media-extension.ts",
         "src/lib/utils/protectedFiles.test.ts",
         "src/lib/utils/protectedFiles.ts"
       ],
-      "sha256": "27abd86c2b16e3e25638a64b063630b76d2f100e657b2771d38424ea3ba8170e"
+      "sha256": "9c093a7d87754b874eb7f29d6fa7f55f8192e1962c52b5d8896e3e4e7772d78f"
     },
     {
       "patch": "07-terminal-browser-access.patch",
@@ -116,7 +117,7 @@
     },
     {
       "patch": "08-tools-and-subagents.patch",
-      "description": "Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов.",
+      "description": "Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights. Preserve Unicode in tool descriptions (#36767) / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. Сохраняет кириллицу в описаниях инструментов.",
       "paths": [
         ".avx1/test_agent_prs.py",
         ".avx1/test_tool_server_policy.mjs",
@@ -127,7 +128,7 @@
         "src/lib/components/admin/Settings/Subagents.svelte",
         "src/lib/utils/toolServerPolicy.js"
       ],
-      "sha256": "c574541c2a68d592a86ed564bb6aab06c0066c0d29412606aa6da57b0999e5de"
+      "sha256": "c4fd6ef2999e9f4d6ec376a94ba70ea0d1ca3028d75e87503ed09327a2ef4cbb"
     },
     {
       "patch": "09-audio-utf8.patch",
@@ -139,7 +140,7 @@
     },
     {
       "patch": "10-keyword-ranking.patch",
-      "description": "Use built-in BM25 for search and tool matching (#36211) / Встроенный BM25 для поиска и выбора инструментов.",
+      "description": "Use built-in BM25 for search and tool matching (#36211) and preserve Unicode in batched results (#36767) / Встроенный BM25 для поиска и выбора инструментов. Сохраняет кириллицу в результатах.",
       "paths": [
         "backend/open_webui/retrieval/utils.py",
         "backend/open_webui/utils/misc.py",
@@ -148,7 +149,7 @@
         "backend/requirements-slim.txt",
         "backend/requirements.lock"
       ],
-      "sha256": "2e9d9e92196c8e7f82dbc814bca580b7a875e999281556c7310fd312b47ef3bd"
+      "sha256": "d1b4bf3157982e0c4551c286e043a8f71be4c48d9c9bec0c33196f5dbcebab7d"
     },
     {
       "patch": "11-memory-learning.patch",
@@ -317,14 +318,14 @@
   "files": {
     "01-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
     "02-dependencies.patch": "99aff68175787453568bcbcb80385270f387e8ea3094cda9c0d84c244766c02f",
-    "03-free-llm.patch": "c504c055ec6de52b1e2c0c4566d7628907110f0f65685a1ed40ebfd341449637",
+    "03-free-llm.patch": "1fa64f32330fe9fa3ed7fccdcb1700f5b0340f4a90271c32d0d8e51999ede047",
     "04-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
     "05-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
-    "06-protected-media.patch": "27abd86c2b16e3e25638a64b063630b76d2f100e657b2771d38424ea3ba8170e",
+    "06-protected-media.patch": "9c093a7d87754b874eb7f29d6fa7f55f8192e1962c52b5d8896e3e4e7772d78f",
     "07-terminal-browser-access.patch": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e",
-    "08-tools-and-subagents.patch": "c574541c2a68d592a86ed564bb6aab06c0066c0d29412606aa6da57b0999e5de",
+    "08-tools-and-subagents.patch": "c4fd6ef2999e9f4d6ec376a94ba70ea0d1ca3028d75e87503ed09327a2ef4cbb",
     "09-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
-    "10-keyword-ranking.patch": "2e9d9e92196c8e7f82dbc814bca580b7a875e999281556c7310fd312b47ef3bd",
+    "10-keyword-ranking.patch": "d1b4bf3157982e0c4551c286e043a8f71be4c48d9c9bec0c33196f5dbcebab7d",
     "11-memory-learning.patch": "6c040cbae839ffefb2b8decec2cd091371240c0f0c75c1e3b1b0f63acbc4681f",
     "12-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "13-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
@@ -340,6 +341,6 @@
     "23-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "4b7f4d9683aa7495fc3bb567fa44b64a3cf18b3da248878f0af34e3d9188a91a",
-    "README.md": "93719eaeaf4f31f361b1aff9c17c0f6374cd70025557b390fdcbacaf2e2f96bf"
+    "README.md": "634b22abe22c9b9fc5efb0e81c099872d4cffc8f4473dd24ae73687961844e1b"
   }
 }

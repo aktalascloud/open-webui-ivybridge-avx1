@@ -97,8 +97,45 @@ index fb21f819d77ecc09aa8afe23a8fc3616b47d75c9..84bde741249879c25f37b2d3717f6fdf
  		try {
  			const url = new URL(href, window.location.origin);
  			const folderId = url.pathname.match(/^\/folders\/([^/]+)\/?$/)?.[1];
+diff --git a/src/lib/components/chat/Messages/Markdown/MarkdownTokens.svelte b/src/lib/components/chat/Messages/Markdown/MarkdownTokens.svelte
+index 802472abcfbae1601700b2f4e3b81fc8473739cf..5ef699c49e7633c429977492f200809e240dd05c 100644
+--- a/src/lib/components/chat/Messages/Markdown/MarkdownTokens.svelte
++++ b/src/lib/components/chat/Messages/Markdown/MarkdownTokens.svelte
+@@ -357,13 +357,16 @@
+ 			</blockquote>
+ 		{/if}
+ 	{:else if token.type === 'list'}
++		<!-- Avoids redundant dir updates while streaming. -->
+ 		{#if token.ordered}
+-			<ol start={token.start || 1} dir="auto">
++			{@const start = token.start || 1}
++			<ol {start} dir="auto">
+ 				{#each token.items as item, itemIdx}
++					{@const isTask = !!item?.task}
+ 					<li
+ 						dir="auto"
+ 						class="text-start"
+-						id={item?.task ? `${taskId}-${tokenIdx}-${itemIdx}` : undefined}
++						id={isTask ? `${taskId}-${tokenIdx}-${itemIdx}` : undefined}
+ 					>
+ 						{#if item?.task}
+ 							<input
+@@ -409,10 +412,11 @@
+ 		{:else}
+ 			<ul dir="auto" class="">
+ 				{#each token.items as item, itemIdx}
++					{@const isTask = !!item?.task}
+ 					<li
+ 						dir="auto"
+-						class="text-start {item?.task ? 'relative list-none' : ''}"
+-						id={item?.task ? `${taskId}-${tokenIdx}-${itemIdx}` : undefined}
++						class="text-start {isTask ? 'relative list-none' : ''}"
++						id={isTask ? `${taskId}-${tokenIdx}-${itemIdx}` : undefined}
+ 					>
+ 						{#if item?.task}
+ 							<input
 diff --git a/src/lib/components/chat/Messages/ResponseMessage.svelte b/src/lib/components/chat/Messages/ResponseMessage.svelte
-index 5f33b917fe2b69f72d1454a5590c04791132f750..d61ffe23d04d53a3a3683dc6be65786a68d41a0a 100644
+index 5f33b917fe2b69f72d1454a5590c04791132f750..af4f27a8ee32e7d66e1f424f6a3e2cd6b6a3efed 100644
 --- a/src/lib/components/chat/Messages/ResponseMessage.svelte
 +++ b/src/lib/components/chat/Messages/ResponseMessage.svelte
 @@ -322,10 +322,8 @@
@@ -125,6 +162,29 @@ index 5f33b917fe2b69f72d1454a5590c04791132f750..d61ffe23d04d53a3a3683dc6be65786a
  						(error) => {
  							console.error(error);
  							toast.error(`${error}`);
+@@ -706,9 +706,11 @@
+ />
+ 
+ {#key message.id}
++	{@const messageId = message.id}
++	{@const messageRole = message.role}
+ 	<div
+-		class=" flex w-full message-{message.id}"
+-		id="message-{message.id}"
++		class=" flex w-full message-{messageId}"
++		id="message-{messageId}"
+ 		dir={$settings.chatDirection}
+ 		style="scroll-margin-top: 3rem;"
+ 	>
+@@ -735,7 +737,7 @@
+ 			{/if}
+ 
+ 			<div>
+-				<div class="chat-{message.role} w-full min-w-full">
++				<div class="chat-{messageRole} w-full min-w-full">
+ 					<div>
+ 						{#if model?.info?.meta?.capabilities?.status_updates ?? true}
+ 							<StatusHistory statusHistory={message?.statusHistory} />
 diff --git a/src/lib/components/common/ProtectedMedia.svelte b/src/lib/components/common/ProtectedMedia.svelte
 new file mode 100644
 index 0000000000000000000000000000000000000000..fa674f6778603032726248c7fa81a7b992ebd7c8

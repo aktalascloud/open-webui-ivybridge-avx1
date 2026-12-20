@@ -302,7 +302,7 @@ index 0000000000000000000000000000000000000000..7d4ea070bf24208f10830ec340de720b
 +  assert.deepEqual(provenance(mic, 'same', 'chat-input'), {input_source:'microphone'});
 +});
 diff --git a/backend/open_webui/tools/builtin.py b/backend/open_webui/tools/builtin.py
-index 0dfa235e18bdea2623e29b8c8cbf08dee756e3b8..3b8be734c90c515cd49a2ed6a850d4401d43714e 100644
+index 0dfa235e18bdea2623e29b8c8cbf08dee756e3b8..ce5e1d2c95fb33d604291c4f4cd93df0dbd86d78 100644
 --- a/backend/open_webui/tools/builtin.py
 +++ b/backend/open_webui/tools/builtin.py
 @@ -8,6 +8,7 @@ IMPORTANT: DO NOT IMPORT THIS MODULE DIRECTLY IN OTHER PARTS OF THE CODEBASE.
@@ -352,6 +352,15 @@ index 0dfa235e18bdea2623e29b8c8cbf08dee756e3b8..3b8be734c90c515cd49a2ed6a850d440
      :return: Foreground result text, or a JSON dispatch handle for background work
      """
      if __request__ is None:
+@@ -4237,7 +4243,7 @@ async def search_tools(
+         return JSONCodec.dumps(
+             {'tools': [], 'message': 'No matching tools found. Try different keywords or the exact tool name.'}
+         )
+-    return JSONCodec.dumps({'tools': [candidates[name] for name in matches]})
++    return JSONCodec.dumps({'tools': [candidates[name] for name in matches]}, ensure_ascii=False)
+ 
+ 
+ # Task management tools
 diff --git a/backend/open_webui/utils/access_control/__init__.py b/backend/open_webui/utils/access_control/__init__.py
 index cc57a76101c187c575dd674c344a931f95e7d0a4..d44d0bf83cb079864212f1f7775952bfa24eb439 100644
 --- a/backend/open_webui/utils/access_control/__init__.py

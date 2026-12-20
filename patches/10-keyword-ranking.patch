@@ -38,7 +38,7 @@ index 97f1700a5ea087eac716eecd2da399849405b3ab..b15057c3134009c71a357506b295f188
      )
  
 diff --git a/backend/open_webui/utils/misc.py b/backend/open_webui/utils/misc.py
-index 7cbba0ea9464d942c42071e7d0ffe6e846976d3f..a7c9108fec588787d751d9ffdf7e6c257ee5cbd7 100644
+index 7cbba0ea9464d942c42071e7d0ffe6e846976d3f..75dde94376fe6a8af3962b3fe8623de2736c9459 100644
 --- a/backend/open_webui/utils/misc.py
 +++ b/backend/open_webui/utils/misc.py
 @@ -5,6 +5,8 @@ import difflib
@@ -50,6 +50,15 @@ index 7cbba0ea9464d942c42071e7d0ffe6e846976d3f..a7c9108fec588787d751d9ffdf7e6c25
  import re
  import threading
  import time
+@@ -449,7 +451,7 @@ def merge_tool_call_batches(output: list[dict]) -> list[dict]:
+             {
+                 'type': 'function_call_output',
+                 'call_id': batch_id,
+-                'output': [{'type': 'input_text', 'text': JSONCodec.dumps({'results': entries})}, *images],
++                'output': [{'type': 'input_text', 'text': JSONCodec.dumps({'results': entries}, ensure_ascii=False)}, *images],
+                 'status': 'completed',
+             }
+         )
 @@ -1452,3 +1454,39 @@ def unified_text_diff(old: str, new: str, fromfile: str, tofile: str) -> list[st
      if max(len(old_lines), len(new_lines)) > MAX_DIFF_LINES:
          raise HTTPException(status_code=413, detail=f'Diff is limited to {MAX_DIFF_LINES} lines per version')
