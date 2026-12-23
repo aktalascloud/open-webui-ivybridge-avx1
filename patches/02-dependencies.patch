@@ -108,11 +108,11 @@ index 0000000000000000000000000000000000000000..88e3ceeeb8ac58c6324f8b0474c01e0f
 +        rewrite(fetch(WORK/'original-json-wheels', *pin), destination, requirement)
 diff --git a/.avx1/security_scope.py b/.avx1/security_scope.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..8b7b73695564ecaf1548b87750b78a32c8ce2821
+index 0000000000000000000000000000000000000000..439d048628207200b7d32ffbb0773b61c6898826
 --- /dev/null
 +++ b/.avx1/security_scope.py
-@@ -0,0 +1,53 @@
-+"""Narrow applicability review for unmodified Chroma's standalone HTTP server."""
+@@ -0,0 +1,73 @@
++"""Check exact advisories against the shipped Open WebUI application."""
 +import ast
 +from pathlib import Path
 +
@@ -152,6 +152,23 @@ index 0000000000000000000000000000000000000000..8b7b73695564ecaf1548b87750b78a32
 +            'scope':'Only the four named Chroma HTTP-server advisories; does not assert a standalone/external server is patched'}
 +
 +
++def check_optional_api(root, name, version, identifier):
++    if (name, version) == ('pillow', '13.0.0') and identifier in {'CVE-2026-137940', 'GHSA-rr9w-vmjp-9cg9'}:
++        markers = ('imagemath', '_imagingmath')
++        scope = 'No Pillow ImageMath operations in Open WebUI'
++    elif (name, version) == ('transformers', '5.10.0') and identifier in {'CVE-2026-145808', 'GHSA-p9cj-vqc4-6qf6'}:
++        markers = ('transformers serve', 'transformers.serve', 'transformers.cli', 'transformers.commands',
++                   'transformers import serve', 'transformers import cli', 'transformers", "serve', "transformers', 'serve")
++        scope = 'Open WebUI uses library inference, not the Transformers serve command'
++    else:
++        return None
++    files = list((Path(root)/'backend/open_webui').rglob('*.py'))
++    if not files or any(any(marker in source for marker in markers)
++                        for path in files for source in [path.read_text('utf-8').lower()]):
++        raise RuntimeError('Optional API usage changed: ' + name)
++    return scope + '. Does not cover separate servers, shell programs or plug-ins.'
++
++
 +def review(report,root):
 +    reviewed=[];unresolved=[];proof=None
 +    for dependency in report['dependencies']:
@@ -162,6 +179,9 @@ index 0000000000000000000000000000000000000000..8b7b73695564ecaf1548b87750b78a32
 +                if proof is None:proof=verify_boundary(root)
 +                reviewed.append({'package':'chromadb','version':'1.5.9','id':finding['id'],'aliases':finding.get('aliases',[]),
 +                                 'assessment':'not applicable to the shipped embedded/client deployment'})
++            elif scope := check_optional_api(root, dependency['name'], dependency['version'], finding['id']):
++                reviewed.append({'package':dependency['name'],'version':dependency['version'],
++                                 'id':finding['id'],'assessment':scope})
 +            else:unresolved.append({'package':dependency['name'],'version':dependency['version'],'id':finding['id']})
 +    if unresolved:raise RuntimeError('Unresolved dependency advisories: '+str(unresolved))
 +    return {'unresolved':[],'reviewed_not_applicable':reviewed,'boundary_proof':proof}
@@ -549,10 +569,10 @@ index 0000000000000000000000000000000000000000..c35cf15c9199ec69c26e9acb6f1e0264
 +if __name__=='__main__':unittest.main()
 diff --git a/.avx1/test_security_scope.py b/.avx1/test_security_scope.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..89aba843a47b2bb538a04896319cc374cad379da
+index 0000000000000000000000000000000000000000..13c03858eac4285af84cd556397d48ea0addc403
 --- /dev/null
 +++ b/.avx1/test_security_scope.py
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,45 @@
 +import json
 +from pathlib import Path
 +import tempfile
@@ -566,6 +586,19 @@ index 0000000000000000000000000000000000000000..89aba843a47b2bb538a04896319cc374
 +        self.root=Path(temporary.name);self.backend=self.root/'backend/open_webui'
 +        path=self.backend/'retrieval/vector/dbs/chroma.py';path.parent.mkdir(parents=True)
 +        path.write_text('client.get_collection(name="fixture",embedding_function=None)',encoding='utf-8')
++
++    def test_optional_apis_fail_closed(self):
++        path = self.backend/'optional.py'
++        for name,version,identifier,source in [
++            ('pillow','13.0.0','GHSA-rr9w-vmjp-9cg9','from PIL import ImageMath'),
++            ('transformers','5.10.0','CVE-2026-145808','from transformers.cli import serve')]:
++            report = {'dependencies':[dict(name=name,version=version,vulns=[dict(id=identifier)])]}
++            path.write_text('pass',encoding='utf-8')
++            self.assertEqual(len(review(report,self.root)['reviewed_not_applicable']),1)
++            path.write_text(source,encoding='utf-8')
++            with self.assertRaises(RuntimeError):review(report,self.root)
++            report['dependencies'][0]['vulns'][0]['id']='NEW'
++            with self.assertRaisesRegex(RuntimeError,'Unresolved'):review(report,self.root)
 +
 +    def test_unrelated_or_new_chroma_findings_never_get_exempted(self):
 +        for package,identifier in [('chromadb','NEW-UNREVIEWED'),('other','CVE-2026-45829')]:
@@ -586,7 +619,7 @@ index 0000000000000000000000000000000000000000..89aba843a47b2bb538a04896319cc374
 +
 +if __name__=='__main__':unittest.main()
 diff --git a/backend/requirements.txt b/backend/requirements.txt
-index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..dbdf0dada68a2a01519a9054e347d106881f59e3 100644
+index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..37a2ef51566df75c3a3c9f0509f85be09b320c0b 100644
 --- a/backend/requirements.txt
 +++ b/backend/requirements.txt
 @@ -1,3 +1,4 @@
@@ -656,7 +689,7 @@ index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..dbdf0dada68a2a01519a9054e347d106
  ftfy==6.3.1
  chardet==7.4.3
 -pypdf==6.21.2
-+pypdf==6.21.4
++pypdf==7.4.2
  docx2txt==0.9
  python-docx==1.2.0
  python-pptx==1.0.2
@@ -10335,7 +10368,7 @@ index 359afd9223d849dfe2d34d73aaecad035055d978..371090dc5be71322c41d18e400587e2c
  	}
  }
 diff --git a/pyproject.toml b/pyproject.toml
-index e8700c77f635070f08d19ef1c8e91304cb4f314c..b0b5cf58cc877f385852523001294f15e38d3647 100644
+index e8700c77f635070f08d19ef1c8e91304cb4f314c..cadaf12ad6379a1fc831af2f6a114b445b142e5c 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -6,6 +6,8 @@ authors = [
@@ -10408,7 +10441,7 @@ index e8700c77f635070f08d19ef1c8e91304cb4f314c..b0b5cf58cc877f385852523001294f15
      "ftfy==6.3.1",
      "chardet==7.4.3",
 -    "pypdf==6.21.2",
-+    "pypdf==6.21.4",
++    "pypdf==7.4.2",
      "docx2txt==0.9",
      "python-docx==1.2.0",
      "python-pptx==1.0.2",
@@ -10435,7 +10468,7 @@ index e8700c77f635070f08d19ef1c8e91304cb4f314c..b0b5cf58cc877f385852523001294f15
 +[tool.uv]
 +exclude-dependencies = ["orjson"]
 diff --git a/uv.lock b/uv.lock
-index b08baf0631c9bbec93782dc20be8e535ef31130a..5d6b933f3b69aaa39a56d0f91300f6775c75c1b8 100644
+index b08baf0631c9bbec93782dc20be8e535ef31130a..e3c019c288a6c1da3fa6d2afb1ab8b18fdeabda8 100644
 --- a/uv.lock
 +++ b/uv.lock
 @@ -10,9 +10,12 @@ resolution-markers = [
@@ -10932,7 +10965,7 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..5d6b933f3b69aaa39a56d0f91300f677
      { name = "pyotp", specifier = "==2.9.0" },
      { name = "pypandoc", specifier = "==1.17" },
 -    { name = "pypdf", specifier = "==6.21.2" },
-+    { name = "pypdf", specifier = "==6.21.4" },
++    { name = "pypdf", specifier = "==7.4.2" },
      { name = "python-docx", specifier = "==1.2.0" },
      { name = "python-mimeparse", specifier = "==2.0.0" },
      { name = "python-multipart", specifier = "==0.0.32" },
@@ -11079,13 +11112,13 @@ index b08baf0631c9bbec93782dc20be8e535ef31130a..5d6b933f3b69aaa39a56d0f91300f677
  [[package]]
  name = "pypdf"
 -version = "6.21.2"
-+version = "6.21.4"
++version = "7.4.2"
  source = { registry = "https://pypi.org/simple" }
 -sdist = { url = "https://files.pythonhosted.org/packages/06/28/081f1cbcca7042441dafc8de00f48ba60853f89e5bff92c5f26477346d81/pypdf-6.21.2.tar.gz", hash = "sha256:0a3e1c5c886a1be03646c16a04827cc166c2a0575c971b26a4bf89686551c2d4", size = 7144571, upload-time = "2026-10-21T16:44:55.272Z" }
-+sdist = { url = "https://files.pythonhosted.org/packages/1e/e1/ec8f4d155c997c45917153a5521e60d6ee6389d68abdcbc8e44e564caffc/pypdf-6.21.4.tar.gz", hash = "sha256:c8817e3f888d47a087872ded69812c1ef30cacb871d6e053e0c00bbaf0bc2163", size = 7109255, upload-time = "2026-10-28T17:00:54.81Z" }
++sdist = { url = "https://files.pythonhosted.org/packages/34/eb/29d0fc2724ebf0d78be78e6d3f48b2eb3bb44440136b666a0becc2ce99b9/pypdf-7.4.2.tar.gz", hash = "sha256:f1051628b0743fbbb547b7d2a2cfac8a66dafd038605502b8a0f5fd815ce9f59", size = 7301874, upload-time = "2026-12-19T09:25:11.256Z" }
  wheels = [
 -    { url = "https://files.pythonhosted.org/packages/1b/4d/c9d2d67f204eff463237a1a8f5e25a6923b7b1043982b91fcaf104c8ef60/pypdf-6.21.2-py3-none-any.whl", hash = "sha256:1d44d1a3a200f25062adff0085b02040e4646431ac2ccac22e42679e91466084", size = 407766, upload-time = "2026-10-21T16:44:53.626Z" },
-+    { url = "https://files.pythonhosted.org/packages/3f/4b/77e8ad4ac42c9d93600f40541a50e9feb3a61d2bbee2d76f659346072051/pypdf-6.21.4-py3-none-any.whl", hash = "sha256:33e4fb41ca352810eb4e9838aa0d82d6888a5f8bf682f43e99cce5faa666255c", size = 410430, upload-time = "2026-10-28T17:00:53.146Z" },
++    { url = "https://files.pythonhosted.org/packages/22/9e/d1dfa9f3fe72390050fff365c34137aab93f9d46771046fdd33ba0281ada/pypdf-7.4.2-py3-none-any.whl", hash = "sha256:50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7", size = 441183, upload-time = "2026-12-19T09:25:08.781Z" },
  ]
  
  [[package]]
