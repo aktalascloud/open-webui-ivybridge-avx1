@@ -1,4 +1,4 @@
-"""Narrow applicability review for unmodified Chroma's standalone HTTP server."""
+"""Check exact advisories against the shipped Open WebUI application."""
 import ast
 from pathlib import Path
 
@@ -38,6 +38,23 @@ def verify_boundary(root):
             'scope':'Only the four named Chroma HTTP-server advisories; does not assert a standalone/external server is patched'}
 
 
+def check_optional_api(root, name, version, identifier):
+    if (name, version) == ('pillow', '13.0.0') and identifier in {'CVE-2026-137940', 'GHSA-rr9w-vmjp-9cg9'}:
+        markers = ('imagemath', '_imagingmath')
+        scope = 'No Pillow ImageMath operations in Open WebUI'
+    elif (name, version) == ('transformers', '5.10.0') and identifier in {'CVE-2026-145808', 'GHSA-p9cj-vqc4-6qf6'}:
+        markers = ('transformers serve', 'transformers.serve', 'transformers.cli', 'transformers.commands',
+                   'transformers import serve', 'transformers import cli', 'transformers", "serve', "transformers', 'serve")
+        scope = 'Open WebUI uses library inference, not the Transformers serve command'
+    else:
+        return None
+    files = list((Path(root)/'backend/open_webui').rglob('*.py'))
+    if not files or any(any(marker in source for marker in markers)
+                        for path in files for source in [path.read_text('utf-8').lower()]):
+        raise RuntimeError('Optional API usage changed: ' + name)
+    return scope + '. Does not cover separate servers, shell programs or plug-ins.'
+
+
 def review(report,root):
     reviewed=[];unresolved=[];proof=None
     for dependency in report['dependencies']:
@@ -48,6 +65,9 @@ def review(report,root):
                 if proof is None:proof=verify_boundary(root)
                 reviewed.append({'package':'chromadb','version':'1.5.9','id':finding['id'],'aliases':finding.get('aliases',[]),
                                  'assessment':'not applicable to the shipped embedded/client deployment'})
+            elif scope := check_optional_api(root, dependency['name'], dependency['version'], finding['id']):
+                reviewed.append({'package':dependency['name'],'version':dependency['version'],
+                                 'id':finding['id'],'assessment':scope})
             else:unresolved.append({'package':dependency['name'],'version':dependency['version'],'id':finding['id']})
     if unresolved:raise RuntimeError('Unresolved dependency advisories: '+str(unresolved))
     return {'unresolved':[],'reviewed_not_applicable':reviewed,'boundary_proof':proof}
