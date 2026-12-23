@@ -5,7 +5,7 @@ Only currently applied maintainer differences from the exact official baseline a
 Mainstream-only commits, rejected proposals and reverted experiments are excluded.
 Коммиты самого mainstream, неприменённые предложения и отменённые эксперименты исключены.
 
-Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `f6ec33d8bd7edc5ae8861e5be359a599a7a85561`.
+Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `01fc8159244e83cf951d962b42ecd34537ab8028`.
 Patches are already applied in this fork. Apply `series` only to a clean checkout of that exact baseline.
 В этом форке патчи уже применены. `series` предназначен только для чистого checkout указанной базы.
 Apply the numbered patches in the order listed in `series`. Each row describes one topic.
@@ -16,26 +16,27 @@ Assistant microphone/voice/VRM hooks, Strata/FreeLLM controls, scoped tool polic
 
 | Order | Patch | Description | Files |
 |---:|---|---|---:|
-| 1 | [01-socket-reconnect.patch](01-socket-reconnect.patch) | Resume tool dialogs only in the same user’s saved chat (#36424, #36429) / Восстанавливает вызовы инструментов только в сохранённом чате того же пользователя. | 1 |
-| 2 | [02-dependencies.patch](02-dependencies.patch) | Pin compatible Python and frontend dependencies, including pypdf 7.4.2, and check optional API advisory scope / Закрепляет совместимые зависимости и pypdf 7.4.2, проверяет применимость предупреждений о необязательных функциях. | 16 |
-| 3 | [03-free-llm.patch](03-free-llm.patch) | Add the FreeLLM provider catalog, request policy and connection preset / Добавляет каталог FreeLLM, правила запросов и шаблон подключения. | 8 |
-| 4 | [04-strata-reasoning.patch](04-strata-reasoning.patch) | Add Strata reasoning controls and adaptive Mnemosyne profile selection / Добавляет настройки рассуждений Strata и адаптивный выбор профиля Mnemosyne. | 9 |
-| 5 | [05-voice-avatars.patch](05-voice-avatars.patch) | Render model VRMs with bounded textures and wire voice call and avatar controls / Отображает VRM моделей с лимитами текстур и подключает настройки звонков и аватаров. | 11 |
-| 6 | [06-protected-media.patch](06-protected-media.patch) | Load and download protected audio, video and files through authenticated requests and skip redundant direction updates (#36762) / Загружает защищённые аудио, видео и файлы с авторизацией. Убирает повторные обновления направления текста при стриминге. | 9 |
-| 7 | [07-terminal-browser-access.patch](07-terminal-browser-access.patch) | Bind browser and watch tickets to the terminal owner, token and chat scope / Привязывает браузерные и файловые билеты к владельцу терминала, токену и чату. | 5 |
-| 8 | [08-tools-and-subagents.patch](08-tools-and-subagents.patch) | Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights. Preserve Unicode in tool descriptions (#36767) / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. Сохраняет кириллицу в описаниях инструментов. | 8 |
-| 9 | [09-audio-utf8.patch](09-audio-utf8.patch) | Write speech metadata and transcripts in UTF-8 on Windows / Записывает метаданные и расшифровки речи в UTF-8 на Windows. | 1 |
-| 10 | [10-keyword-ranking.patch](10-keyword-ranking.patch) | Use built-in BM25 for search and tool matching (#36211) and preserve Unicode in batched results (#36767) / Встроенный BM25 для поиска и выбора инструментов. Сохраняет кириллицу в результатах. | 6 |
-| 11 | [11-memory-learning.patch](11-memory-learning.patch) | Review memories in the background and keep complete entries (#36194) / Фоновое обучение и сохранение целых записей памяти. | 2 |
-| 12 | [12-ponytail.patch](12-ponytail.patch) | Add an importable Ponytail skill / Добавляет импортируемый навык Ponytail. | 1 |
-| 13 | [13-native-json.patch](13-native-json.patch) | Build reviewed MeteorJSON for AVX1 and qualify native cache reuse / Собирает проверенную MeteorJSON для AVX1 и проверяет переиспользование нативного кэша. | 9 |
-| 14 | [14-chat-integration.patch](14-chat-integration.patch) | Integrate voice, tools and routing and reuse repeated chat images per request (#36197). Handle routing events, reasoning duration and empty completions (#36851, #36852, #36957) / Подключает голос, инструменты и маршрутизацию, повторно использует изображения внутри запроса. Обрабатывает события маршрутизатора, длительность рассуждения и пустые ответы. | 24 |
-| 15 | [15-localization.patch](15-localization.patch) | Translate fork controls and localize generated UI content / Переводит настройки форка и локализует содержимое интерфейса. | 5 |
-| 16 | [16-package-assets.patch](16-package-assets.patch) | Adjust WebUI package hooks, Vite build and bundled browser assets / Адаптирует упаковку WebUI, сборку Vite и ресурсы браузера. | 5 |
-| 17 | [17-portable-install.patch](17-portable-install.patch) | Provide portable build commands and the fork installer / Добавляет команды переносимой сборки и установщик. | 4 |
-| 18 | [18-ci-build.patch](18-ci-build.patch) | Pin toolchains and package inputs, and run the fork build and publication checks / Закрепляет инструменты и входы сборки, запускает проверки пакетов и публикации. | 10 |
-| 19 | [19-upstream-regressions.patch](19-upstream-regressions.patch) | Exercise adapted upstream contracts and regression fixtures / Проверяет адаптированные контракты upstream и сценарии регрессий. | 5 |
-| 20 | [20-project-docs.patch](20-project-docs.patch) | Document fork setup, support and license terms / Описывает установку, поддержку и условия лицензирования форка. | 1 |
-| 21 | [21-fork-records.patch](21-fork-records.patch) | Record fork changes, upstream reviews and qualification measurements / Хранит журнал изменений, разбор upstream и результаты проверок. | 3 |
-| 22 | [22-runtime.patch](22-runtime.patch) | Local runtime, integration, security, dependency and platform adaptations / Наши изменения работы, интеграций, безопасности и платформ. | 2 |
-| 23 | [23-build.patch](23-build.patch) | Our reproducible build, toolchain and CI recipes / Наши сборочные рецепты, toolchain и CI. | 1 |
+| 1 | [01-swarm.patch](01-swarm.patch) | Consult selected Kilo and local agents, report each role and handle quotas. Default Ponytail in chat / Рой с выбором участников, ролями, статусами и заменой при лимите. Ponytail по умолчанию. | 5 |
+| 2 | [02-socket-reconnect.patch](02-socket-reconnect.patch) | Resume tool dialogs only in the same user’s saved chat (#36424, #36429) / Восстанавливает вызовы инструментов только в сохранённом чате того же пользователя. | 1 |
+| 3 | [03-dependencies.patch](03-dependencies.patch) | Pin compatible Python and frontend dependencies, including pypdf 7.4.2, and check optional API advisory scope / Закрепляет совместимые зависимости и pypdf 7.4.2, проверяет применимость предупреждений о необязательных функциях. | 16 |
+| 4 | [04-free-llm.patch](04-free-llm.patch) | Add the FreeLLM provider catalog, request policy and connection preset / Добавляет каталог FreeLLM, правила запросов и шаблон подключения. | 8 |
+| 5 | [05-strata-reasoning.patch](05-strata-reasoning.patch) | Add Strata reasoning controls and adaptive Mnemosyne profile selection / Добавляет настройки рассуждений Strata и адаптивный выбор профиля Mnemosyne. | 9 |
+| 6 | [06-voice-avatars.patch](06-voice-avatars.patch) | Render model VRMs with bounded textures and wire voice call and avatar controls / Отображает VRM моделей с лимитами текстур и подключает настройки звонков и аватаров. | 11 |
+| 7 | [07-protected-media.patch](07-protected-media.patch) | Load and download protected audio, video and files through authenticated requests and skip redundant direction updates (#36762) / Загружает защищённые аудио, видео и файлы с авторизацией. Убирает повторные обновления направления текста при стриминге. | 9 |
+| 8 | [08-terminal-browser-access.patch](08-terminal-browser-access.patch) | Bind browser and watch tickets to the terminal owner, token and chat scope / Привязывает браузерные и файловые билеты к владельцу терминала, токену и чату. | 5 |
+| 9 | [09-tools-and-subagents.patch](09-tools-and-subagents.patch) | Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights. Preserve Unicode in tool descriptions (#36767) / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. Сохраняет кириллицу в описаниях инструментов. | 8 |
+| 10 | [10-audio-utf8.patch](10-audio-utf8.patch) | Write speech metadata and transcripts in UTF-8 on Windows / Записывает метаданные и расшифровки речи в UTF-8 на Windows. | 1 |
+| 11 | [11-keyword-ranking.patch](11-keyword-ranking.patch) | Use built-in BM25 for search and tool matching (#36211) and preserve Unicode in batched results (#36767) / Встроенный BM25 для поиска и выбора инструментов. Сохраняет кириллицу в результатах. | 6 |
+| 12 | [12-memory-learning.patch](12-memory-learning.patch) | Review memories in the background and keep complete entries (#36194) / Фоновое обучение и сохранение целых записей памяти. | 2 |
+| 13 | [13-ponytail.patch](13-ponytail.patch) | Add an importable Ponytail skill / Добавляет импортируемый навык Ponytail. | 1 |
+| 14 | [14-native-json.patch](14-native-json.patch) | Build reviewed MeteorJSON for AVX1 and qualify native cache reuse / Собирает проверенную MeteorJSON для AVX1 и проверяет переиспользование нативного кэша. | 9 |
+| 15 | [15-chat-integration.patch](15-chat-integration.patch) | Integrate voice, tools and routing and reuse repeated chat images per request (#36197). Wire swarm controls and Ponytail. Handle routing events, reasoning duration and empty completions (#36851, #36852, #36957) / Подключает голос, инструменты и маршрутизацию, повторно использует изображения внутри запроса. Подключает рой и Ponytail. Обрабатывает события маршрутизатора, длительность рассуждения и пустые ответы. | 24 |
+| 16 | [16-localization.patch](16-localization.patch) | Translate fork controls and localize generated UI content / Переводит настройки форка и локализует содержимое интерфейса. | 5 |
+| 17 | [17-package-assets.patch](17-package-assets.patch) | Adjust WebUI package hooks, Vite build and bundled browser assets / Адаптирует упаковку WebUI, сборку Vite и ресурсы браузера. | 5 |
+| 18 | [18-portable-install.patch](18-portable-install.patch) | Provide portable build commands and the fork installer / Добавляет команды переносимой сборки и установщик. | 4 |
+| 19 | [19-ci-build.patch](19-ci-build.patch) | Pin toolchains and package inputs, and run the fork build and publication checks / Закрепляет инструменты и входы сборки, запускает проверки пакетов и публикации. | 10 |
+| 20 | [20-upstream-regressions.patch](20-upstream-regressions.patch) | Exercise adapted upstream contracts and regression fixtures / Проверяет адаптированные контракты upstream и сценарии регрессий. | 5 |
+| 21 | [21-project-docs.patch](21-project-docs.patch) | Document fork setup, support and license terms / Описывает установку, поддержку и условия лицензирования форка. | 1 |
+| 22 | [22-fork-records.patch](22-fork-records.patch) | Record fork changes, upstream reviews and qualification measurements / Хранит журнал изменений, разбор upstream и результаты проверок. | 3 |
+| 23 | [23-runtime.patch](23-runtime.patch) | Local runtime, integration, security, dependency and platform adaptations / Наши изменения работы, интеграций, безопасности и платформ. | 2 |
+| 24 | [24-build.patch](24-build.patch) | Our reproducible build, toolchain and CI recipes / Наши сборочные рецепты, toolchain и CI. | 1 |
