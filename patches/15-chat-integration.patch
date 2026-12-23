@@ -690,18 +690,21 @@ index 36d5bb07c79e2fd3f91cb9b3cd46e3a38759852f..f716f0a8f5f26fd835177c698e73a8c0
      headers = {
          'Content-Type': 'application/json',
 diff --git a/backend/open_webui/utils/middleware.py b/backend/open_webui/utils/middleware.py
-index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c895b4eae 100644
+index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..2dae10f88a8ac6616a430af50a1e4cfa0536707e 100644
 --- a/backend/open_webui/utils/middleware.py
 +++ b/backend/open_webui/utils/middleware.py
-@@ -109,6 +109,7 @@ from open_webui.utils.mcp.apps import MCPAppResult
+@@ -109,6 +109,10 @@ from open_webui.utils.mcp.apps import MCPAppResult
  from open_webui.utils.memory import (
      add_memory_context,
      memory_context_enabled,
 +    is_free_llm,
++    external_history,
++    loopback_route,
++    anonymous_checks,
      recall_memories,
      review_memory_after_turn,
  )
-@@ -1828,6 +1829,7 @@ async def chat_completion_files_handler(
+@@ -1828,6 +1832,7 @@ async def chat_completion_files_handler(
  
  
  async def convert_url_images_to_base64(form_data, user=None):
@@ -709,7 +712,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c
      messages = form_data.get('messages', [])
  
      for message in messages:
-@@ -1849,12 +1851,16 @@ async def convert_url_images_to_base64(form_data, user=None):
+@@ -1849,12 +1854,16 @@ async def convert_url_images_to_base64(form_data, user=None):
                  image_url = image_url_data
              else:
                  image_url = ''
@@ -728,7 +731,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c
                  if base64_data and isinstance(image_url_data, str):
                      new_content.append({**item, 'image_url': base64_data})
                  elif base64_data:
-@@ -1932,13 +1938,17 @@ def strip_reasoning_details(output: list) -> list:
+@@ -1932,13 +1941,17 @@ def strip_reasoning_details(output: list) -> list:
  
  def strip_tool_images(output: list, model: dict) -> list:
      """Replace tool result images with a text note when the model has Vision turned off."""
@@ -748,17 +751,29 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c
                  for part in item.get('output', [])
              ]
              item = {**item, 'output': parts}
-@@ -2383,6 +2393,9 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+@@ -2157,6 +2170,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+                             ],
+                         ]
+ 
++    external = is_free_llm(model) or not await loopback_route(request, form_data.get('model'))
++    if external:
++        form_data['messages'] = external_history(form_data.get('messages', []))
++
+     if regeneration_prompt:
+         form_data['messages'].append({'role': 'user', 'content': regeneration_prompt})
+ 
+@@ -2383,6 +2400,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
              raise Exception(f'{e}')
  
      features = form_data.pop('features', None) or {}
-+    if is_free_llm(model) or str(form_data.get('model', '')).startswith('FreeLLM.'):
++    if external:
++        metadata['local_review_only'] = bool(features.get('memory'))
 +        features = {**features, 'memory': False}
 +        metadata['features'] = features
      extra_params['__features__'] = features
      if features:
          if 'voice' in features and features['voice']:
-@@ -2506,7 +2519,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+@@ -2506,7 +2527,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
      activated_skill_ids = set(form_data.pop('skill_ids', None) or []) | mentioned_skill_ids
      skill_ids = sorted(activated_skill_ids | set(model.get('info', {}).get('meta', {}).get('skillIds', [])))
      if payload_tools is None and await Config.get('skills.lazy_loading.enable', False):
@@ -767,7 +782,26 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c
      available_skills = []
      terminal_skills = []
  
-@@ -4107,11 +4120,20 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -3027,6 +3048,18 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+         )
+     metadata['initial_output'] = initial_output
+ 
++    if is_saved_chat_id(chat_id) and (external or metadata.get('swarm_requested')):
++        requested = {'memory': metadata.get('local_review_only') or features.get('memory')}
++        capabilities = ((model.get('info') or {}).get('meta') or {}).get('capabilities') or {}
++        if capabilities.get('memory', True) and await memory_context_enabled(user, requested):
++            from open_webui.models.memories import Memories
++            text = get_content_from_message(metadata.get('user_message') or {}) or ''
++            checks = anonymous_checks(text, await Memories.get_memories_by_user_id(user.id)) if isinstance(text, str) else ''
++            if checks:
++                metadata['task_checks'] = checks
++                if external:
++                    form_data['messages'] = add_or_update_system_message(checks, form_data['messages'], append=True)
++
+     return form_data, metadata, events, False
+ 
+ 
+@@ -4107,11 +4140,20 @@ async def non_streaming_chat_response_handler(response, ctx):
              content = (choices[0].get('message', {}).get('content') or '') if choices else ''
              # Native tools only run on the streaming path; still finish the turn.
              tool_calls = choices[0].get('message', {}).get('tool_calls') if choices else None
@@ -790,7 +824,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c
                      if not continuing:
                          await event_emitter(
                              {
-@@ -4201,12 +4223,10 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -4201,12 +4243,10 @@ async def non_streaming_chat_response_handler(response, ctx):
                      )
  
                      # Save message in the database
@@ -803,7 +837,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c
  
                      if save_to_chat:
                          await Chats.upsert_message_to_chat_by_id_and_message_id(
-@@ -4243,9 +4263,11 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -4243,9 +4283,11 @@ async def non_streaming_chat_response_handler(response, ctx):
      choices = response_data.get('choices', [])
      output = response_data.get('output')
      content = choices[0].get('message', {}).get('content') if choices else ''
@@ -818,7 +852,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c
          ctx['assistant_message'] = {
              **({'content': content} if content else {}),
              **({'output': output} if output else {}),
-@@ -4980,6 +5002,7 @@ async def streaming_chat_response_handler(response, ctx):
+@@ -4980,6 +5022,7 @@ async def streaming_chat_response_handler(response, ctx):
                                              'data': data,
                                          }
                                      )
@@ -826,7 +860,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c
                                  # Check for Responses API events
                                  elif data.get('type', '').startswith('response.') or data.get('type', '') == 'error':
                                      response_data_type = data.get('type', '')
-@@ -5216,6 +5239,25 @@ async def streaming_chat_response_handler(response, ctx):
+@@ -5216,6 +5259,25 @@ async def streaming_chat_response_handler(response, ctx):
  
                                          # Emit pending tool calls in real-time as Responses events.
                                          if response_tool_calls:

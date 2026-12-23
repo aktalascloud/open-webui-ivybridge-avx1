@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "96d7fc281492b90024bd465767b7b196dd930473",
-  "downstream_tree_without_patches": "dc70a4f2ffe54a9cc8834a66f7caa46651c64c53",
+  "snapshot_source": "77acd9ad752d24b40e9d277d431ba288519dca18",
+  "downstream_tree_without_patches": "340b4eea000d7e786506ca506f2ff3287e9bf085",
   "groups": [
     {
       "patch": "01-swarm.patch",
@@ -17,7 +17,7 @@
         "src/lib/components/chat/MessageInput/Swarm.svelte",
         "src/lib/components/chat/Messages/ResponseMessage/StatusHistory.svelte"
       ],
-      "sha256": "8a8a2d4562e53aab1146e5450fccc95b07b3d97995995987f8477a644272cb86"
+      "sha256": "2ab5a42f0586ba4891bf872e5f63e607ef38fb557a3816df3a9b0ac11e888c8d"
     },
     {
       "patch": "02-socket-reconnect.patch",
@@ -165,13 +165,13 @@
     },
     {
       "patch": "12-memory-learning.patch",
-      "description": "Review opted-in saved turns and recall lessons across chats, isolate FreeLLM and preserve whole entries (#36194) / Автоматическая память об ошибках и решениях между чатами, изоляция FreeLLM и сохранение целых записей.",
+      "description": "Review opted-in saved turns and recall lessons across chats, review FreeLLM and swarm answers locally and share only fixed task checks (#36194) / Автоматическая память об ошибках и решениях между чатами, локальная проверка роя и FreeLLM, обезличенные подсказки для облака.",
       "paths": [
         ".avx1/test_memory_review.py",
         "backend/open_webui/utils/memory.py",
         "src/lib/components/chat/Settings/Personalization.svelte"
       ],
-      "sha256": "f994d1c29009887a2b70ac57b97d8667b9ff51519cc82c1c8ab086ea64111ba8"
+      "sha256": "f5248db99e2c1f489d96e62fc36ed97adb48304d8ea9b999b7e212b1dfbb19eb"
     },
     {
       "patch": "13-ponytail.patch",
@@ -226,7 +226,7 @@
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "77267e81227c4ee03692d99203e037091140f1d92d746a4abb55cca6001c2f9e"
+      "sha256": "62bef65f139a25f0650fb00aaaa6e4fb7af709c5ff0a9212e23c35128c6727e5"
     },
     {
       "patch": "16-localization.patch",
@@ -238,7 +238,7 @@
         "src/lib/i18n/locales/ru-RU/translation.json",
         "src/lib/utils/localizedContent.ts"
       ],
-      "sha256": "ffdfc691ca7fe7cadf584f0b8b5930e83986fa152eb68a286790d80953c70aa2"
+      "sha256": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48"
     },
     {
       "patch": "17-package-assets.patch",
@@ -298,7 +298,7 @@
       "paths": [
         "README.md"
       ],
-      "sha256": "9264b23bbedb4a353b55f7c881173ab5209cc10992488c84d5a44f0d05f6691e"
+      "sha256": "0479ee5c02b6e094d4b301ade432ac57039f59316d34584307f41d4ad70dbf19"
     },
     {
       "patch": "22-fork-records.patch",
@@ -329,7 +329,7 @@
     }
   ],
   "files": {
-    "01-swarm.patch": "8a8a2d4562e53aab1146e5450fccc95b07b3d97995995987f8477a644272cb86",
+    "01-swarm.patch": "2ab5a42f0586ba4891bf872e5f63e607ef38fb557a3816df3a9b0ac11e888c8d",
     "02-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
     "03-dependencies.patch": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963",
     "04-free-llm.patch": "8515958a9546af941f6d8621543b892e829483cdf67611dae590fbe3e9cef093",
@@ -340,21 +340,21 @@
     "09-tools-and-subagents.patch": "c4fd6ef2999e9f4d6ec376a94ba70ea0d1ca3028d75e87503ed09327a2ef4cbb",
     "10-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
     "11-keyword-ranking.patch": "d1b4bf3157982e0c4551c286e043a8f71be4c48d9c9bec0c33196f5dbcebab7d",
-    "12-memory-learning.patch": "f994d1c29009887a2b70ac57b97d8667b9ff51519cc82c1c8ab086ea64111ba8",
+    "12-memory-learning.patch": "f5248db99e2c1f489d96e62fc36ed97adb48304d8ea9b999b7e212b1dfbb19eb",
     "13-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "14-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
-    "15-chat-integration.patch": "77267e81227c4ee03692d99203e037091140f1d92d746a4abb55cca6001c2f9e",
-    "16-localization.patch": "ffdfc691ca7fe7cadf584f0b8b5930e83986fa152eb68a286790d80953c70aa2",
+    "15-chat-integration.patch": "62bef65f139a25f0650fb00aaaa6e4fb7af709c5ff0a9212e23c35128c6727e5",
+    "16-localization.patch": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48",
     "17-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
     "18-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
     "19-ci-build.patch": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108",
     "20-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
-    "21-project-docs.patch": "9264b23bbedb4a353b55f7c881173ab5209cc10992488c84d5a44f0d05f6691e",
+    "21-project-docs.patch": "0479ee5c02b6e094d4b301ade432ac57039f59316d34584307f41d4ad70dbf19",
     "22-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
     "23-runtime.patch": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c",
     "24-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "372fa50db120c63e5cb6ffa9a69f846b9ea890f12940bf80f1e071126c7a82f7",
-    "README.md": "3e2e5fb7573c51986e70f05853404664e7f5d29170fd3b8e1027d0cbdb43bbed"
+    "README.md": "fbb7bccaaca6d83b5449db40a61c8bcfc733a4c7a7364311aa5112f3584e69c7"
   }
 }

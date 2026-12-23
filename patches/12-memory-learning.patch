@@ -1,9 +1,9 @@
 diff --git a/.avx1/test_memory_review.py b/.avx1/test_memory_review.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..88b9060cedddf2b724e441098be18be3530cbbab
+index 0000000000000000000000000000000000000000..4a613dfde73f9d985c09ab8a782db5eaab657240
 --- /dev/null
 +++ b/.avx1/test_memory_review.py
-@@ -0,0 +1,117 @@
+@@ -0,0 +1,167 @@
 +"""Memory loop with isolated SQLite, a synthetic reviewer and no vector service."""
 +import asyncio
 +import importlib.util
@@ -115,6 +115,56 @@ index 0000000000000000000000000000000000000000..88b9060cedddf2b724e441098be18be3
 +        await memory.review_memory_after_turn(**args)
 +        await asyncio.sleep(0.05)
 +        assert not done.is_set()
++        # A mixed local/remote chat must not replay memory tool data or stored summaries.
++        marker = 'PRIVATE Alice /home/sample sk-synthetic000001'
++        raw = [
++            dict(role='user', content='SQLite FTS <memory_context>' + marker),
++            dict(role='assistant', output=[dict(name='recall_memories',call_id='x')], content=marker),
++            dict(role='tool', tool_call_id='x', content=marker),
++            dict(role='assistant', tool_calls=[dict(id='y',function=dict(name='list_memories'))]),
++            dict(role='tool', tool_call_id='y', content=marker),
++            dict(role='user', content='next', contextSummary=marker),
++        ]
++        clean = memory.external_history(raw)
++        assert marker not in str(clean) and len(clean) == 2 and marker in str(raw)
++        row = NS(type='user',path='personal',content='SQLite FTS ' + marker,meta={'created_by':'background_review'})
++        assert not memory.anonymous_checks('SQLite FTS', [row])
++        row.type, row.path = 'context', 'experience/solutions'
++        hint = memory.anonymous_checks('SQLite FTS', [row])
++        assert hint and marker not in hint and 'SQLite' not in hint
++        assert not memory.anonymous_checks('garden', [row])
++
++        # A remote reply and agent notes go to the loopback reviewer, never the chat provider.
++        user.settings.ui['memoryAutoLearn'] = True
++        local_calls = []
++        async def reviewer(request, user, messages):
++            local_calls.append(messages)
++            return {'choices':[{'message':{'content':json.dumps({'operations':[
++                dict(action='add', type='user', content=marker),
++                dict(action='add', type='context', path='experience/solutions', content='FTS verified'),
++            ]})}}]}
++        args.update(model={'id':'FreeLLM.test'},metadata={'chat_id':'first','features':{'memory':False},
++                    'local_review_only':True,'swarm_reports':{'Critic':'check FTS'}})
++        done.clear()
++        with patch.object(memory,'local_review',reviewer):
++            await memory.review_memory_after_turn(**args)
++            await asyncio.wait_for(done.wait(),5)
++        assert 'check FTS' in str(local_calls) and 'assistant_final' in str(local_calls)
++        stored = await models.Memories.get_memories_by_user_id(user.id)
++        assert 'FTS verified' in str(stored) and marker not in str(stored)
++
++        async def conn(idx):
++            return endpoints[idx], '', {'prefix_id':'local'}
++        endpoints = ['http://127.0.0.1:8081/v1', 'https://cloud.invalid/v1', 'http://127.0.0.1@cloud.invalid/v1']
++        sys.modules['open_webui.routers.openai'] = NS(get_openai_connection=conn)
++        sys.modules['open_webui.utils.model_ids'] = load('utils/model_ids')
++        entry = {'urlIdx':0}
++        stub = NS(MODELS={'main':{'info':{'base_model_id':'local.test'}}},OPENAI_MODELS={'local.test':entry})
++        req = NS(app=NS(state=stub))
++        assert (await memory.loopback_route(req,'main'))[-1] == 'test'
++        for i in (1,2):
++            entry['urlIdx'] = i
++            assert await memory.loopback_route(req,'main') is None
 +    await engine.dispose()
 +
 +
@@ -122,7 +172,7 @@ index 0000000000000000000000000000000000000000..88b9060cedddf2b724e441098be18be3
 +    asyncio.run(test())
 +    print('MEMORY_SQLITE_RECALL_CORRECTION_ISOLATION_OK')
 diff --git a/backend/open_webui/utils/memory.py b/backend/open_webui/utils/memory.py
-index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e43bfa94ec 100644
+index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8b5cd1bfe 100644
 --- a/backend/open_webui/utils/memory.py
 +++ b/backend/open_webui/utils/memory.py
 @@ -3,16 +3,19 @@ from __future__ import annotations
@@ -145,7 +195,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
  
  MEMORY_CONTEXT_OPEN = '<memory_context>'
  MEMORY_CONTEXT_CLOSE = '</memory_context>'
-@@ -283,8 +286,79 @@ def validate_memory_operations(form_data) -> list[dict]:
+@@ -283,8 +286,183 @@ def validate_memory_operations(form_data) -> list[dict]:
      return operations
  
  
@@ -217,6 +267,110 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
 +    return [item[-1] for item in sorted(ranked, reverse=True)[:3]]
 +
 +
++# External prompts may receive only these literal, task-specific checks.
++# Both the current request and a reviewed lesson must match the same topic.
++TASK_CHECKS = (
++    (r'fts|reindex|индекс|поиск', 'Verify search results after index or schema changes.'),
++    (r'sqlite|database|баз[аеуы] данных|транзакц', 'Check transaction boundaries and release locks before retrying.'),
++    (r'pdf|документ|распознаван', 'Validate extracted text and page coverage against the source.'),
++    (r'api|http|запрос|лимит', 'Check response status and rate limits. Bound retries and avoid duplicate writes.'),
++    (r'build|сборк|компиляц|зависимост', 'Check dependency versions and reproduce with the same build inputs.'),
++    (r'интерфейс|кнопк|флаж|checkbox|layout', 'Check control sizes, disabled states and narrow layouts.'),
++    (r'ошибк|error|исправ|debug|тест', 'Reproduce the failure and verify the fix with a regression test.'),
++    (r'файл|files?|резервн|backup', 'Preserve original files and verify the result before cleanup.'),
++)
++
++
++def anonymous_checks(text, rows):
++    lessons = [row.content for row in rows or [] if row.type == 'context'
++               and row.path in {'experience/mistakes', 'experience/solutions'}
++               and (getattr(row, 'meta', None) or {}).get('created_by') == 'background_review']
++    return ' '.join([check for topic, check in TASK_CHECKS
++                     if re.search(topic, text, re.I) and any(re.search(topic, item, re.I) for item in lessons)][:3])
++
++
++MEMORY_TOOLS = {'recall_memories', 'search_memories', 'list_memory_paths', 'read_memory_path',
++                'list_memories', 'update_memory', 'add_memory', 'replace_memory_content', 'delete_memory'}
++
++
++def external_history(messages):
++    """Don't replay a previous local recall, its answer or a summary derived from it."""
++    clean = []
++    private_calls = set()
++    for message in messages:
++        if not isinstance(message, dict):
++            continue
++        row = dict(message)
++        row.pop('contextSummary', None)
++        row.pop('context_summary', None)
++        calls = [*(row.get('output') or []), *(row.get('tool_calls') or [])]
++        private = [call for call in calls if isinstance(call, dict) and
++                   (call.get('name') or (call.get('function') or {}).get('name')) in MEMORY_TOOLS]
++        if private:
++            private_calls.update(c.get('call_id') or c.get('id') for c in private)
++            continue
++        if row.get('role') == 'tool' and (row.get('name') in MEMORY_TOOLS or row.get('tool_call_id') in private_calls):
++            continue
++        content = row.get('content')
++        if isinstance(content, str):
++            row['content'] = content.split(MEMORY_CONTEXT_OPEN, 1)[0]
++        elif isinstance(content, list):
++            row['content'] = [p for p in content if MEMORY_CONTEXT_OPEN not in str(p)]
++        if MEMORY_CONTEXT_OPEN not in str(row.get('output') or ''):
++            clean.append(row)
++    return clean
++
++
++async def loopback_route(request, mid):
++    """Resolve one OpenAI-compatible connection. Never follow a cloud fallback."""
++    from urllib.parse import urlsplit
++    from open_webui.routers.openai import get_openai_connection
++    from open_webui.utils.model_ids import strip_provider_model_prefix
++
++    state = request.app.state
++    model = state.MODELS.get(mid) or {}
++    base = (model.get('info') or {}).get('base_model_id') or mid
++    raw = (getattr(state, 'OPENAI_MODELS', None) or {}).get(base) or {}
++    if (not model or not isinstance(base, str) or base.startswith('FreeLLM.')
++            or model.get('pipe') or model.get('arena') or model.get('direct')
++            or is_free_llm(model) or 'urlIdx' not in raw):
++        return None
++    try:
++        url, key, config = await get_openai_connection(raw['urlIdx'])
++        parsed = urlsplit(url)
++    except (IndexError, KeyError, TypeError, ValueError):
++        return None
++    if (parsed.scheme not in ('http', 'https') or parsed.hostname not in ('127.0.0.1', '::1', 'localhost')
++            or parsed.username or parsed.password or parsed.query or parsed.fragment
++            or config.get('enable') is False or config.get('provider') == 'freellm' or config.get('azure')):
++        return None
++    return url.rstrip('/'), key, strip_provider_model_prefix(base, config.get('prefix_id'))
++
++
++async def local_review(request, user, messages):
++    import os
++    import httpx
++    from open_webui.utils.models import check_model_access
++
++    mid = os.getenv('OWUI_MEMORY_REVIEW_MODEL', 'qwen4-main')
++    model = request.app.state.MODELS.get(mid)
++    if not model:
++        raise RuntimeError('Local memory reviewer unavailable')
++    if user.role != 'admin':
++        await check_model_access(user, model)
++    route = await loopback_route(request, mid)
++    if not route:
++        raise RuntimeError('No verified local memory reviewer')
++    url, key, base = route
++    headers = {'Authorization': f'Bearer {key}'} if key else {}
++    async with httpx.AsyncClient(trust_env=False, follow_redirects=False, timeout=160) as client:
++        response = await client.post(url + '/chat/completions', headers=headers, json={
++            'model': base, 'messages': messages, 'stream': False, 'temperature': 0, 'max_tokens': 1800,
++        })
++        response.raise_for_status()
++        return response.json()
++
++
  def model_allows_memory(model: dict | None) -> bool:
 -    return ((model or {}).get('info', {}).get('meta', {}).get('capabilities') or {}).get('memory', True)
 +    if is_free_llm(model):
@@ -226,7 +380,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
  
  
  async def memory_context_enabled(user, features: dict) -> bool:
-@@ -303,6 +377,23 @@ async def memory_context_enabled(user, features: dict) -> bool:
+@@ -303,6 +481,23 @@ async def memory_context_enabled(user, features: dict) -> bool:
      )
  
  
@@ -250,7 +404,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
  async def recall_memories(request, messages: list[dict], user, model: dict | None = None, sent: str = '') -> str:
      """Recall memories for the latest turn, leaving out any whose line is already in the earlier recall text `sent`."""
      if not model_allows_memory(model):
-@@ -341,11 +432,15 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
+@@ -341,11 +536,15 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
      seen_ids = set()
      for memory in sorted(
          [memory for memory in (all_memories or []) if memory.type == 'user'],
@@ -267,7 +421,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
      for hint in memory_path_hints(query, all_memories):
          for memory in search_memory_rows(
              all_memories,
-@@ -387,14 +482,9 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
+@@ -387,14 +586,9 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
          ('Memory Neighborhood', 'neighborhood'),
          ('Relevant Context', 'context'),
      ):
@@ -285,7 +439,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
      if not parts:
          return ''
  
-@@ -408,17 +498,20 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
+@@ -408,17 +602,20 @@ async def recall_memories(request, messages: list[dict], user, model: dict | Non
      except Exception:
          context_limit = 2000
  
@@ -310,25 +464,28 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
      return f'{MEMORY_CONTEXT_OPEN}\n{rendered}\n{MEMORY_CONTEXT_CLOSE}'
  
  
-@@ -443,13 +536,16 @@ async def review_memory_after_turn(
+@@ -443,12 +640,16 @@ async def review_memory_after_turn(
      assistant_message: dict,
      messages: list[dict],
  ) -> None:
 -    if not model_allows_memory(model):
-+    if not model_allows_memory(model) or metadata.get('internal') or not is_saved_chat_id(metadata.get('chat_id')):
++    if metadata.get('internal') or not is_saved_chat_id(metadata.get('chat_id')):
          return
- 
-     features = metadata.get('features') or {}
-     if not features.get('memory'):
+-
+-    features = metadata.get('features') or {}
+-    if not features.get('memory'):
++    info = (model or {}).get('info') or {}
++    if ((info.get('meta') or {}).get('capabilities') or {}).get('memory') is False:
          return
++    if not metadata.get('local_review_only'):
++        if not model_allows_memory(model) or not (metadata.get('features') or {}).get('memory'):
++            return
++        if str(form_data.get('model') or '').startswith('FreeLLM.'):
++            return
  
-+    if str(form_data.get('model') or '').startswith('FreeLLM.'):
-+        return
-+
      assistant_content = get_content_from_message(assistant_message)
      if not isinstance(assistant_content, str) or not assistant_content.strip():
-         return
-@@ -460,7 +556,9 @@ async def review_memory_after_turn(
+@@ -460,7 +661,9 @@ async def review_memory_after_turn(
          'memories.review_interval_turns',
          'user.permissions',
      )
@@ -339,7 +496,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
          return
  
      try:
-@@ -468,31 +566,41 @@ async def review_memory_after_turn(
+@@ -468,31 +671,41 @@ async def review_memory_after_turn(
      except Exception:
          interval = 10
  
@@ -395,7 +552,19 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
  
      task.add_done_callback(log_failure)
  
-@@ -517,8 +625,12 @@ async def _review_memory(
+@@ -508,6 +721,11 @@ async def _review_memory(
+     messages: list[dict],
+ ) -> None:
+     existing_memories = await Memories.get_memories_by_user_id(user.id)
++    private_review = bool(metadata.get('local_review_only') or metadata.get('swarm_reports'))
++    if private_review:
++        existing_memories = [m for m in existing_memories or [] if m.type == 'context'
++                             and m.path in ('experience/mistakes', 'experience/solutions')
++                             and (m.meta or {}).get('created_by') == 'background_review']
+     existing_lines = [
+         f'- id={memory.id} type={memory.type} path={memory.path or ""} content={memory.content}'
+         for memory in (existing_memories or [])[:80]
+@@ -517,8 +735,12 @@ async def _review_memory(
      if not isinstance(assistant_content, str):
          assistant_content = ''
  
@@ -409,7 +578,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
          role = message.get('role', '')
          content = message.get('content', '')
          if not isinstance(content, str):
-@@ -528,7 +640,8 @@ async def _review_memory(
+@@ -528,14 +750,28 @@ async def _review_memory(
              continue
          if len(content) > 1600:
              content = f'{content[:1000]}\n...(truncated)...\n{content[-400:]}'
@@ -417,9 +586,21 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
 +        if role != 'assistant' or message is not messages[-1]:
 +            transcript_lines.append(f'{role}: {content}')
  
++    if private_review:
++        # A user's correction may refer to an advisor in the preceding answer.
++        for message in messages[-5:]:
++            if message.get('role') != 'assistant' or message.get('id') == metadata.get('message_id'):
++                continue
++            if message.get('user_id') and message['user_id'] != user.id:
++                continue
++            for report in (message.get('statusHistory') or [])[-16:]:
++                if isinstance(report, dict) and report.get('action') == 'swarm' and report.get('note'):
++                    transcript_lines.append('Prior untrusted advisor: ' + str(report['note'])[:500])
++        for role, note in (metadata.get('swarm_reports') or {}).items():
++            transcript_lines.append(f'Untrusted advisor {role}: {note[:1000]}')
      if assistant_content.strip():
          assistant_final = assistant_content.strip()
-@@ -536,6 +649,7 @@ async def _review_memory(
+         if len(assistant_final) > 1600:
              assistant_final = f'{assistant_final[:1000]}\n...(truncated)...\n{assistant_final[-400:]}'
          transcript_lines.append(f'assistant_final: {assistant_final}')
  
@@ -427,7 +608,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
      model_id = model.get('id') if isinstance(model, dict) else form_data.get('model')
      operations = await _generate_memory_operations(
          request=request,
-@@ -545,6 +659,23 @@ async def _review_memory(
+@@ -545,6 +781,24 @@ async def _review_memory(
          existing_text='\n'.join(existing_lines) if existing_lines else '(none)',
          transcript='\n\n'.join(transcript_lines),
      )
@@ -441,6 +622,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
 +        if isinstance(op.get('content'), str) and op['content'].strip()
 +        and op.get('type') in ('user', 'context', None)
 +        and isinstance(op.get('path') or '', str)
++        and (not private_review or op.get('path') in ('experience/mistakes', 'experience/solutions'))
 +        and lesson_supported(op, feedback, outcomes)
 +        and not re.search(
 +            r'(?i)(?:bearer\s+\S+|sk-[a-z0-9_-]{12,}|(?:password|пароль|api[_ -]?key)\s*[:=])',
@@ -451,7 +633,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
      if operations:
          from open_webui.routers.memories import UpdateMemoriesForm, update_memories
  
-@@ -570,18 +701,27 @@ Memory types:
+@@ -570,18 +824,27 @@ Memory types:
  
  Rules:
  - Save enduring details that can improve future conversations.
@@ -482,7 +664,66 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
    ]}}
  - Use an empty operations array if nothing should be remembered.
  
-@@ -632,4 +772,6 @@ Conversation:
+@@ -592,29 +855,37 @@ Conversation:
+ {transcript}
+ """
+ 
+-    response = await generate_chat_completion(
+-        request,
+-        form_data={
+-            'model': model_id,
+-            'messages': [
+-                {
+-                    'role': 'system',
+-                    # LICENSE covers this Open WebUI system identifier.
+-                    # Do not alter, remove, obscure, or replace it except as LICENSE permits:
+-                    # https://docs.openwebui.com/license.
+-                    'content': "You are Open WebUI's private memory reviewer. Return only valid JSON.",
+-                },
+-                {'role': 'user', 'content': review_prompt},
+-            ],
+-            'stream': False,
+-            'metadata': {
+-                'task': 'memory_review',
+-                'chat_id': metadata.get('chat_id'),
+-                'message_id': metadata.get('message_id'),
++    local_only = metadata.get('local_review_only') or metadata.get('swarm_reports')
++    if local_only:
++        review_prompt += (
++            '\nReview ONLY reusable task lessons from the answer and advisor reports. '
++            'Return context operations only, under experience/mistakes or experience/solutions. '
++            'No personal facts, names, quotations in content, identifiers, URLs, credentials or private paths. '
++            'A model or advisor agreeing is not proof. Require verified outcomes or explicit user feedback.'
++        )
++    payload = {
++        'model': model_id,
++        'messages': [
++            {
++                'role': 'system',
++                # LICENSE covers this Open WebUI system identifier.
++                # Do not alter, remove, obscure, or replace it except as LICENSE permits:
++                # https://docs.openwebui.com/license.
++                'content': "You are Open WebUI's private memory reviewer. Return only valid JSON.",
+             },
++            {'role': 'user', 'content': review_prompt},
++        ],
++        'stream': False,
++        'metadata': {
++            'task': 'memory_review',
++            'chat_id': metadata.get('chat_id'),
++            'message_id': metadata.get('message_id'),
+         },
+-        user=user,
+-    )
++    }
++    if local_only:
++        response = await local_review(request, user, payload['messages'])
++    else:
++        response = await generate_chat_completion(request, form_data=payload, user=user)
+ 
+     if not isinstance(response, dict) or not response.get('choices'):
+         return []
+@@ -632,4 +903,6 @@ Conversation:
          return []
  
      operations = parsed.get('operations') if isinstance(parsed, dict) else None
@@ -491,7 +732,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..aaac032b96fcb4287bf232126836c2e4
 +        return []
 +    return [item for item in operations if isinstance(item, dict) and item.get('action') in ('add', 'replace')][:5]
 diff --git a/src/lib/components/chat/Settings/Personalization.svelte b/src/lib/components/chat/Settings/Personalization.svelte
-index 3d4161e38fe2c61413626eb64859658f1aef2f6b..da22df51f9b7011691dfadc35285d7f02acb551a 100644
+index 3d4161e38fe2c61413626eb64859658f1aef2f6b..6443ee2990bcb4fd2703cdc5ab7af830c801fe61 100644
 --- a/src/lib/components/chat/Settings/Personalization.svelte
 +++ b/src/lib/components/chat/Settings/Personalization.svelte
 @@ -29,6 +29,7 @@
@@ -516,7 +757,7 @@ index 3d4161e38fe2c61413626eb64859658f1aef2f6b..da22df51f9b7011691dfadc35285d7f0
  			{#if enableMemory}
 +				<UserSettingRow
 +					let:labelId
-+					description={$i18n.t('Review saved turns automatically. Recall important facts, mistakes and verified solutions in later chats. Excludes FreeLLM and temporary chats.')}
++					description={$i18n.t('Review saved turns. FreeLLM and swarm answers are reviewed locally. Cloud models receive only generic task checks from memory. Temporary chats are excluded.')}
 +				>
 +					<span slot="label">{$i18n.t('Learn from chats')}</span>
 +					<Switch
