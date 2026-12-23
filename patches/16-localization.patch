@@ -263,7 +263,7 @@ index 2fd7a469aebc385e458dca6a4b90d39d76549606..8c8e7e2cf4f783783d7c0ecb86ba74c9
 +	"Drag to rotate; pinch or scroll to zoom. Double-tap to reset.": "Drag to rotate; pinch or scroll to zoom. Double-tap to reset."
  }
 diff --git a/src/lib/i18n/locales/ru-RU/translation.json b/src/lib/i18n/locales/ru-RU/translation.json
-index 68721905407a762da93869fda6271afb32a8b062..a3d6331ad648726f637d55cc8156ea384f4f5c2d 100644
+index 68721905407a762da93869fda6271afb32a8b062..ab38009fad27741c7616f55d59d2e48c462a5756 100644
 --- a/src/lib/i18n/locales/ru-RU/translation.json
 +++ b/src/lib/i18n/locales/ru-RU/translation.json
 @@ -618,8 +618,8 @@
@@ -309,7 +309,7 @@ index 68721905407a762da93869fda6271afb32a8b062..a3d6331ad648726f637d55cc8156ea38
  	"Search Knowledge": "Поиск знания",
  	"Search Memories": "Поиск воспоминаний",
 +	"Learn from chats": "Учиться на диалогах",
-+	"Review the first saved turn, corrections and periodic checkpoints. FreeLLM and temporary chats are excluded.": "Проверять первый ответ в сохранённом чате, ваши уточнения и периодически весь недавний контекст. FreeLLM и временные чаты исключены.",
++	"Review saved turns automatically. Recall important facts, mistakes and verified solutions in later chats. Excludes FreeLLM and temporary chats.": "После каждого ответа запоминать важные факты, ошибки и подтверждённые решения для следующих чатов. Без FreeLLM и временных чатов.",
  	"Search Models": "Поиск моделей",
  	"Search Notes": "Поиск заметок",
  	"Search options": "Параметры поиска",
