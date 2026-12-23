@@ -146,7 +146,7 @@
 			{#if enableMemory}
 				<UserSettingRow
 					let:labelId
-					description={$i18n.t('Review the first saved turn, corrections and periodic checkpoints. FreeLLM and temporary chats are excluded.')}
+					description={$i18n.t('Review saved turns automatically. Recall important facts, mistakes and verified solutions in later chats. Excludes FreeLLM and temporary chats.')}
 				>
 					<span slot="label">{$i18n.t('Learn from chats')}</span>
 					<Switch

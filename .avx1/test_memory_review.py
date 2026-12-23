@@ -81,11 +81,30 @@ async def test():
         updated, = await models.Memories.get_memories_by_user_id(user.id)
         assert updated.id == item.id and updated.content == 'long'
         assert not await models.Memories.get_memories_by_user_id('other')
+        assert memory.review_due([dict(role='user', content='ok')] * 2, 10, True)
+        for outcome, key in [(1, 'mistakes'), (0, 'solutions')]:
+            done.clear()
+            messages.append(dict(role='user', content='Проверка SQLite'))
+            args['assistant_message']['output'] = [dict(type='function_call_output',
+                output=[dict(text=json.dumps({'exit_code':outcome}))])]
+            operations[:] = [dict(action='add', type='context', path='experience/'+key,
+                                  content='SQLite check '+key)]
+            await memory.review_memory_after_turn(**args)
+            await asyncio.wait_for(done.wait(), 5)
+        other_chat = [dict(role='user', content='SQLite setup')]
+        recalled = await memory.recall_memories(None, other_chat, user, model)
+        assert 'SQLite check mistakes' in recalled and 'SQLite check solutions' in recalled
+        assert 'SQLite check' not in await memory.recall_memories(None, [dict(role='user',content='garden')], user, model)
+        lesson = dict(type='context',path='experience/solutions',evidence='заработало')
+        assert memory.lesson_supported(lesson, 'Теперь заработало!', set())
+        assert not memory.lesson_supported(lesson, 'Повтори', set())
+        assert not memory.lesson_supported(dict(lesson,evidence='не работает'), 'не работает', set())
         done.clear()
         for blocked in [{'id':'FreeLLM.test'}, {'id':'alias','info':{'base_model_id':'FreeLLM.test'}}]:
             assert not await memory.recall_memories(None, messages, user, blocked)
             await memory.review_memory_after_turn(**{**args, 'model':blocked})
         await memory.review_memory_after_turn(**{**args, 'metadata':{'features':{'memory':True},'chat_id':'temporary:t'}})
+        await memory.review_memory_after_turn(**{**args, 'messages':[dict(role='user',user_id='other',content='other')]})
         user.settings.ui['memoryAutoLearn'] = False
         await memory.review_memory_after_turn(**args)
         await asyncio.sleep(0.05)
