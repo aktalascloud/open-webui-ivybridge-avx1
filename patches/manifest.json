@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "adf208924a6eb789ac30b7a4014f04de497d2eed",
-  "downstream_tree_without_patches": "8e9d0cbef774898a0b944420a432fa179f732dea",
+  "snapshot_source": "5966694b7b950071b4cf8d84bfffb5a2ff45f24c",
+  "downstream_tree_without_patches": "ecff95fbf5d1f9297ae553f29fc7fdf02a849489",
   "groups": [
     {
       "patch": "01-swarm.patch",
@@ -17,7 +17,7 @@
         "src/lib/components/chat/MessageInput/Swarm.svelte",
         "src/lib/components/chat/Messages/ResponseMessage/StatusHistory.svelte"
       ],
-      "sha256": "cebafed9599fcb7ee60fbbe9a27ef1e7c518fe3a6bd6caa9ae3c1c45b756dda7"
+      "sha256": "8a8a2d4562e53aab1146e5450fccc95b07b3d97995995987f8477a644272cb86"
     },
     {
       "patch": "02-socket-reconnect.patch",
@@ -328,7 +328,7 @@
     }
   ],
   "files": {
-    "01-swarm.patch": "cebafed9599fcb7ee60fbbe9a27ef1e7c518fe3a6bd6caa9ae3c1c45b756dda7",
+    "01-swarm.patch": "8a8a2d4562e53aab1146e5450fccc95b07b3d97995995987f8477a644272cb86",
     "02-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
     "03-dependencies.patch": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963",
     "04-free-llm.patch": "8515958a9546af941f6d8621543b892e829483cdf67611dae590fbe3e9cef093",
@@ -354,6 +354,6 @@
     "24-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "372fa50db120c63e5cb6ffa9a69f846b9ea890f12940bf80f1e071126c7a82f7",
-    "README.md": "69e2b61f239586da4de23dd4ab6c1b24168812c086691f59cfce2da3371d98bd"
+    "README.md": "b449307f17826b05eb80def202401693b34b10857dd497dbabb46b48848edb70"
   }
 }
