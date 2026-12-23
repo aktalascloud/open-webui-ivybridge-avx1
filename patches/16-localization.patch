@@ -1,0 +1,587 @@
+diff --git a/.avx1/locale-allowlist.json b/.avx1/locale-allowlist.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..da797461a49315309c3a6ad152c58432ca0cebb4
+--- /dev/null
++++ b/.avx1/locale-allowlist.json
+@@ -0,0 +1,112 @@
++{
++  "{{ models }}": "{{ models }}",
++  "Automatic1111": "Automatic1111",
++  "Azure AI Speech": "Azure AI Speech",
++  "Azure OpenAI": "Azure OpenAI",
++  "Bearer": "Bearer",
++  "Bing": "Bing",
++  "Brave": "Brave",
++  "Chat Completions": "Chat Completions",
++  "ComfyUI": "ComfyUI",
++  "Datalab Marker API": "Datalab Marker API",
++  "Deepgram": "Deepgram",
++  "Docling": "Docling",
++  "DuckDuckGo": "DuckDuckGo",
++  "ElevenLabs": "ElevenLabs",
++  "Entra ID": "Entra ID",
++  "Gemini": "Gemini",
++  "Google": "Google",
++  "Google Drive": "Google Drive",
++  "Gravatar": "Gravatar",
++  "Grokipedia": "Grokipedia",
++  "H1": "H1",
++  "H2": "H2",
++  "H3": "H3",
++  "HTML": "HTML",
++  "http://localhost:8000": "http://localhost:8000",
++  "https://mineru.net/api/v4": "https://mineru.net/api/v4",
++  "ID": "ID",
++  "image/*, video/*": "image/*, video/*",
++  "JSON": "JSON",
++  "JSON Base64": "JSON Base64",
++  "key_name": "key_name",
++  "LiteLLM": "LiteLLM",
++  "llama.cpp": "llama.cpp",
++  "LM Studio": "LM Studio",
++  "LTR": "LTR",
++  "Markdown": "Markdown",
++  "Microsoft OneDrive": "Microsoft OneDrive",
++  "MinerU": "MinerU",
++  "Mistral OCR": "Mistral OCR",
++  "MistralAI": "MistralAI",
++  "Mojeek": "Mojeek",
++  "new-channel": "new-channel",
++  "OAuth": "OAuth",
++  "OAuth 2.1": "OAuth 2.1",
++  "OAuth ID": "OAuth ID",
++  "Ollama": "Ollama",
++  "OpenAI Realtime": "OpenAI Realtime",
++  "PaddleOCR-vl": "PaddleOCR-vl",
++  "pdf, docx, pptx, xlsx": "pdf, docx, pptx, xlsx",
++  "RTL": "RTL",
++  "settings.admin.authentication.ldap.label": "LDAP",
++  "settings.admin.authentication.oauthOidc.label": "OAuth / OIDC",
++  "settings.admin.authentication.sections.ldap.title": "LDAP",
++  "settings.admin.authentication.sections.oauthOidc.title": "OAuth / OIDC",
++  "settings.admin.authentication.tls.label": "TLS",
++  "settings.admin.connections.ollamaApi.label": "Ollama API",
++  "settings.admin.documents.googleDrive.label": "Google Drive",
++  "settings.admin.documents.onedrive.label": "OneDrive",
++  "settings.admin.documents.topK.label": "Top K",
++  "settings.admin.integrations.mcp.label": "MCP",
++  "settings.admin.integrations.openApi.label": "OpenAPI",
++  "settings.admin.integrations.openTerminal.label": "Open Terminal",
++  "settings.audio.realtime.entra": "Microsoft Entra ID",
++  "settings.personal.general.parameters.format.label": "format",
++  "settings.personal.general.parameters.frequencyPenalty.label": "frequency_penalty",
++  "settings.personal.general.parameters.keepAlive.label": "keep_alive",
++  "settings.personal.general.parameters.logitBias.label": "logit_bias",
++  "settings.personal.general.parameters.maxTokens.label": "max_tokens",
++  "settings.personal.general.parameters.minP.label": "min_p",
++  "settings.personal.general.parameters.mirostat.label": "mirostat",
++  "settings.personal.general.parameters.mirostatEta.label": "mirostat_eta",
++  "settings.personal.general.parameters.mirostatTau.label": "mirostat_tau",
++  "settings.personal.general.parameters.numBatch.label": "num_batch",
++  "settings.personal.general.parameters.numCtx.label": "num_ctx",
++  "settings.personal.general.parameters.numGpu.label": "num_gpu",
++  "settings.personal.general.parameters.numKeep.label": "num_keep",
++  "settings.personal.general.parameters.numThread.label": "num_thread",
++  "settings.personal.general.parameters.ollama.label": "Ollama",
++  "settings.personal.general.parameters.presencePenalty.label": "presence_penalty",
++  "settings.personal.general.parameters.repeatLastN.label": "repeat_last_n",
++  "settings.personal.general.parameters.repeatPenalty.label": "repeat_penalty",
++  "settings.personal.general.parameters.tfsZ.label": "tfs_z",
++  "settings.personal.general.parameters.think.label": "think",
++  "settings.personal.general.parameters.topK.label": "top_k",
++  "settings.personal.general.parameters.topP.label": "top_p",
++  "settings.personal.general.parameters.useMlock.label": "use_mlock",
++  "settings.personal.general.parameters.useMmap.label": "use_mmap",
++  "settings.personal.interface.android.label": "Android",
++  "settings.personal.tools.openApi.label": "OpenAPI",
++  "settings.personal.tools.terminals.sections.openTerminal.title": "Open Terminal",
++  "sk-1234": "sk-1234",
++  "Sonar": "Sonar",
++  "Sonar Deep Research": "Sonar Deep Research",
++  "Sonar Pro": "Sonar Pro",
++  "Sonar Reasoning": "Sonar Reasoning",
++  "Sonar Reasoning Pro": "Sonar Reasoning Pro",
++  "STDOUT/STDERR": "STDOUT/STDERR",
++  "Streamable HTTP": "Streamable HTTP",
++  "thinking, output_config": "thinking, output_config",
++  "Tika": "Tika",
++  "Tika 3.x": "Tika 3.x",
++  "Tika 4.x": "Tika 4.x",
++  "Tiktoken": "Tiktoken",
++  "Transformers": "Transformers",
++  "URL": "URL",
++  "Yahoo": "Yahoo",
++  "YouTube": "YouTube",
++  "Git": "Git",
++  "AUTOMATIC1111": "AUTOMATIC1111",
++  "OpenRouter": "OpenRouter"
++}
+diff --git a/.avx1/test_locales.py b/.avx1/test_locales.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c08ce8b6cabbd90f797e706467133345703b5fca
+--- /dev/null
++++ b/.avx1/test_locales.py
+@@ -0,0 +1,35 @@
++"""Reject missing Russian UI keys or changed interpolation parameters."""
++import json
++from pathlib import Path
++import re
++from common import ROOT
++
++project=json.loads((ROOT/'.avx1/project.json').read_text('utf-8'))['id']
++paths={
++ 'webui':('src/lib/i18n/locales/en-US/translation.json','src/lib/i18n/locales/ru-RU/translation.json'),
++ 'desktop':('src/renderer/src/lib/i18n/locales/en-US/translation.json','src/renderer/src/lib/i18n/locales/ru-RU/translation.json'),
++ 'conduit':('lib/l10n/app_en.arb','lib/l10n/app_ru.arb')
++}
++if project not in paths:
++    print('Terminal UI is localized in its host applications; command output is unchanged.')
++    raise SystemExit(0)
++en,ru=[json.loads((ROOT/path).read_text('utf-8')) for path in paths[project]]
++allow=json.loads((ROOT/'.avx1/locale-allowlist.json').read_text('utf-8'))
++checked=0
++for key,source in en.items():
++    if key.startswith('@') or not isinstance(source,str):continue
++    if project=='webui' and not source:source=key
++    target=ru.get(key)
++    if not isinstance(target,str) or not target.strip():raise RuntimeError('Missing Russian UI string: '+key)
++    expression=r'\{\{\s*([^{}]+?)\s*\}\}' if project!='conduit' else r'\{([A-Za-z_]\w*)\}'
++    if project=='conduit' and en.get('@'+key,{}).get('placeholders'):
++        names=set(en['@'+key]['placeholders'])
++        if set(ru.get('@'+key,{}).get('placeholders',{}))!=names or any(not re.search(r'\{'+re.escape(name)+r'\s*[,}]',target) for name in names):
++            raise RuntimeError('Russian ICU parameters changed: '+key)
++    elif set(re.findall(expression,source))!=set(re.findall(expression,target)):
++        raise RuntimeError('Russian interpolation mismatch: '+key)
++    visible=re.sub(expression,'',source)
++    if source==target and re.search('[A-Za-z]',visible) and allow.get(key)!=source:
++        raise RuntimeError('Unreviewed English UI string: '+key)
++    checked+=1
++print('RUSSIAN_LOCALE_KEYS_AND_PARAMETERS_VERIFIED='+str(checked))
+diff --git a/src/lib/i18n/locales/en-US/translation.json b/src/lib/i18n/locales/en-US/translation.json
+index 2fd7a469aebc385e458dca6a4b90d39d76549606..8c8e7e2cf4f783783d7c0ecb86ba74c9dfe51c69 100644
+--- a/src/lib/i18n/locales/en-US/translation.json
++++ b/src/lib/i18n/locales/en-US/translation.json
+@@ -2084,7 +2084,7 @@
+ 	"Models imported successfully": "",
+ 	"Models Public Sharing": "",
+ 	"Models Sharing": "",
+-	"Models this model can delegate to. Users must have access to them. Leave empty to use the current model.": "Models this model can delegate to. Users must have access to them. Leave empty to use the current model.",
++	"Models this model can delegate to. Users must have access to them. Leave empty to use the current model.": "Restrict this card to models allowed by the administrator. Empty keeps the administrator's list; the current model remains the default.",
+ 	"Modified": "",
+ 	"Mojeek": "",
+ 	"Mon": "",
+@@ -4877,5 +4877,90 @@
+ 	"YouTube": "",
+ 	"YouTube video player": "",
+ 	"Zoom in": "",
+-	"Zoom out": ""
++	"Zoom out": "",
++	"* Partial token usage.": "* Partial token usage.",
++	"active sessions": "active sessions",
++	"Activity over time": "Activity over time",
++	"Back to sessions": "Back to sessions",
++	"Calls": "Calls",
++	"Close execution details": "Close execution details",
++	"Current page": "Current page",
++	"day buckets": "day buckets",
++	"Entire filtered range": "Entire filtered range",
++	"Execution item details": "Execution item details",
++	"Execution trace": "Execution trace",
++	"failed": "failed",
++	"Failed tool calls": "Failed tool calls",
++	"Longest span": "Longest span",
++	"Message time, then saved output order. Includes branches. Dashed lines mean timing was not logged.": "Message time, then saved output order. Includes branches. Dashed lines mean timing was not logged.",
++	"Most response errors": "Most response errors",
++	"Most responses": "Most responses",
++	"Most tokens": "Most tokens",
++	"No saved payload": "No saved payload",
++	"No tool calls saved for this session.": "No tool calls saved for this session.",
++	"Not recorded": "Not recorded",
++	"Open chat for full content": "Open chat for full content",
++	"Preview shortened. Open the chat for full content.": "Preview shortened. Open the chat for full content.",
++	"Recent activity": "Recent activity",
++	"Recorded duration · logarithmic scale": "Recorded duration · logarithmic scale",
++	"response errors": "response errors",
++	"responses with input and output tokens": "responses with input and output tokens",
++	"Session signals": "Session signals",
++	"Sessions can be active in more than one bucket.": "Sessions can be active in more than one bucket.",
++	"Sort sessions": "Sort sessions",
++	"Tool calls": "Tool calls",
++	"tool calls with a saved final status": "tool calls with a saved final status",
++	"Tool outcomes": "Tool outcomes",
++	"Tools used in this session": "Tools used in this session",
++	"Top sessions": "Top sessions",
++	"Unable to load execution items.": "Unable to load execution items.",
++	"Unnamed tool": "Unnamed tool",
++	"p95 tool latency": "p95 tool latency",
++	"calls with recorded timing": "calls with recorded timing",
++	"rejected": "rejected",
++	"pending or unknown": "pending or unknown",
++	"Saved message order, including branches. Copied history is excluded. Unknown timing is not estimated.": "Saved message order, including branches. Copied history is excluded. Unknown timing is not estimated.",
++	"Redacted preview. Open the chat for full content.": "Redacted preview. Open the chat for full content.",
++	"Coverage": "Coverage",
++	"Arguments": "Arguments",
++	"Saved operation details": "Saved operation details",
++	"Response order": "Response order",
++	"from first timed operation": "from first timed operation",
++	"Execution time from first timed operation": "Execution time from first timed operation",
++	"sessions without recorded usage": "sessions without recorded usage",
++	"session without recorded usage": "session without recorded usage",
++	"Timing not recorded for this page.": "Timing not recorded for this page.",
++	"Saved order": "Saved order",
++	"The attached file’s terminal is unavailable.": "The attached file’s terminal is unavailable.",
++	"Attached files must belong to this chat.": "Attached files must belong to this chat.",
++	"A saved chat is required for this terminal": "A saved chat is required for this terminal",
++	"Strata reasoning": "Reasoning",
++	"Strata reasoning description": "Per-model reasoning: standard levels, separate author Ultra, or Mnemosyne task-based adaptive reasoning. Explicit prompt tags take precedence.",
++	"Reasoning default": "Default",
++	"Reasoning off": "None",
++	"Reasoning low": "Low",
++	"Reasoning medium": "Medium",
++	"Reasoning high": "High",
++	"Reasoning xhigh": "XHigh",
++	"Reasoning ultra": "Ultra",
++	"Reasoning adaptive": "Adaptive",
++	"Allow the shared Cline + OWUI extension to send only your DeepSeek session to OWUI from your existing browser profile. Passwords and Google cookies are not read.": "Allow the shared Cline + OWUI extension to send only your DeepSeek session to OWUI from your existing browser profile. Passwords and Google cookies are not read.",
++	"Load the shared extension once from this folder:": "Load the shared extension once from this folder:",
++	"DeepSeek has restricted this account. Reconnecting does not remove the provider restriction.": "DeepSeek has restricted this account. Reconnecting does not remove the provider restriction.",
++	"Browser session saved; inference availability is not verified.": "Browser session saved; inference availability is not verified.",
++	"DeepSeek session expired. Reconnect the current browser session.": "DeepSeek session expired. Reconnect the current browser session.",
++	"Open the shared extension and choose Cline + OWUI. The existing browser login is reused.": "Open the shared extension and choose Cline + OWUI. The existing browser login is reused.",
++	"settings.admin.subagents.addModel.label": "Add model",
++	"settings.admin.subagents.modelDescription.placeholder": "What is this model good for?",
++	"settings.admin.subagents.models.description": "Models the AI can choose for sub-agents, each with an optional note on what it is good or bad at. Without a choice, sub-agents use the current chat model.",
++	"settings.admin.subagents.models.label": "Models",
++	"FreeLLM: no account or API key. Shared limit: 200 requests/hour/IP. Providers may store prompts; avoid confidential data.": "FreeLLM: no account or API key. Shared limit: 200 requests/hour/IP. Providers may store prompts; avoid confidential data.",
++	"Choose a VRM file, up to 20 MiB.": "Choose a VRM file, up to 20 MiB.",
++	"VRM 0.x or 1.0 · 20 MiB max · Embedded textures up to 8192 px. Upload a character you have permission to use.": "VRM 0.x or 1.0 · 20 MiB max · Embedded textures up to 8192 px. Upload a character you have permission to use.",
++	"Avatar textures must be at most 8192 px per side.": "Avatar textures must be at most 8192 px per side.",
++	"Avatar textures exceed the 128 megapixel total budget.": "Avatar textures exceed the 128 megapixel total budget.",
++	"Invalid media URL": "Invalid media URL",
++	"Sign in to view this file": "Sign in to view this file",
++	"File unavailable or access denied": "File unavailable or access denied",
++	"Drag to rotate; pinch or scroll to zoom. Double-tap to reset.": "Drag to rotate; pinch or scroll to zoom. Double-tap to reset."
+ }
+diff --git a/src/lib/i18n/locales/ru-RU/translation.json b/src/lib/i18n/locales/ru-RU/translation.json
+index 68721905407a762da93869fda6271afb32a8b062..9e119fa7899494d8ee0366d868c26edecc36eb00 100644
+--- a/src/lib/i18n/locales/ru-RU/translation.json
++++ b/src/lib/i18n/locales/ru-RU/translation.json
+@@ -618,8 +618,8 @@
+ 	"Click to copy ID": "Нажмите, чтобы скопировать ID",
+ 	"Click to jump to a change. Use arrow keys to navigate.": "Нажмите, чтобы перейти к изменению. Используйте клавиши со стрелками для навигации.",
+ 	"Click to rebind": "Нажмите, чтобы переназначить",
+-	"Client ID": "Client ID",
+-	"Client Secret": "Client Secret",
++	"Client ID": "ID клиента",
++	"Client Secret": "Секрет клиента",
+ 	"Clipboard write permission denied. Please check your browser settings to grant the necessary access.": "В разрешении на запись в буфер обмена отказано. Пожалуйста, проверьте настройки своего браузера, чтобы предоставить необходимый доступ.",
+ 	"Clone": "Клонировать",
+ 	"Clone Chat": "Клонировать чат",
+@@ -1421,7 +1421,7 @@
+ 	"Example": "Пример",
+ 	"Example: (&(objectClass=inetOrgPerson)(uid=%s))": "Например: (&(objectClass=inetOrgPerson)(uid=%s))",
+ 	"Example: ALL": "Например: ALL",
+-	"Example: mail": "Example: mail",
++	"Example: mail": "Например: mail",
+ 	"Example: ou=users,dc=foo,dc=example": "Например: ou=users,dc=foo,dc=example",
+ 	"Example: sAMAccountName or uid or userPrincipalName": "Например: sAMAccountName или uid или userPrincipalName",
+ 	"Exceeded the number of seats in your license. Please contact support to increase the number of seats.": "Превышено количество мест в вашей лицензии. Пожалуйста, свяжитесь со службой поддержки, чтобы увеличить количество мест.",
+@@ -2356,7 +2356,7 @@
+ 	"Now": "Только что",
+ 	"OAuth": "OAuth",
+ 	"OAuth 2.1": "OAuth 2.1",
+-	"OAuth 2.1 (Static)": "OAuth 2.1 (Static)",
++	"OAuth 2.1 (Static)": "OAuth 2.1 (статический)",
+ 	"OAuth discovery successful": "Обнаружение OAuth выполнено успешно",
+ 	"OAuth ID": "OAuth ID",
+ 	"OAuth Resource Parameter": "Параметр ресурса OAuth",
+@@ -2508,7 +2508,7 @@
+ 	"Pinned": "Закреплено",
+ 	"Pinned & recent": "Закреплённые и недавние",
+ 	"Pinned Messages": "Закреплённые сообщения",
+-	"Pipe": "Pipe",
++	"Pipe": "Канал",
+ 	"Pipeline deleted successfully": "Конвейер успешно удален",
+ 	"Pipeline downloaded successfully": "Конвейер успешно загружен",
+ 	"Pipelines are a plugin system with arbitrary code execution.": "Конвейеры — это система плагинов с выполнением произвольного кода.",
+@@ -2870,6 +2870,8 @@
+ 	"Search knowledge": "Поиск знаний",
+ 	"Search Knowledge": "Поиск знания",
+ 	"Search Memories": "Поиск воспоминаний",
++	"Learn from chats": "Учиться на диалогах",
++	"Review chats in the background and update saved memories. FreeLLM is excluded.": "Анализировать диалоги в фоне и обновлять сохранённые воспоминания. FreeLLM не участвует.",
+ 	"Search Models": "Поиск моделей",
+ 	"Search Notes": "Поиск заметок",
+ 	"Search options": "Параметры поиска",
+@@ -3116,9 +3118,9 @@
+ 	"settings.admin.authentication.ciphers.description": "Список шифров TLS для подключений LDAP.",
+ 	"settings.admin.authentication.ciphers.label": "Шифры",
+ 	"settings.admin.authentication.clientId.description": "Идентификатор клиента OAuth от провайдера.",
+-	"settings.admin.authentication.clientId.label": "Client ID",
++	"settings.admin.authentication.clientId.label": "ID клиента",
+ 	"settings.admin.authentication.clientSecret.description": "Секрет клиента OAuth от провайдера.",
+-	"settings.admin.authentication.clientSecret.label": "Client Secret",
++	"settings.admin.authentication.clientSecret.label": "Секрет клиента",
+ 	"settings.admin.authentication.defaultEmailDomain.description": "Использует username@domain, если атрибут электронной почты LDAP пуст. Оставьте поле пустым, чтобы отключить. Выполняет вход в существующую учётную запись с этим адресом электронной почты; используйте домен, который вы контролируете.",
+ 	"settings.admin.authentication.defaultEmailDomain.label": "Домен электронной почты по умолчанию",
+ 	"settings.admin.authentication.defaultGroup.description": "Группа, назначаемая новым пользователям по умолчанию.",
+@@ -3170,7 +3172,7 @@
+ 	"settings.admin.authentication.providerUrl.description": "URL обнаружения OpenID для этого провайдера.",
+ 	"settings.admin.authentication.providerUrl.label": "URL провайдера",
+ 	"settings.admin.authentication.redirectUri.description": "URI обратного вызова, зарегистрированный у провайдера.",
+-	"settings.admin.authentication.redirectUri.label": "Redirect URI",
++	"settings.admin.authentication.redirectUri.label": "Адрес перенаправления",
+ 	"settings.admin.authentication.roleMapping.description": "Сопоставить утверждения (claims) OAuth с ролями Open WebUI.",
+ 	"settings.admin.authentication.roleMapping.label": "Сопоставление ролей",
+ 	"settings.admin.authentication.rolesClaim.description": "Утверждение (claim), содержащее роли провайдера.",
+@@ -3210,7 +3212,7 @@
+ 	"settings.admin.codeExecution.codeExecutionJupyterTimeout.description": "Максимальное время выполнения в секундах до остановки.",
+ 	"settings.admin.codeExecution.codeExecutionJupyterTimeout.label": "Время ожидания исполнения кода",
+ 	"settings.admin.codeExecution.codeExecutionJupyterUrl.description": "Подключите выполнение кода к конечной точке сервера Jupyter.",
+-	"settings.admin.codeExecution.codeExecutionJupyterUrl.label": "Jupyter URL",
++	"settings.admin.codeExecution.codeExecutionJupyterUrl.label": "Адрес Jupyter",
+ 	"settings.admin.codeExecution.codeInterpreterEngine.description": "Выберите среду выполнения для инструмента интерпретатора кода.",
+ 	"settings.admin.codeExecution.codeInterpreterEngine.label": "Механизм интерпретатора кода",
+ 	"settings.admin.codeExecution.codeInterpreterJupyterAuth.description": "Выберите способ аутентификации Open WebUI на сервере Jupyter.",
+@@ -3221,7 +3223,7 @@
+ 	"settings.admin.codeExecution.codeInterpreterJupyterTimeout.description": "Максимальное время выполнения в секундах до остановки.",
+ 	"settings.admin.codeExecution.codeInterpreterJupyterTimeout.label": "Время ожидания исполнения кода",
+ 	"settings.admin.codeExecution.codeInterpreterJupyterUrl.description": "Подключите интерпретатор кода к конечной точке сервера Jupyter.",
+-	"settings.admin.codeExecution.codeInterpreterJupyterUrl.label": "Jupyter URL",
++	"settings.admin.codeExecution.codeInterpreterJupyterUrl.label": "Адрес Jupyter",
+ 	"settings.admin.codeExecution.codeInterpreterPromptTemplate.description": "Оставьте пустым, чтобы использовать промпт по умолчанию, или введите свой промпт.",
+ 	"settings.admin.codeExecution.codeInterpreterPromptTemplate.label": "Шаблон промпта интерпретатора кода",
+ 	"settings.admin.codeExecution.enableCodeExecution.description": "Разрешить моделям запускать сгенерированный код и возвращать результаты выполнения.",
+@@ -3503,7 +3505,7 @@
+ 	"settings.admin.general.viewChatMaxChars.description": "Максимальное количество символов, возвращаемых при чтении моделью предыдущего чата. Сохраняются самые новые сообщения. Оставьте пустым для снятия ограничения.",
+ 	"settings.admin.general.viewChatMaxChars.label": "Ограничение чтения чата",
+ 	"settings.admin.general.webuiUrl.description": "Введите общедоступный URL вашего WebUI. Этот URL будет использоваться для создания ссылок в уведомлениях.",
+-	"settings.admin.general.webuiUrl.label": "WebUI URL",
++	"settings.admin.general.webuiUrl.label": "Адрес WebUI",
+ 	"settings.admin.images.addConnection.label": "Добавить подключение",
+ 	"settings.admin.images.clickHereToUploadAWorkflowJsonFile.label": "Нажмите здесь, чтобы загрузить файл workflow.json.",
+ 	"settings.admin.images.defaultEditModel.description": "Используется для редактирования, если в чате или модели не выбрана модель изображений с поддержкой редактирования.",
+@@ -3798,10 +3800,10 @@
+ 	"settings.admin.web.parameters.label": "Параметры",
+ 	"settings.admin.web.perplexityApiKey.label": "Ключ API для Perplexity",
+ 	"settings.admin.web.perplexityModel.label": "Модель Perplexity",
+-	"settings.admin.web.perplexitySearchApiUrl.label": "Perplexity Search API URL",
++	"settings.admin.web.perplexitySearchApiUrl.label": "Адрес API поиска Perplexity",
+ 	"settings.admin.web.perplexitySearchContextUsage.label": "Использование контекста поиска Perplexity",
+ 	"settings.admin.web.playwrightTimeoutMs.label": "Таймаут Playwright (мс)",
+-	"settings.admin.web.playwrightWebsocketUrl.label": "Playwright WebSocket URL",
++	"settings.admin.web.playwrightWebsocketUrl.label": "Адрес WebSocket Playwright",
+ 	"settings.admin.web.searchapiApiKey.label": "Ключ SearchApi API",
+ 	"settings.admin.web.searchapiEngine.label": "Движок SearchApi",
+ 	"settings.admin.web.searchLimits.description": "Управляйте объёмом результатов и параллельными поисковыми запросами.",
+@@ -3819,8 +3821,8 @@
+ 	"settings.admin.web.serphouseDomain.label": "Домен SERPHouse",
+ 	"settings.admin.web.serplyApiKey.label": "Ключ API Serply",
+ 	"settings.admin.web.serpstackApiKey.label": "Ключ API Serpstack",
+-	"settings.admin.web.sougouSearchApiSid.label": "Sougou Search API sID",
+-	"settings.admin.web.sougouSearchApiSk.label": "Sougou Search API SK",
++	"settings.admin.web.sougouSearchApiSid.label": "ID сервиса API поиска Sougou",
++	"settings.admin.web.sougouSearchApiSk.label": "Ключ API поиска Sougou",
+ 	"settings.admin.web.tavilyApiKey.label": "Ключ API Tavily",
+ 	"settings.admin.web.tavilyExtractDepth.label": "Глубина извлечения Tavily",
+ 	"settings.admin.web.tavilySearchDepth.label": "Глубина поиска Tavily",
+@@ -3906,7 +3908,7 @@
+ 	"settings.personal.audio.instantAutoSendAfterVoiceTranscription.description": "Отправлять расшифрованный голосовой ввод сразу после завершения распознавания речи.",
+ 	"settings.personal.audio.instantAutoSendAfterVoiceTranscription.label": "Мгновенная автоматическая отправка после расшифровки голоса",
+ 	"settings.personal.audio.kokoroJsDtype.description": "Выберите точность локальной модели, используемой Kokoro.js.",
+-	"settings.personal.audio.kokoroJsDtype.label": "Kokoro.js Dtype",
++	"settings.personal.audio.kokoroJsDtype.label": "Тип данных Kokoro.js",
+ 	"settings.personal.audio.kokoroVoice.description": "Выберите голос Kokoro.js для озвучивания.",
+ 	"settings.personal.audio.kokoroVoice.label": "Задать голос",
+ 	"settings.personal.audio.language.description": "Задайте язык распознавания речи или оставьте поле пустым для автоматического определения.",
+@@ -4933,5 +4935,103 @@
+ 	"YouTube": "YouTube",
+ 	"YouTube video player": "Видеоплеер YouTube",
+ 	"Zoom in": "Увеличить",
+-	"Zoom out": "Уменьшить"
++	"Zoom out": "Уменьшить",
++	"settings.admin.integrations.sections.terminal.title": "Терминал",
++	"The score should be a value between 0.0 (0%) and 1.0 (100%).": "Оценка должна быть значением между 0,0 (0%) и 1,0 (100%).",
++	"The attached file’s terminal is unavailable.": "Терминал прикреплённого файла недоступен.",
++	"Attached files must belong to this chat.": "Прикреплённые файлы должны принадлежать этому чату.",
++	"A saved chat is required for this terminal": "Для этого терминала нужен сохранённый чат",
++	"* Partial token usage.": "* Неполные данные о расходе токенов.",
++	"active sessions": "активных сессий",
++	"Activity over time": "Активность за период",
++	"Back to sessions": "К списку сессий",
++	"Calls": "Вызовы",
++	"Close execution details": "Закрыть сведения о выполнении",
++	"Current page": "Текущая страница",
++	"day buckets": "интервалы по дням",
++	"Entire filtered range": "Весь выбранный период",
++	"Execution item details": "Сведения об операции",
++	"Execution trace": "Трассировка выполнения",
++	"failed": "с ошибкой",
++	"Failed tool calls": "Неудачные вызовы инструментов",
++	"Longest span": "Наибольшая длительность",
++	"Message time, then saved output order. Includes branches. Dashed lines mean timing was not logged.": "Сначала время сообщения, затем порядок сохранённых результатов. Включены ветви. Пунктир означает, что время не записано.",
++	"Most response errors": "Больше всего ошибок ответа",
++	"Most responses": "Больше всего ответов",
++	"Most tokens": "Больше всего токенов",
++	"No saved payload": "Нет сохранённых данных",
++	"No tool calls saved for this session.": "Для этой сессии не сохранены вызовы инструментов.",
++	"Not recorded": "Не зафиксировано",
++	"Open chat for full content": "Открыть чат с полным содержимым",
++	"Preview shortened. Open the chat for full content.": "Предпросмотр сокращён. Полное содержимое доступно в чате.",
++	"Recent activity": "Недавняя активность",
++	"Recorded duration · logarithmic scale": "Записанная длительность · логарифмическая шкала",
++	"response errors": "ошибок ответа",
++	"responses with input and output tokens": "ответов с записанными входными и выходными токенами",
++	"Session signals": "Показатели сессии",
++	"Sessions can be active in more than one bucket.": "Сессия может быть активна в нескольких интервалах.",
++	"Sort sessions": "Сортировка сессий",
++	"Tool calls": "Вызовы инструментов",
++	"tool calls with a saved final status": "вызовов инструментов с сохранённым итоговым статусом",
++	"Tool outcomes": "Результаты инструментов",
++	"Tools used in this session": "Инструменты этой сессии",
++	"Top sessions": "Ведущие сессии",
++	"Unable to load execution items.": "Не удалось загрузить операции.",
++	"Unnamed tool": "Инструмент без имени",
++	"p95 tool latency": "Задержка инструментов, p95",
++	"calls with recorded timing": "вызовов с записанным временем",
++	"rejected": "отклонено",
++	"pending or unknown": "ожидание или неизвестно",
++	"Saved message order, including branches. Copied history is excluded. Unknown timing is not estimated.": "Порядок сохранённых сообщений, включая ветви. Скопированная история исключена. Неизвестное время не рассчитывается.",
++	"Redacted preview. Open the chat for full content.": "Предпросмотр с изъятиями. Полное содержимое доступно в чате.",
++	"Coverage": "Полнота данных",
++	"Arguments": "Аргументы",
++	"Saved operation details": "Сохранённые сведения об операции",
++	"from first timed operation": "от первой операции с записанным временем",
++	"Execution time from first timed operation": "Время выполнения от первой операции с записанным временем",
++	"sessions without recorded usage": "сессий без записанного расхода",
++	"session without recorded usage": "сессия без записанного расхода",
++	"Timing not recorded for this page.": "На этой странице время не записано.",
++	"Strata reasoning": "Рассуждения",
++	"Strata reasoning description": "Рассуждения для этой модели: штатные уровни, отдельный авторский Ультра или адаптивный выбор профиля по задаче на базе Mnemosyne. Явные теги в запросе имеют приоритет.",
++	"Reasoning default": "По умолчанию",
++	"Reasoning off": "Без рассуждений",
++	"Reasoning low": "Низкий",
++	"Reasoning medium": "Средний",
++	"Reasoning high": "Высокий",
++	"Reasoning xhigh": "Максимальный",
++	"Reasoning ultra": "Ультра",
++	"Reasoning adaptive": "Адаптивный",
++	"Delete ": "Удалить ",
++	"Unable to prepare DSW2API": "Не удалось подготовить DSW2API",
++	"Unable to open the system browser": "Не удалось открыть системный браузер",
++	"DeepSeek — latest web model": "DeepSeek — последняя веб-модель",
++	"One model, no older-model fallback or local usage quota.": "Одна модель, без подмены старой версией и локальных квот использования.",
++	"DeepSeek account connected": "Аккаунт DeepSeek подключён",
++	"Preparing…": "Подготовка…",
++	"Sign in to DeepSeek in browser": "Войти в DeepSeek через браузер",
++	"Waiting for normal DeepSeek sign-in. The session connects automatically.": "Ожидается обычный вход в DeepSeek. Сессия подключится автоматически.",
++	"Allow the shared Cline + OWUI extension to send only your DeepSeek session to OWUI from your existing browser profile. Passwords and Google cookies are not read.": "Разрешите общему расширению Cline + OWUI передать в OWUI только сессию DeepSeek из вашего обычного профиля браузера. Пароли и cookies Google не читаются.",
++	"Load the shared extension once from this folder:": "Один раз загрузите распакованное общее расширение из этой папки:",
++	"DeepSeek has restricted this account. Reconnecting does not remove the provider restriction.": "DeepSeek ограничил этот аккаунт. Переподключение не снимает ограничение провайдера.",
++	"Browser session saved; inference availability is not verified.": "Сессия браузера сохранена; доступность генерации не подтверждена.",
++	"DeepSeek session expired. Reconnect the current browser session.": "Сессия DeepSeek истекла. Подключите текущую сессию браузера повторно.",
++	"Open the shared extension and choose Cline + OWUI. The existing browser login is reused.": "Откройте общее расширение и выберите Cline + OWUI. Используется существующий вход в браузере.",
++	"settings.admin.subagents.addModel.label": "Добавить модель",
++	"settings.admin.subagents.modelDescription.placeholder": "Для каких задач подходит эта модель?",
++	"settings.admin.subagents.models.description": "Модели, доступные для подагентов, с необязательным описанием их сильных и слабых сторон. Без выбора используется модель основного чата.",
++	"settings.admin.subagents.models.label": "Модели",
++	"FreeLLM: no account or API key. Shared limit: 200 requests/hour/IP. Providers may store prompts; avoid confidential data.": "FreeLLM: без аккаунта и API-ключа. Общий лимит — 200 запросов/час/IP. Поставщики могут сохранять запросы; не отправляйте конфиденциальные данные.",
++	"Choose a VRM file, up to 20 MiB.": "Выберите файл VRM размером до 20 МиБ.",
++	"VRM 0.x or 1.0 · 20 MiB max · Embedded textures up to 8192 px. Upload a character you have permission to use.": "VRM 0.x или 1.0 · до 20 МиБ · встроенные текстуры до 8192 px. Загружайте персонажа, на использование которого у вас есть разрешение.",
++	"Avatar textures must be at most 8192 px per side.": "Размер текстур аватара — не больше 8192 px по каждой стороне.",
++	"Avatar textures exceed the 128 megapixel total budget.": "Суммарный размер текстур аватара превышает 128 мегапикселей.",
++	"Invalid media URL": "Некорректный адрес медиафайла",
++	"Sign in to view this file": "Войдите, чтобы посмотреть файл",
++	"File unavailable or access denied": "Файл недоступен или нет прав на его просмотр",
++	"Drag to rotate; pinch or scroll to zoom. Double-tap to reset.": "Перетаскивайте для поворота; щипок или колесо — для масштаба. Двойное нажатие сбрасывает ракурс.",
++	"settings.admin.interface.toolPermissionsDecisionsPrompt.label": "Промпт",
++	"settings.admin.interface.toolPermissionsDecisionsPrompt.description": "Инструкции для проверки вызовов инструментов. Запрос, описание инструмента и аргументы добавляются автоматически. Оставьте пустым для стандартных инструкций.",
++	"settings.admin.general.toolOutputMaxChars.description": "Максимальное число символов результата инструмента, отправляемых модели. Длинный результат обрезается. Оставьте пустым для снятия ограничения.",
++	"settings.admin.general.toolOutputMaxChars.label": "Ограничение вывода инструмента"
+ }
+diff --git a/src/lib/utils/localizedContent.ts b/src/lib/utils/localizedContent.ts
+index abb70a3bb97b49b1df13e7242261cebf25cab458..349c01dc42e0df0dcc1caf524d6dd8dee2d31a6a 100644
+--- a/src/lib/utils/localizedContent.ts
++++ b/src/lib/utils/localizedContent.ts
+@@ -167,53 +167,36 @@ export const resolveLocalizedModelDescription = (model: any, locale?: string | n
+ 	return resolveLocalizedString(meta?.description, meta?.i18n, locale, 'description');
+ };
+ 
++const stockPromptSuggestions: PromptSuggestion[] = [
++ { title: ['Help me study', 'vocabulary for a college entrance exam'], content: "Help me study vocabulary: write a sentence for me to fill in the blank, and I'll try to pick the correct option." },
++ { title: ['Give me ideas', "for what to do with my kids' art"], content: "What are 5 creative things I could do with my kids' art? I don't want to throw them away, but it's also so much clutter." },
++ { title: ['Tell me a fun fact', 'about the Roman Empire'], content: 'Tell me a random fun fact about the Roman Empire' },
++ { title: ['Show me a code snippet', "of a website's sticky header"], content: "Show me a code snippet of a website's sticky header in CSS and JavaScript." },
++ { title: ['Explain options trading', "if I'm familiar with buying and selling stocks"], content: "Explain options trading in simple terms if I'm familiar with buying and selling stocks." },
++ { title: ['Overcome procrastination', 'give me tips'], content: 'Could you start by asking me about instances when I procrastinate the most and then give me some suggestions to overcome it?' }
++];
++
+ export const resolveLocalizedPromptSuggestions = (
+-	fallback: PromptSuggestion[] | null | undefined,
+-	i18n: LocalizedMap | null | undefined,
+-	locale?: string | null,
+-	t: (key: string) => string = (key) => key
++ fallback: PromptSuggestion[] | null | undefined,
++ i18n: LocalizedMap | null | undefined,
++ locale?: string | null,
++ t: (key: string) => string = (key) => key
+ ) => {
+-	for (const candidate of getLocaleCandidates(locale)) {
+-		const prompts = i18n?.[candidate]?.suggestion_prompts ?? i18n?.[candidate];
+-		if (Array.isArray(prompts)) return prompts;
+-	}
+-
+-	return (
+-		fallback ?? [
+-			{
+-				title: [t('Help me study'), t('vocabulary for a college entrance exam')],
+-				content: t(
+-					"Help me study vocabulary: write a sentence for me to fill in the blank, and I'll try to pick the correct option."
+-				)
+-			},
+-			{
+-				title: [t('Give me ideas'), t("for what to do with my kids' art")],
+-				content: t(
+-					"What are 5 creative things I could do with my kids' art? I don't want to throw them away, but it's also so much clutter."
+-				)
+-			},
+-			{
+-				title: [t('Tell me a fun fact'), t('about the Roman Empire')],
+-				content: t('Tell me a random fun fact about the Roman Empire')
+-			},
+-			{
+-				title: [t('Show me a code snippet'), t("of a website's sticky header")],
+-				content: t("Show me a code snippet of a website's sticky header in CSS and JavaScript.")
+-			},
+-			{
+-				title: [t('Explain options trading'), t("if I'm familiar with buying and selling stocks")],
+-				content: t(
+-					"Explain options trading in simple terms if I'm familiar with buying and selling stocks."
+-				)
+-			},
+-			{
+-				title: [t('Overcome procrastination'), t('give me tips')],
+-				content: t(
+-					'Could you start by asking me about instances when I procrastinate the most and then give me some suggestions to overcome it?'
+-				)
+-			}
+-		]
+-	);
++ for (const candidate of getLocaleCandidates(locale)) {
++  const prompts = i18n?.[candidate]?.suggestion_prompts ?? i18n?.[candidate];
++  if (Array.isArray(prompts)) return prompts;
++ }
++ const localize = (prompt: PromptSuggestion) => ({
++  ...prompt, title: prompt.title.map(t), content: t(prompt.content)
++ });
++ if (fallback == null) return stockPromptSuggestions.map(localize);
++ // Migrations can retain the old stock English defaults. Translate only an exact
++ // title/content match, preserving custom prompts, IDs and persisted settings.
++ return fallback.map((prompt) => {
++  const stock = stockPromptSuggestions.find((item) => item.content === prompt.content &&
++   JSON.stringify(item.title) === JSON.stringify(prompt.title));
++  return stock ? localize(prompt) : prompt;
++ });
+ };
+ 
+ export const resolveLocalizedModelPromptSuggestions = (model: any, locale?: string | null) => {

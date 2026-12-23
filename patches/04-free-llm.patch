@@ -1,0 +1,267 @@
+diff --git a/.avx1/test_free_llm.mjs b/.avx1/test_free_llm.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b13e938a3eb80add504fcc8c254b2fcd03ffd24
+--- /dev/null
++++ b/.avx1/test_free_llm.mjs
+@@ -0,0 +1,15 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {freeLlmPreset,FREE_LLM_CATALOG} from '../src/lib/utils/freeLlm.js';
++
++test('one anonymous preset exposes the three reviewed models without changing the catalog',()=>{
++ const preset=freeLlmPreset();
++ assert.equal(preset.key,'');assert.equal(preset.auth_type,'none');
++ assert.equal(preset.forward_cookies,false);assert.deepEqual(preset.headers,{});
++ assert.equal(preset.provider,'freellm');assert.equal(preset.prefix_id,'FreeLLM');
++ assert.equal(preset.model_ids.length,3);assert.equal(FREE_LLM_CATALOG.hourly_requests_per_ip,200);
++ assert.equal(new Set(preset.model_ids).size,3);
++ preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,3);
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,3]);
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[23,15,13]);
++});
+diff --git a/.avx1/test_free_llm.py b/.avx1/test_free_llm.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a77f8b28c62d0966a452ac404553f3c420497a9
+--- /dev/null
++++ b/.avx1/test_free_llm.py
+@@ -0,0 +1,60 @@
++"""Free-model allowlist and actual outbound identity isolation; offline only."""
++import copy
++import importlib.util
++from pathlib import Path
++import sys
++import unittest
++from unittest.mock import AsyncMock, patch
++from types import SimpleNamespace as NS
++from fastapi import HTTPException
++from test_daily_20261030 import load
++
++ROOT = Path(__file__).resolve().parents[1]
++spec = importlib.util.spec_from_file_location('free_llm_policy', ROOT/'backend/open_webui/utils/free_llm.py')
++policy = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(policy)
++
++
++class FreeLLM(unittest.IsolatedAsyncioTestCase):
++    def test_only_three_reviewed_models_and_no_paid_or_credential_fallback(self):
++        cfg={'provider':'freellm','auth_type':'none'}
++        models=[m['id'] for m in policy.CATALOG['models']]
++        self.assertEqual(len(set(models)),3)
++        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3])
++        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [23, 15, 13])
++        for model in models:policy.check_free_llm_request(cfg,policy.CATALOG['base_url'],'',model)
++        for override in ({'auth_type':'session'},{'headers':{'Authorization':'secret'}},
++                         {'forward_cookies':True},{'azure':True},{'api_type':'responses'}):
++            with self.assertRaises(HTTPException):policy.check_free_llm_request({**cfg,**override},policy.CATALOG['base_url'])
++        for url,key,model in [('http://127.0.0.1/v1','',models[0]),
++                              (policy.CATALOG['base_url'],'secret',models[0]),
++                              (policy.CATALOG['base_url'],'','paid/model')]:
++            with self.assertRaises(HTTPException):policy.check_free_llm_request(cfg,url,key,model)
++        policy.check_free_llm_request({'provider':'other'},'http://local','unchanged','other-model')
++
++    def test_private_routing_identity_is_not_part_of_the_cloud_payload(self):
++        body={'model':policy.CATALOG['models'][0]['id'],'messages':[{'role':'user','content':'fixture'}],
++              'user':'private-user','metadata':{'chat_id':'private-chat'},'temperature':.6}
++        before=copy.deepcopy(body)
++        clean=policy.prepare_free_llm_payload({'provider':'freellm','auth_type':'none'},policy.CATALOG['base_url'],'',body)
++        self.assertNotIn('user',clean);self.assertNotIn('metadata',clean)
++        self.assertEqual(clean['messages'],body['messages']);self.assertEqual(clean['temperature'],.6)
++        self.assertEqual(body,before)
++        self.assertIs(policy.prepare_free_llm_payload({'provider':'other'},'local','key',body),body)
++
++    async def test_actual_header_builder_never_reads_or_forwards_private_identity(self):
++        scope={'ENABLE_FORWARD_USER_INFO_HEADERS':True,
++               'get_custom_headers':AsyncMock(side_effect=AssertionError('Private headers evaluated')),
++               'get_system_oauth_token':AsyncMock(side_effect=AssertionError('OAuth evaluated'))}
++        load('utils/headers.py',['get_headers_and_cookies'],scope)
++        request=NS(cookies={'private':'cookie'},state=NS(token=NS(credentials='private-session')))
++        user=NS(id='private-user',email='private@example.invalid',name='Private',role='admin')
++        config={'provider':'freellm','auth_type':'none'};before=copy.deepcopy(config)
++        with patch.dict(sys.modules,{'open_webui.utils.free_llm':policy}):
++            headers,cookies=await scope['get_headers_and_cookies'](request,policy.CATALOG['base_url'],'',config,{'chat_id':'private-chat'},user=user)
++        self.assertEqual(headers,{'Content-Type':'application/json'});self.assertEqual(cookies,{})
++        self.assertEqual(config,before)
++        scope['get_custom_headers'].assert_not_awaited();scope['get_system_oauth_token'].assert_not_awaited()
++
++
++if __name__=='__main__':unittest.main()
+diff --git a/backend/open_webui/utils/free_llm.py b/backend/open_webui/utils/free_llm.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..22346c10cc13700656b530301d14f7e7369a3b9f
+--- /dev/null
++++ b/backend/open_webui/utils/free_llm.py
+@@ -0,0 +1,25 @@
++"""Anonymous, fixed free catalog. No credentials, account or paid fallback."""
++import json
++from pathlib import Path
++from fastapi import HTTPException
++
++CATALOG = json.loads(Path(__file__).with_name('free_llm_catalog.json').read_text('utf-8'))
++
++
++def check_free_llm_request(config, url, key=None, model=None):
++    if config.get('provider') != 'freellm':
++        return
++    if (url.rstrip('/') != CATALOG['base_url'] or key
++            or config.get('auth_type') != 'none' or config.get('headers')
++            or config.get('forward_cookies') or config.get('azure')
++            or config.get('api_type')):
++        raise HTTPException(400, 'FreeLLM requires its anonymous gateway profile without credentials or custom headers')
++    if model is not None and model not in {row['id'] for row in CATALOG['models']}:
++        raise HTTPException(400, 'This model is not in the reviewed FreeLLM catalog')
++
++
++def prepare_free_llm_payload(config, url, key, payload):
++    check_free_llm_request(config, url, key, payload.get('model'))
++    if config.get('provider') != 'freellm':
++        return payload
++    return {name: value for name, value in payload.items() if name not in {'user', 'metadata'}}
+diff --git a/backend/open_webui/utils/free_llm_catalog.json b/backend/open_webui/utils/free_llm_catalog.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e664188036e7b22aa04295b4979942f42bc0da1
+--- /dev/null
++++ b/backend/open_webui/utils/free_llm_catalog.json
+@@ -0,0 +1,47 @@
++{
++  "base_url": "https://ai-gateway.kilo.ai/api/v1",
++  "prefix_id": "FreeLLM",
++  "hourly_requests_per_ip": 200,
++  "quota_scope": "shared across all models and clients on the same public IP",
++  "reviewed": "2026-12-23",
++  "models": [
++    {
++      "id": "upstage/solar-mini-4-5-free",
++      "name": "Upstage Solar Mini 4.5 · 1 место AA",
++      "context_length": 524288,
++      "vision": false,
++      "vendor": "upstage",
++      "source": "https://artificialanalysis.ai/models/solar-mini-4-5",
++      "aa_rank": 1,
++      "aa_score": 23,
++      "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5"
++    },
++    {
++      "id": "reflection/beam-contributor",
++      "name": "Reflection Beam 1.0 Contributor · 2 место AA",
++      "context_length": 1048576,
++      "vision": false,
++      "vendor": "reflection",
++      "source": "https://artificialanalysis.ai/models/reflection-beam/",
++      "aa_rank": 2,
++      "aa_score": 15,
++      "aa_source": "https://artificialanalysis.ai/models/reflection-beam/"
++    },
++    {
++      "id": "nvidia/nemotron-3.5-super-vl:free",
++      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 3 место AA",
++      "context_length": 1000000,
++      "vision": true,
++      "source": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/modelcard",
++      "vendor": "nvidia",
++      "parameters_b": 120,
++      "aa_rank": 3,
++      "aa_score": 13,
++      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl"
++    }
++  ],
++  "terms": "https://kilo.ai/docs/gateway/models-and-providers",
++  "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
++  "selection_count": 3,
++  "ranking_scope": "Artificial Analysis Intelligence Index v5.1 among verified anonymous Kilo routes."
++}
+diff --git a/docs/provider-eligibility.md b/docs/provider-eligibility.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ab15bedba0ecba64ae00f42321d9a03cdd4d2b32
+--- /dev/null
++++ b/docs/provider-eligibility.md
+@@ -0,0 +1,13 @@
++# FreeLLM
++
++Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.1 на 23 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
++
++| Место | Модель | Баллы |
++| --- | --- | --- |
++| 1 | [Upstage Solar Mini 4.5](https://artificialanalysis.ai/models/solar-mini-4-5) | 23 |
++| 2 | [Reflection Beam 1.0 Contributor](https://artificialanalysis.ai/models/reflection-beam/) | 15 |
++| 3 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 13 |
++
++Reflection может использовать запросы и ответы для улучшения моделей. Не отправляйте конфиденциальные данные.
++
++У каждого маршрута подтверждены нулевые тарифы и ответ на синтетический запрос без аккаунта и ключа. Условия Kilo допускают использование запросов для улучшения моделей. Отправляйте только данные, которые можно передавать поставщикам. [Условия Kilo](https://kilo.ai/docs/gateway/models-and-providers)
+diff --git a/src/lib/components/AddConnectionModal.svelte b/src/lib/components/AddConnectionModal.svelte
+index f3d8da26d4079832b8b42d7bf6534a5efe30f014..33363d0d1c8f56c80af7cadd227f1a76a0578386 100644
+--- a/src/lib/components/AddConnectionModal.svelte
++++ b/src/lib/components/AddConnectionModal.svelte
+@@ -1,5 +1,6 @@
+ <script lang="ts">
+ 	import { toast } from 'svelte-sonner';
++	import { freeLlmPreset } from '$lib/utils/freeLlm';
+ 	import { getContext, onMount } from 'svelte';
+ 	const i18n = getContext<any>('i18n');
+ 
+@@ -37,6 +38,15 @@
+ 
+ 	let connectionType = 'external';
+ 	let provider = '';
++	const providerChanged = (event: Event) => {
++		if ((event.currentTarget as HTMLSelectElement).value !== 'freellm') return;
++		const preset = freeLlmPreset();
++		url = preset.url; key = ''; auth_type = preset.auth_type;
++		prefixId = preset.prefix_id; modelIds = preset.model_ids;
++		availableModelIds = [...preset.model_ids]; connectionType = 'external';
++		headers = ''; forwardCookies = false; apiType = ''; apiVersion = '';
++	};
++
+ 	let prefixId = '';
+ 	let enable = true;
+ 	let apiVersion = '';
+@@ -656,14 +666,20 @@
+ 										<select
+ 											id="provider-select"
+ 											bind:value={provider}
++											on:change={providerChanged}
+ 											class="text-xs text-gray-700 dark:text-gray-300 bg-transparent pr-5 outline-hidden"
+ 										>
+ 											<option value="">{$i18n.t('Default')}</option>
+ 											<option value="azure">{$i18n.t('Azure OpenAI')}</option>
+ 											<option value="llama.cpp">{$i18n.t('llama.cpp')}</option>
+ 											<option value="lmstudio">{$i18n.t('LM Studio')}</option>
++											<option value="freellm">FreeLLM</option>
+ 											<option value="litellm">{$i18n.t('LiteLLM')}</option>
+ 										</select>
++                            {#if provider === 'freellm'}
++                                <p data-freellm-connection class="mb-3 rounded-lg bg-gray-50 p-3 text-xs leading-relaxed text-gray-600 dark:bg-gray-850 dark:text-gray-300">{$i18n.t('FreeLLM: no account or API key. Shared limit: 200 requests/hour/IP. Providers may store prompts; avoid confidential data.')}</p>
++                            {/if}
++
+ 									</div>
+ 								</div>
+ 							{/if}
+diff --git a/src/lib/components/admin/Settings/Connections.svelte b/src/lib/components/admin/Settings/Connections.svelte
+index b85e4ac35c5aa13d61f3f75049b4d0a3e06873dc..50bd073a54375458f5c545c9fd8cbd97493741e1 100644
+--- a/src/lib/components/admin/Settings/Connections.svelte
++++ b/src/lib/components/admin/Settings/Connections.svelte
+@@ -259,6 +259,7 @@
+ 									on:click={() => {
+ 										showAddOpenAIConnectionModal = true;
+ 									}}
++									data-add-openai-connection
+ 									type="button"
+ 								>
+ 									<Plus />
+diff --git a/src/lib/utils/freeLlm.js b/src/lib/utils/freeLlm.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d094a5dcaa6b108222bdc588acd6d2dd276eb7a
+--- /dev/null
++++ b/src/lib/utils/freeLlm.js
+@@ -0,0 +1,11 @@
++import catalog from '../../../backend/open_webui/utils/free_llm_catalog.json' with { type: 'json' };
++
++export const FREE_LLM_CATALOG = catalog;
++export function freeLlmPreset() {
++  return {
++    url: catalog.base_url, key: '', provider: 'freellm',
++    auth_type: 'none', prefix_id: catalog.prefix_id,
++    model_ids: catalog.models.map(model => model.id),
++    forward_cookies: false, headers: {}, api_type: '', connection_type: 'external'
++  };
++}
