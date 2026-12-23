@@ -3,7 +3,7 @@
   "prefix_id": "FreeLLM",
   "hourly_requests_per_ip": 200,
   "quota_scope": "shared across all models and clients on the same public IP",
-  "reviewed": "2026-12-20",
+  "reviewed": "2026-12-23",
   "models": [
     {
       "id": "upstage/solar-mini-4-5-free",
@@ -17,31 +17,31 @@
       "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5"
     },
     {
+      "id": "reflection/beam-contributor",
+      "name": "Reflection Beam 1.0 Contributor · 2 место AA",
+      "context_length": 1048576,
+      "vision": false,
+      "vendor": "reflection",
+      "source": "https://artificialanalysis.ai/models/reflection-beam/",
+      "aa_rank": 2,
+      "aa_score": 15,
+      "aa_source": "https://artificialanalysis.ai/models/reflection-beam/"
+    },
+    {
       "id": "nvidia/nemotron-3.5-super-vl:free",
-      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 2 место AA",
+      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 3 место AA",
       "context_length": 1000000,
       "vision": true,
       "source": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/modelcard",
       "vendor": "nvidia",
       "parameters_b": 120,
-      "aa_rank": 2,
+      "aa_rank": 3,
       "aa_score": 13,
       "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl"
-    },
-    {
-      "id": "prime-intellect/intellect-4:free",
-      "name": "Prime Intellect INTELLECT-4 · без оценки AA",
-      "context_length": 1048576,
-      "vision": false,
-      "vendor": "prime-intellect",
-      "source": "https://ai-gateway.kilo.ai/api/v1/models",
-      "aa_rank": null,
-      "aa_score": null,
-      "aa_source": null
     }
   ],
   "terms": "https://kilo.ai/docs/gateway/models-and-providers",
   "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
   "selection_count": 3,
-  "ranking_scope": "Artificial Analysis Intelligence Index v5.1 among verified anonymous Kilo routes. Unranked alternative listed last."
+  "ranking_scope": "Artificial Analysis Intelligence Index v5.1 among verified anonymous Kilo routes."
 }
