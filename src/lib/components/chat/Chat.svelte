@@ -14,7 +14,7 @@
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
 
-	import { getContext, onDestroy, onMount, tick } from 'svelte';
+	import { getContext, setContext, onDestroy, onMount, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 	const i18n: Writable<i18nType> = getContext('i18n');
 	const appLayout = getContext<AppLayoutContext | undefined>('appLayout');
@@ -205,6 +205,16 @@
 	const selectedTerminalId = tabbed ? writable(get(_selectedTerminalId)) : _selectedTerminalId;
 	const terminalSkills = tabbed ? writable<any[]>([]) : _terminalSkills;
 	const models = tabbed ? writable(get(_models)) : _models;
+	const swarm = writable<{members: string[], pony: boolean}>({ members: [], pony: true });
+	setContext('owui-swarm', swarm);
+	let swarmChat = '';
+	$: if (swarmChat !== $chatId) {
+		if (swarmChat) swarm.set({ members: [], pony: true });
+		swarmChat = $chatId;
+	}
+	$: if ($swarm.members.some(id => selectedModels.includes(id) || !$models.some(m => m.id === id))) {
+		$swarm.members = $swarm.members.filter(id => !selectedModels.includes(id) && $models.some(m => m.id === id));
+	}
 	setChatContext({
 		chatId,
 		models,
@@ -5122,6 +5132,10 @@
 		// The backend applies the skill loading setting to menu-selected skills.
 		// Keep mentions in the message so the backend can resolve them.
 		const skillIds = [...selectedSkillIds];
+		if ($swarm.pony && !skillIds.includes('ponytail')) skillIds.push('ponytail');
+		const advisors = !continueResponse && !regenerationMessageId && selectedModels.length === 1 &&
+			!model.id.startsWith('agent:') && userMessage?.content?.trim?.()
+			? $swarm.members.filter(id => id !== model.id) : [];
 
 		// Only send terminal_id if the model has terminal capability enabled
 		const terminalEnabled =
@@ -5157,6 +5171,7 @@
 						: $config?.features?.enable_tools
 				),
 				skill_ids: skillIds.length > 0 ? skillIds : undefined,
+				...(advisors.length ? { swarm_ids: advisors } : {}),
 				terminal_id: terminalEnabled && requestTerminalId ? requestTerminalId : null,
 				terminal_cwd: !_chatId ? requestTerminalCwd : undefined,
 				features: {...getFeatures(), dictation: !!(userMessage?.meta?.input_source === "microphone")},

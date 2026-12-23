@@ -1260,6 +1260,11 @@ async def chat_completion(
             message_ids = [{'model_id': model_id, 'message_id': form_data.pop('id', None)}]
 
         user_message = form_data.pop('user_message', None) or form_data.pop('parent_message', None)
+        swarm_ids = form_data.pop('swarm_ids', None)
+        swarm_prompt = (user_message or {}).get('content') if swarm_ids else None
+        swarm_pony = 'ponytail' in (form_data.get('skill_ids') or [])
+        if swarm_ids and (len(message_ids) != 1 or agent_model or not isinstance(swarm_prompt, str)):
+            raise HTTPException(400, 'Рой требует одну основную модель и текст сообщения')
         if any(str(entry.get('model_id', '')).startswith('agent:') for entry in message_ids):
             if agent_model is None or len(message_ids) != 1 or message_ids[0]['model_id'] != model_id:
                 raise HTTPException(400, 'Use one agent at a time in a conversation')
@@ -1693,7 +1698,15 @@ async def chat_completion(
                 if paused:
                     return {'status': True, 'chat_id': metadata.get('chat_id'), 'paused': True}
 
-                response = await chat_completion_handler(request, form_data, user)
+                if swarm_ids and not metadata.get('assistant_message_id'):
+                    from open_webui.utils.swarm import complete
+
+                    response = await complete(
+                        request, form_data, user, metadata, swarm_ids, swarm_prompt, swarm_pony,
+                        chat_completion_handler, await get_event_emitter(metadata),
+                    )
+                else:
+                    response = await chat_completion_handler(request, form_data, user)
 
                 if isinstance(response, Response) and response.status_code >= 400:
                     error_detail = get_response_error_detail(response)

@@ -65,7 +65,15 @@
 										{/if}
 									</div>
 
-									<StatusItem {status} done={true} clamp={false} />
+									<div class="min-w-0 flex-1">
+										<StatusItem {status} done={true} clamp={false} />
+										{#if status.action === 'swarm' && status.note}
+											<details class="mb-2 text-xs text-gray-600 dark:text-gray-300">
+												<summary class="cursor-pointer">Ответ агента</summary>
+												<div class="whitespace-pre-wrap break-words py-2">{status.note}</div>
+											</details>
+										{/if}
+									</div>
 								</div>
 							{/each}
 						</div>

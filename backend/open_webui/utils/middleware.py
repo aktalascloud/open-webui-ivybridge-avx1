@@ -2515,7 +2515,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
     activated_skill_ids = set(form_data.pop('skill_ids', None) or []) | mentioned_skill_ids
     skill_ids = sorted(activated_skill_ids | set(model.get('info', {}).get('meta', {}).get('skillIds', [])))
     if payload_tools is None and await Config.get('skills.lazy_loading.enable', False):
-        activated_skill_ids = mentioned_skill_ids
+        activated_skill_ids = mentioned_skill_ids | (activated_skill_ids & {'ponytail'})
     available_skills = []
     terminal_skills = []
 
