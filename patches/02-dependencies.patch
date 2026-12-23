@@ -675,7 +675,7 @@ index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..dbdf0dada68a2a01519a9054e347d106
  
  pydub==0.25.1
 diff --git a/package-lock.json b/package-lock.json
-index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d1e728818 100644
+index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd135579236b 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -23,7 +23,6 @@
@@ -5203,9 +5203,9 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d
 -			"version": "1.47.0",
 -			"resolved": "https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.47.0.tgz",
 -			"integrity": "sha512-n1GuoD0WEQZMBk5tttoZSqwgyLx01oqa5XsBmCHwPyNe1S9jPBEmtR2pSgp2kJuWE3ciFZ6yRHmY4pM4C3OOkw==",
-+			"version": "1.52.0",
-+			"resolved": "https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.52.0.tgz",
-+			"integrity": "sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==",
++			"version": "1.54.0",
++			"resolved": "https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.54.0.tgz",
++			"integrity": "sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==",
  			"license": "MIT",
  			"workspaces": [
  				"docs",
@@ -7330,7 +7330,7 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d
  				"chokidar": "^4.0.1",
  				"fdir": "^6.2.0",
  				"picocolors": "^1.0.0",
-@@ -14273,21 +14420,51 @@
+@@ -14273,22 +14420,52 @@
  			},
  			"peerDependencies": {
  				"svelte": "^4.0.0 || ^5.0.0-next.0",
@@ -7354,6 +7354,7 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d
 -		},
 -		"node_modules/svelte-eslint-parser": {
 -			"version": "0.43.0",
+-			"resolved": "https://registry.npmjs.org/svelte-eslint-parser/-/svelte-eslint-parser-0.43.0.tgz",
 +			"dependencies": {
 +				"readdirp": "^4.0.1"
 +			},
@@ -7390,9 +7391,10 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d
 +		},
 +		"node_modules/svelte-eslint-parser": {
 +			"version": "0.43.0",
- 			"resolved": "https://registry.npmjs.org/svelte-eslint-parser/-/svelte-eslint-parser-0.43.0.tgz",
++			"resolved": "https://registry.npmjs.org/svelte-eslint-parser/-/svelte-eslint-parser-0.43.0.tgz",
  			"integrity": "sha512-GpU52uPKKcVnh8tKN5P4UZpJ/fUDndmq7wfsvoVXsyP+aY0anol7Yqo01fyrlaWGMFfm4av5DyrjlaXdLRJvGA==",
  			"dev": true,
+ 			"license": "MIT",
 @@ -14370,10 +14547,10 @@
  			"license": "MIT"
  		},
@@ -8556,18 +8558,17 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d
  			"license": "MIT",
  			"optional": true,
  			"os": [
-@@ -15917,13 +16008,1140 @@
+@@ -15917,13 +16008,1174 @@
  				"node": ">=12"
  			}
  		},
--		"node_modules/vite/node_modules/@esbuild/linux-mips64el": {
 +		"node_modules/vite-node/node_modules/@esbuild/linux-mips64el": {
- 			"version": "0.21.5",
- 			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
- 			"integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
- 			"cpu": [
- 				"mips64el"
- 			],
++			"version": "0.21.5",
++			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
++			"integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
++			"cpu": [
++				"mips64el"
++			],
 +			"dev": true,
 +			"license": "MIT",
 +			"optional": true,
@@ -9151,7 +9152,7 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d
 +				"node": ">=18"
 +			}
 +		},
-+		"node_modules/vite/node_modules/@esbuild/linux-mips64el": {
+ 		"node_modules/vite/node_modules/@esbuild/linux-mips64el": {
 +			"version": "0.28.2",
 +			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz",
 +			"integrity": "sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==",
@@ -9695,14 +9696,15 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d
 +				"ia32"
 +			],
 +			"dev": true,
- 			"license": "MIT",
- 			"optional": true,
- 			"os": [
-@@ -15933,13 +17151,48 @@
- 				"node": ">=12"
- 			}
- 		},
--		"node_modules/vite/node_modules/@esbuild/linux-ppc64": {
++			"license": "MIT",
++			"optional": true,
++			"os": [
++				"linux"
++			],
++			"engines": {
++				"node": ">=12"
++			}
++		},
 +		"node_modules/vitest/node_modules/@esbuild/linux-loong64": {
 +			"version": "0.21.5",
 +			"resolved": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.21.5.tgz",
@@ -9721,22 +9723,21 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a3718c07b0b2d79a5baa794b66bb177d
 +			}
 +		},
 +		"node_modules/vitest/node_modules/@esbuild/linux-mips64el": {
-+			"version": "0.21.5",
-+			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
-+			"integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
-+			"cpu": [
-+				"mips64el"
-+			],
+ 			"version": "0.21.5",
+ 			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
+ 			"integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
+ 			"cpu": [
+ 				"mips64el"
+ 			],
 +			"dev": true,
-+			"license": "MIT",
-+			"optional": true,
-+			"os": [
-+				"linux"
-+			],
-+			"engines": {
-+				"node": ">=12"
-+			}
-+		},
+ 			"license": "MIT",
+ 			"optional": true,
+ 			"os": [
+@@ -15933,13 +17185,14 @@
+ 				"node": ">=12"
+ 			}
+ 		},
+-		"node_modules/vite/node_modules/@esbuild/linux-ppc64": {
 +		"node_modules/vitest/node_modules/@esbuild/linux-ppc64": {
  			"version": "0.21.5",
  			"resolved": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.21.5.tgz",
