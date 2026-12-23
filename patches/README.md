@@ -5,7 +5,7 @@ Only currently applied maintainer differences from the exact official baseline a
 Mainstream-only commits, rejected proposals and reverted experiments are excluded.
 Коммиты самого mainstream, неприменённые предложения и отменённые эксперименты исключены.
 
-Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `feabd4824f47ff43a90b4db97b80774a602347c6`.
+Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `eb4de780c582681b182b0bc4c3c5401e2c6defb7`.
 Patches are already applied in this fork. Apply `series` only to a clean checkout of that exact baseline.
 В этом форке патчи уже применены. `series` предназначен только для чистого checkout указанной базы.
 Apply the numbered patches in the order listed in `series`. Each row describes one topic.
@@ -29,7 +29,7 @@ Assistant microphone/voice/VRM hooks, Strata/FreeLLM controls, scoped tool polic
 | 11 | [11-memory-learning.patch](11-memory-learning.patch) | Review memories in the background and keep complete entries (#36194) / Фоновое обучение и сохранение целых записей памяти. | 2 |
 | 12 | [12-ponytail.patch](12-ponytail.patch) | Add an importable Ponytail skill / Добавляет импортируемый навык Ponytail. | 1 |
 | 13 | [13-native-json.patch](13-native-json.patch) | Build reviewed MeteorJSON for AVX1 and qualify native cache reuse / Собирает проверенную MeteorJSON для AVX1 и проверяет переиспользование нативного кэша. | 9 |
-| 14 | [14-chat-integration.patch](14-chat-integration.patch) | Integrate voice, tools and routing and reuse repeated chat images per request (#36197) / Подключает голос, инструменты и маршрутизацию, повторно использует изображения внутри запроса. | 24 |
+| 14 | [14-chat-integration.patch](14-chat-integration.patch) | Integrate voice, tools and routing and reuse repeated chat images per request (#36197). Handle routing events, reasoning duration and empty completions (#36851, #36852, #36957) / Подключает голос, инструменты и маршрутизацию, повторно использует изображения внутри запроса. Обрабатывает события маршрутизатора, длительность рассуждения и пустые ответы. | 24 |
 | 15 | [15-localization.patch](15-localization.patch) | Translate fork controls and localize generated UI content / Переводит настройки форка и локализует содержимое интерфейса. | 5 |
 | 16 | [16-package-assets.patch](16-package-assets.patch) | Adjust WebUI package hooks, Vite build and bundled browser assets / Адаптирует упаковку WebUI, сборку Vite и ресурсы браузера. | 5 |
 | 17 | [17-portable-install.patch](17-portable-install.patch) | Provide portable build commands and the fork installer / Добавляет команды переносимой сборки и установщик. | 4 |

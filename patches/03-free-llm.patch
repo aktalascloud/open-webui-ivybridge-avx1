@@ -1,6 +1,6 @@
 diff --git a/.avx1/test_free_llm.mjs b/.avx1/test_free_llm.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..179eb7a207664e43edbb3d1549dbdba186b20fb3
+index 0000000000000000000000000000000000000000..5b13e938a3eb80add504fcc8c254b2fcd03ffd24
 --- /dev/null
 +++ b/.avx1/test_free_llm.mjs
 @@ -0,0 +1,15 @@
@@ -16,12 +16,12 @@ index 0000000000000000000000000000000000000000..179eb7a207664e43edbb3d1549dbdba1
 + assert.equal(preset.model_ids.length,3);assert.equal(FREE_LLM_CATALOG.hourly_requests_per_ip,200);
 + assert.equal(new Set(preset.model_ids).size,3);
 + preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,3);
-+ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,null]);
-+ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[23,13,null]);
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,3]);
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[23,15,13]);
 +});
 diff --git a/.avx1/test_free_llm.py b/.avx1/test_free_llm.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..c6b085fb671a518d7c3712aacdbfe2100d6bd687
+index 0000000000000000000000000000000000000000..8a77f8b28c62d0966a452ac404553f3c420497a9
 --- /dev/null
 +++ b/.avx1/test_free_llm.py
 @@ -0,0 +1,60 @@
@@ -47,8 +47,8 @@ index 0000000000000000000000000000000000000000..c6b085fb671a518d7c3712aacdbfe210
 +        cfg={'provider':'freellm','auth_type':'none'}
 +        models=[m['id'] for m in policy.CATALOG['models']]
 +        self.assertEqual(len(set(models)),3)
-+        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, None])
-+        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [23, 13, None])
++        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3])
++        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [23, 15, 13])
 +        for model in models:policy.check_free_llm_request(cfg,policy.CATALOG['base_url'],'',model)
 +        for override in ({'auth_type':'session'},{'headers':{'Authorization':'secret'}},
 +                         {'forward_cookies':True},{'azure':True},{'api_type':'responses'}):
@@ -118,7 +118,7 @@ index 0000000000000000000000000000000000000000..22346c10cc13700656b530301d14f7e7
 +    return {name: value for name, value in payload.items() if name not in {'user', 'metadata'}}
 diff --git a/backend/open_webui/utils/free_llm_catalog.json b/backend/open_webui/utils/free_llm_catalog.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..3b3b6af98908323e010b9074d3d49f18681584ac
+index 0000000000000000000000000000000000000000..2e664188036e7b22aa04295b4979942f42bc0da1
 --- /dev/null
 +++ b/backend/open_webui/utils/free_llm_catalog.json
 @@ -0,0 +1,47 @@
@@ -127,7 +127,7 @@ index 0000000000000000000000000000000000000000..3b3b6af98908323e010b9074d3d49f18
 +  "prefix_id": "FreeLLM",
 +  "hourly_requests_per_ip": 200,
 +  "quota_scope": "shared across all models and clients on the same public IP",
-+  "reviewed": "2026-12-20",
++  "reviewed": "2026-12-23",
 +  "models": [
 +    {
 +      "id": "upstage/solar-mini-4-5-free",
@@ -141,51 +141,51 @@ index 0000000000000000000000000000000000000000..3b3b6af98908323e010b9074d3d49f18
 +      "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5"
 +    },
 +    {
++      "id": "reflection/beam-contributor",
++      "name": "Reflection Beam 1.0 Contributor · 2 место AA",
++      "context_length": 1048576,
++      "vision": false,
++      "vendor": "reflection",
++      "source": "https://artificialanalysis.ai/models/reflection-beam/",
++      "aa_rank": 2,
++      "aa_score": 15,
++      "aa_source": "https://artificialanalysis.ai/models/reflection-beam/"
++    },
++    {
 +      "id": "nvidia/nemotron-3.5-super-vl:free",
-+      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 2 место AA",
++      "name": "NVIDIA Nemotron 3.5 Super VL · 120B · 3 место AA",
 +      "context_length": 1000000,
 +      "vision": true,
 +      "source": "https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/modelcard",
 +      "vendor": "nvidia",
 +      "parameters_b": 120,
-+      "aa_rank": 2,
++      "aa_rank": 3,
 +      "aa_score": 13,
 +      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl"
-+    },
-+    {
-+      "id": "prime-intellect/intellect-4:free",
-+      "name": "Prime Intellect INTELLECT-4 · без оценки AA",
-+      "context_length": 1048576,
-+      "vision": false,
-+      "vendor": "prime-intellect",
-+      "source": "https://ai-gateway.kilo.ai/api/v1/models",
-+      "aa_rank": null,
-+      "aa_score": null,
-+      "aa_source": null
 +    }
 +  ],
 +  "terms": "https://kilo.ai/docs/gateway/models-and-providers",
 +  "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
 +  "selection_count": 3,
-+  "ranking_scope": "Artificial Analysis Intelligence Index v5.1 among verified anonymous Kilo routes. Unranked alternative listed last."
++  "ranking_scope": "Artificial Analysis Intelligence Index v5.1 among verified anonymous Kilo routes."
 +}
 diff --git a/docs/provider-eligibility.md b/docs/provider-eligibility.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..594294fc5a6e41b39fb4f1764f70a60040551c54
+index 0000000000000000000000000000000000000000..ab15bedba0ecba64ae00f42321d9a03cdd4d2b32
 --- /dev/null
 +++ b/docs/provider-eligibility.md
 @@ -0,0 +1,13 @@
 +# FreeLLM
 +
-+Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.1 на 20 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
++Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.1 на 23 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
 +
 +| Место | Модель | Баллы |
 +| --- | --- | --- |
 +| 1 | [Upstage Solar Mini 4.5](https://artificialanalysis.ai/models/solar-mini-4-5) | 23 |
-+| 2 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 13 |
-+| — | Prime Intellect INTELLECT-4 | нет оценки |
++| 2 | [Reflection Beam 1.0 Contributor](https://artificialanalysis.ai/models/reflection-beam/) | 15 |
++| 3 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 13 |
 +
-+INTELLECT-4 доступна как дополнительная модель без места AA. После HTTP 429 повторный вызов инструмента прошёл.
++Reflection может использовать запросы и ответы для улучшения моделей. Не отправляйте конфиденциальные данные.
 +
 +У каждого маршрута подтверждены нулевые тарифы и ответ на синтетический запрос без аккаунта и ключа. Условия Kilo допускают использование запросов для улучшения моделей. Отправляйте только данные, которые можно передавать поставщикам. [Условия Kilo](https://kilo.ai/docs/gateway/models-and-providers)
 diff --git a/src/lib/components/AddConnectionModal.svelte b/src/lib/components/AddConnectionModal.svelte
