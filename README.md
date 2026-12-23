@@ -6,7 +6,11 @@ Self-host Open WebUI on older Windows x64 PCs. The Ivy Bridge build adds Russian
 
 **Quick start.** Extract the Windows ZIP and run `Install.cmd`. For a source build, use `Build.cmd status` and `Build.cmd build` with Python 3.12+, Git and GitHub CLI. [Applied patches](patches/README.md).
 
-Import [Ponytail](skills/ponytail/SKILL.md) under Workspace → Skills. Enable **Learn from chats** under Settings → Personalization to let the selected chat model review durable memories periodically. Background review skips FreeLLM.
+Import [Ponytail](skills/ponytail/SKILL.md) under Workspace → Skills. Chat selects this active skill by default, even with no advisors. Toggle it under **Рой** (Swarm).
+
+Choose the coordinator in the bottom model selector. Open **Рой** to opt into Solar (analysis), Beam (critique), Nemotron (verification) or one local expert. The coordinator cannot also be an advisor. Only the current text is sent to advisors. Kilo providers may train on it. The coordinator gets their notes and the usual chat context. Expand the status history for reports. On HTTP 429, a responding advisor can finish from the current request and its own note. Kilo quotas may be shared. [Free models](docs/provider-eligibility.md).
+
+Enable **Learn from chats** under Settings → Personalization to let the selected chat model review durable memories periodically. Background review skips FreeLLM.
 
 **Evidence.** Five paired in-memory SQLite trials for the file listing path gave a median 92.08 → 4.98 ms on a 160-file fixture. This measures one query path with the source revisions listed in the report.
 
@@ -16,7 +20,11 @@ Import [Ponytail](skills/ponytail/SKILL.md) under Workspace → Skills. Enable *
 
 **Запуск.** Распакуйте ZIP для Windows и запустите `Install.cmd`. Для сборки из исходников выполните `Build.cmd status` и `Build.cmd build` с Python 3.12+, Git и GitHub CLI. [Патчи](patches/README.md).
 
-Импортируйте [Ponytail](skills/ponytail/SKILL.md) в разделе «Рабочая область → Навыки». В настройках персонализации включите «Учиться на диалогах», чтобы выбранная модель периодически обновляла долговременную память. Фоновая обработка пропускает FreeLLM.
+Импортируйте [Ponytail](skills/ponytail/SKILL.md) в разделе «Рабочая область → Навыки». Чат по умолчанию использует активный навык даже без агентов. Переключатель находится в меню **Рой**.
+
+Внизу выберите основную модель. В меню **Рой** отметьте агентов — Solar (аналитик), Beam (критик), Nemotron (проверяющий) или одного локального эксперта. Основная модель координирует остальных. Агентам отправляется текст текущего сообщения без истории и вложений. Kilo может использовать его для обучения. Координатор получает заметки агентов и обычный контекст чата. Разверните историю статусов для просмотра отчётов. При HTTP 429 ответивший агент может продолжить по текущему запросу и своей заметке. Лимит Kilo может быть общим. [Бесплатные модели](docs/provider-eligibility.md).
+
+В настройках персонализации включите «Учиться на диалогах», чтобы выбранная модель периодически обновляла долговременную память. Фоновая обработка пропускает FreeLLM.
 
 **Проверка.** В пяти парных тестах SQLite в памяти медиана получения списка из 160 файлов сократилась с 92,08 до 4,98 мс. Отчёт относится к одному пути запроса и содержит ревизии исходников.
 
