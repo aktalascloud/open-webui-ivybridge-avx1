@@ -109,6 +109,7 @@ from open_webui.utils.mcp.apps import MCPAppResult
 from open_webui.utils.memory import (
     add_memory_context,
     memory_context_enabled,
+    is_free_llm,
     recall_memories,
     review_memory_after_turn,
 )
@@ -2392,6 +2393,9 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             raise Exception(f'{e}')
 
     features = form_data.pop('features', None) or {}
+    if is_free_llm(model) or str(form_data.get('model', '')).startswith('FreeLLM.'):
+        features = {**features, 'memory': False}
+        metadata['features'] = features
     extra_params['__features__'] = features
     if features:
         if 'voice' in features and features['voice']:

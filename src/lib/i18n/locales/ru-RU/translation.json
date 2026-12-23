@@ -2871,7 +2871,7 @@
 	"Search Knowledge": "Поиск знания",
 	"Search Memories": "Поиск воспоминаний",
 	"Learn from chats": "Учиться на диалогах",
-	"Review chats in the background and update saved memories. FreeLLM is excluded.": "Анализировать диалоги в фоне и обновлять сохранённые воспоминания. FreeLLM не участвует.",
+	"Review the first saved turn, corrections and periodic checkpoints. FreeLLM and temporary chats are excluded.": "Проверять первый ответ в сохранённом чате, ваши уточнения и периодически весь недавний контекст. FreeLLM и временные чаты исключены.",
 	"Search Models": "Поиск моделей",
 	"Search Notes": "Поиск заметок",
 	"Search options": "Параметры поиска",

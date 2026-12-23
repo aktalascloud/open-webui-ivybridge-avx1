@@ -1,0 +1,98 @@
+"""Memory loop with isolated SQLite, a synthetic reviewer and no vector service."""
+import asyncio
+import importlib.util
+import json
+from pathlib import Path
+import sys
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+from sqlalchemy.orm import DeclarativeBase
+
+ROOT = Path(__file__).resolve().parents[1] / 'backend/open_webui'
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+async def test():
+    engine = create_async_engine('sqlite+aiosqlite://')
+    session = async_sessionmaker(engine, expire_on_commit=False)
+    config = {'memories.enable': True, 'memories.review_interval_turns': 10}
+    done = asyncio.Event()
+    operations = []
+
+    async def get_many(*keys):
+        return config
+
+    async def generate(*args, **kwargs):
+        return {'choices': [{'message': {'content': json.dumps({'operations': operations})}}]}
+
+    async def write(request, form, user):
+        await models.Memories.apply_memory_operations(user.id, form.operations)
+        done.set()
+
+    mocks = {
+        'open_webui.internal.db': NS(Base=Base, get_async_db_context=lambda db: session()),
+        'open_webui.models.config': NS(Config=NS(get_many=get_many)),
+        'open_webui.utils.chat_id': load('utils/chat_id'),
+        'open_webui.utils.misc': NS(get_content_from_message=lambda m: m.get('content'),
+                                    get_last_user_message_item=lambda items: items[-1]),
+        'open_webui.utils.chat': NS(generate_chat_completion=generate),
+        'open_webui.utils.access_control': NS(has_permission=None),
+        'open_webui.utils.json_codec': NS(JSONCodec=json),
+        'open_webui.routers.memories': NS(UpdateMemoriesForm=NS, update_memories=write),
+    }
+    with patch.dict(sys.modules, mocks):
+        models = load('models/memories')
+        sys.modules['open_webui.models.memories'] = models
+        memory = load('utils/memory')
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+
+        user = NS(id='fixture', role='admin', settings=NS(ui={'memoryAutoLearn': True}))
+        messages = [{'role': 'user', 'content': 'Предпочитаю короткие ответы'}]
+        model = {'id': 'local'}
+        args = dict(request=None, user=user, metadata={'chat_id':'saved','features':{'memory':True}},
+                    form_data={}, assistant_message={'content':'OK'}, messages=messages, model=model)
+        operations.append(dict(action='add', type='user', content='short'))
+        await memory.review_memory_after_turn(**args)
+        await asyncio.wait_for(done.wait(), 5)
+        item, = await models.Memories.get_memories_by_user_id(user.id)
+        assert 'short' in await memory.recall_memories(None, messages, user, model)
+        assert not memory.review_due(messages * 2, 10, False)
+        assert memory.review_due(messages * 10, 10, False)
+        done.clear()
+        messages.append({'role': 'user', 'content': 'Исправь: предпочитаю развёрнутые ответы'})
+        operations[:] = [dict(action='replace', id=item.id, type='user', content='long'),
+                         dict(action='remove', id=item.id)]
+        await memory.review_memory_after_turn(**args)
+        await asyncio.wait_for(done.wait(), 5)
+        updated, = await models.Memories.get_memories_by_user_id(user.id)
+        assert updated.id == item.id and updated.content == 'long'
+        assert not await models.Memories.get_memories_by_user_id('other')
+        done.clear()
+        for blocked in [{'id':'FreeLLM.test'}, {'id':'alias','info':{'base_model_id':'FreeLLM.test'}}]:
+            assert not await memory.recall_memories(None, messages, user, blocked)
+            await memory.review_memory_after_turn(**{**args, 'model':blocked})
+        await memory.review_memory_after_turn(**{**args, 'metadata':{'features':{'memory':True},'chat_id':'temporary:t'}})
+        user.settings.ui['memoryAutoLearn'] = False
+        await memory.review_memory_after_turn(**args)
+        await asyncio.sleep(0.05)
+        assert not done.is_set()
+    await engine.dispose()
+
+
+if __name__ == '__main__':
+    asyncio.run(test())
+    print('MEMORY_SQLITE_RECALL_CORRECTION_ISOLATION_OK')
