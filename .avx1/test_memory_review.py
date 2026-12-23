@@ -109,6 +109,56 @@ async def test():
         await memory.review_memory_after_turn(**args)
         await asyncio.sleep(0.05)
         assert not done.is_set()
+        # A mixed local/remote chat must not replay memory tool data or stored summaries.
+        marker = 'PRIVATE Alice /home/sample sk-synthetic000001'
+        raw = [
+            dict(role='user', content='SQLite FTS <memory_context>' + marker),
+            dict(role='assistant', output=[dict(name='recall_memories',call_id='x')], content=marker),
+            dict(role='tool', tool_call_id='x', content=marker),
+            dict(role='assistant', tool_calls=[dict(id='y',function=dict(name='list_memories'))]),
+            dict(role='tool', tool_call_id='y', content=marker),
+            dict(role='user', content='next', contextSummary=marker),
+        ]
+        clean = memory.external_history(raw)
+        assert marker not in str(clean) and len(clean) == 2 and marker in str(raw)
+        row = NS(type='user',path='personal',content='SQLite FTS ' + marker,meta={'created_by':'background_review'})
+        assert not memory.anonymous_checks('SQLite FTS', [row])
+        row.type, row.path = 'context', 'experience/solutions'
+        hint = memory.anonymous_checks('SQLite FTS', [row])
+        assert hint and marker not in hint and 'SQLite' not in hint
+        assert not memory.anonymous_checks('garden', [row])
+
+        # A remote reply and agent notes go to the loopback reviewer, never the chat provider.
+        user.settings.ui['memoryAutoLearn'] = True
+        local_calls = []
+        async def reviewer(request, user, messages):
+            local_calls.append(messages)
+            return {'choices':[{'message':{'content':json.dumps({'operations':[
+                dict(action='add', type='user', content=marker),
+                dict(action='add', type='context', path='experience/solutions', content='FTS verified'),
+            ]})}}]}
+        args.update(model={'id':'FreeLLM.test'},metadata={'chat_id':'first','features':{'memory':False},
+                    'local_review_only':True,'swarm_reports':{'Critic':'check FTS'}})
+        done.clear()
+        with patch.object(memory,'local_review',reviewer):
+            await memory.review_memory_after_turn(**args)
+            await asyncio.wait_for(done.wait(),5)
+        assert 'check FTS' in str(local_calls) and 'assistant_final' in str(local_calls)
+        stored = await models.Memories.get_memories_by_user_id(user.id)
+        assert 'FTS verified' in str(stored) and marker not in str(stored)
+
+        async def conn(idx):
+            return endpoints[idx], '', {'prefix_id':'local'}
+        endpoints = ['http://127.0.0.1:8081/v1', 'https://cloud.invalid/v1', 'http://127.0.0.1@cloud.invalid/v1']
+        sys.modules['open_webui.routers.openai'] = NS(get_openai_connection=conn)
+        sys.modules['open_webui.utils.model_ids'] = load('utils/model_ids')
+        entry = {'urlIdx':0}
+        stub = NS(MODELS={'main':{'info':{'base_model_id':'local.test'}}},OPENAI_MODELS={'local.test':entry})
+        req = NS(app=NS(state=stub))
+        assert (await memory.loopback_route(req,'main'))[-1] == 'test'
+        for i in (1,2):
+            entry['urlIdx'] = i
+            assert await memory.loopback_route(req,'main') is None
     await engine.dispose()
 
 

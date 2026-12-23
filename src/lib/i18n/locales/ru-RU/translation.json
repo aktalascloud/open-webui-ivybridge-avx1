@@ -2871,7 +2871,7 @@
 	"Search Knowledge": "Поиск знания",
 	"Search Memories": "Поиск воспоминаний",
 	"Learn from chats": "Учиться на диалогах",
-	"Review saved turns automatically. Recall important facts, mistakes and verified solutions in later chats. Excludes FreeLLM and temporary chats.": "После каждого ответа запоминать важные факты, ошибки и подтверждённые решения для следующих чатов. Без FreeLLM и временных чатов.",
+	"Review saved turns. FreeLLM and swarm answers are reviewed locally. Cloud models receive only generic task checks from memory. Temporary chats are excluded.": "Ответы FreeLLM и роя анализирует локальная модель. Из памяти в облако передаются только обезличенные рекомендации по задаче. Временные чаты исключены.",
 	"Search Models": "Поиск моделей",
 	"Search Notes": "Поиск заметок",
 	"Search options": "Параметры поиска",

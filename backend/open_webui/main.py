@@ -1297,6 +1297,7 @@ async def chat_completion(
             'internal': getattr(request.state, 'internal', False) is True,
             'chat_id': chat_id,
             'user_message': user_message,
+            'swarm_requested': bool(swarm_ids),
             'user_message_id': user_message.get('id') if user_message else None,
             'assistant_message_id': form_data.pop('assistant_message_id', None),
             'regeneration_message_id': form_data.pop('regeneration_message_id', None),

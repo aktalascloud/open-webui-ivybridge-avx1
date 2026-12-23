@@ -110,6 +110,9 @@ from open_webui.utils.memory import (
     add_memory_context,
     memory_context_enabled,
     is_free_llm,
+    external_history,
+    loopback_route,
+    anonymous_checks,
     recall_memories,
     review_memory_after_turn,
 )
@@ -2167,6 +2170,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
                             ],
                         ]
 
+    external = is_free_llm(model) or not await loopback_route(request, form_data.get('model'))
+    if external:
+        form_data['messages'] = external_history(form_data.get('messages', []))
+
     if regeneration_prompt:
         form_data['messages'].append({'role': 'user', 'content': regeneration_prompt})
 
@@ -2393,7 +2400,8 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             raise Exception(f'{e}')
 
     features = form_data.pop('features', None) or {}
-    if is_free_llm(model) or str(form_data.get('model', '')).startswith('FreeLLM.'):
+    if external:
+        metadata['local_review_only'] = bool(features.get('memory'))
         features = {**features, 'memory': False}
         metadata['features'] = features
     extra_params['__features__'] = features
@@ -3039,6 +3047,18 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             convert_output_to_messages(initial_output, raw=True, reasoning_format=get_reasoning_format(model))
         )
     metadata['initial_output'] = initial_output
+
+    if is_saved_chat_id(chat_id) and (external or metadata.get('swarm_requested')):
+        requested = {'memory': metadata.get('local_review_only') or features.get('memory')}
+        capabilities = ((model.get('info') or {}).get('meta') or {}).get('capabilities') or {}
+        if capabilities.get('memory', True) and await memory_context_enabled(user, requested):
+            from open_webui.models.memories import Memories
+            text = get_content_from_message(metadata.get('user_message') or {}) or ''
+            checks = anonymous_checks(text, await Memories.get_memories_by_user_id(user.id)) if isinstance(text, str) else ''
+            if checks:
+                metadata['task_checks'] = checks
+                if external:
+                    form_data['messages'] = add_or_update_system_message(checks, form_data['messages'], append=True)
 
     return form_data, metadata, events, False
 

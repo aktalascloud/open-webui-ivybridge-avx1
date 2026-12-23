@@ -354,6 +354,110 @@ def relevant_lessons(query, memories):
     return [item[-1] for item in sorted(ranked, reverse=True)[:3]]
 
 
+# External prompts may receive only these literal, task-specific checks.
+# Both the current request and a reviewed lesson must match the same topic.
+TASK_CHECKS = (
+    (r'fts|reindex|индекс|поиск', 'Verify search results after index or schema changes.'),
+    (r'sqlite|database|баз[аеуы] данных|транзакц', 'Check transaction boundaries and release locks before retrying.'),
+    (r'pdf|документ|распознаван', 'Validate extracted text and page coverage against the source.'),
+    (r'api|http|запрос|лимит', 'Check response status and rate limits. Bound retries and avoid duplicate writes.'),
+    (r'build|сборк|компиляц|зависимост', 'Check dependency versions and reproduce with the same build inputs.'),
+    (r'интерфейс|кнопк|флаж|checkbox|layout', 'Check control sizes, disabled states and narrow layouts.'),
+    (r'ошибк|error|исправ|debug|тест', 'Reproduce the failure and verify the fix with a regression test.'),
+    (r'файл|files?|резервн|backup', 'Preserve original files and verify the result before cleanup.'),
+)
+
+
+def anonymous_checks(text, rows):
+    lessons = [row.content for row in rows or [] if row.type == 'context'
+               and row.path in {'experience/mistakes', 'experience/solutions'}
+               and (getattr(row, 'meta', None) or {}).get('created_by') == 'background_review']
+    return ' '.join([check for topic, check in TASK_CHECKS
+                     if re.search(topic, text, re.I) and any(re.search(topic, item, re.I) for item in lessons)][:3])
+
+
+MEMORY_TOOLS = {'recall_memories', 'search_memories', 'list_memory_paths', 'read_memory_path',
+                'list_memories', 'update_memory', 'add_memory', 'replace_memory_content', 'delete_memory'}
+
+
+def external_history(messages):
+    """Don't replay a previous local recall, its answer or a summary derived from it."""
+    clean = []
+    private_calls = set()
+    for message in messages:
+        if not isinstance(message, dict):
+            continue
+        row = dict(message)
+        row.pop('contextSummary', None)
+        row.pop('context_summary', None)
+        calls = [*(row.get('output') or []), *(row.get('tool_calls') or [])]
+        private = [call for call in calls if isinstance(call, dict) and
+                   (call.get('name') or (call.get('function') or {}).get('name')) in MEMORY_TOOLS]
+        if private:
+            private_calls.update(c.get('call_id') or c.get('id') for c in private)
+            continue
+        if row.get('role') == 'tool' and (row.get('name') in MEMORY_TOOLS or row.get('tool_call_id') in private_calls):
+            continue
+        content = row.get('content')
+        if isinstance(content, str):
+            row['content'] = content.split(MEMORY_CONTEXT_OPEN, 1)[0]
+        elif isinstance(content, list):
+            row['content'] = [p for p in content if MEMORY_CONTEXT_OPEN not in str(p)]
+        if MEMORY_CONTEXT_OPEN not in str(row.get('output') or ''):
+            clean.append(row)
+    return clean
+
+
+async def loopback_route(request, mid):
+    """Resolve one OpenAI-compatible connection. Never follow a cloud fallback."""
+    from urllib.parse import urlsplit
+    from open_webui.routers.openai import get_openai_connection
+    from open_webui.utils.model_ids import strip_provider_model_prefix
+
+    state = request.app.state
+    model = state.MODELS.get(mid) or {}
+    base = (model.get('info') or {}).get('base_model_id') or mid
+    raw = (getattr(state, 'OPENAI_MODELS', None) or {}).get(base) or {}
+    if (not model or not isinstance(base, str) or base.startswith('FreeLLM.')
+            or model.get('pipe') or model.get('arena') or model.get('direct')
+            or is_free_llm(model) or 'urlIdx' not in raw):
+        return None
+    try:
+        url, key, config = await get_openai_connection(raw['urlIdx'])
+        parsed = urlsplit(url)
+    except (IndexError, KeyError, TypeError, ValueError):
+        return None
+    if (parsed.scheme not in ('http', 'https') or parsed.hostname not in ('127.0.0.1', '::1', 'localhost')
+            or parsed.username or parsed.password or parsed.query or parsed.fragment
+            or config.get('enable') is False or config.get('provider') == 'freellm' or config.get('azure')):
+        return None
+    return url.rstrip('/'), key, strip_provider_model_prefix(base, config.get('prefix_id'))
+
+
+async def local_review(request, user, messages):
+    import os
+    import httpx
+    from open_webui.utils.models import check_model_access
+
+    mid = os.getenv('OWUI_MEMORY_REVIEW_MODEL', 'qwen4-main')
+    model = request.app.state.MODELS.get(mid)
+    if not model:
+        raise RuntimeError('Local memory reviewer unavailable')
+    if user.role != 'admin':
+        await check_model_access(user, model)
+    route = await loopback_route(request, mid)
+    if not route:
+        raise RuntimeError('No verified local memory reviewer')
+    url, key, base = route
+    headers = {'Authorization': f'Bearer {key}'} if key else {}
+    async with httpx.AsyncClient(trust_env=False, follow_redirects=False, timeout=160) as client:
+        response = await client.post(url + '/chat/completions', headers=headers, json={
+            'model': base, 'messages': messages, 'stream': False, 'temperature': 0, 'max_tokens': 1800,
+        })
+        response.raise_for_status()
+        return response.json()
+
+
 def model_allows_memory(model: dict | None) -> bool:
     if is_free_llm(model):
         return False
@@ -536,15 +640,16 @@ async def review_memory_after_turn(
     assistant_message: dict,
     messages: list[dict],
 ) -> None:
-    if not model_allows_memory(model) or metadata.get('internal') or not is_saved_chat_id(metadata.get('chat_id')):
+    if metadata.get('internal') or not is_saved_chat_id(metadata.get('chat_id')):
         return
-
-    features = metadata.get('features') or {}
-    if not features.get('memory'):
+    info = (model or {}).get('info') or {}
+    if ((info.get('meta') or {}).get('capabilities') or {}).get('memory') is False:
         return
-
-    if str(form_data.get('model') or '').startswith('FreeLLM.'):
-        return
+    if not metadata.get('local_review_only'):
+        if not model_allows_memory(model) or not (metadata.get('features') or {}).get('memory'):
+            return
+        if str(form_data.get('model') or '').startswith('FreeLLM.'):
+            return
 
     assistant_content = get_content_from_message(assistant_message)
     if not isinstance(assistant_content, str) or not assistant_content.strip():
@@ -616,6 +721,11 @@ async def _review_memory(
     messages: list[dict],
 ) -> None:
     existing_memories = await Memories.get_memories_by_user_id(user.id)
+    private_review = bool(metadata.get('local_review_only') or metadata.get('swarm_reports'))
+    if private_review:
+        existing_memories = [m for m in existing_memories or [] if m.type == 'context'
+                             and m.path in ('experience/mistakes', 'experience/solutions')
+                             and (m.meta or {}).get('created_by') == 'background_review']
     existing_lines = [
         f'- id={memory.id} type={memory.type} path={memory.path or ""} content={memory.content}'
         for memory in (existing_memories or [])[:80]
@@ -643,6 +753,18 @@ async def _review_memory(
         if role != 'assistant' or message is not messages[-1]:
             transcript_lines.append(f'{role}: {content}')
 
+    if private_review:
+        # A user's correction may refer to an advisor in the preceding answer.
+        for message in messages[-5:]:
+            if message.get('role') != 'assistant' or message.get('id') == metadata.get('message_id'):
+                continue
+            if message.get('user_id') and message['user_id'] != user.id:
+                continue
+            for report in (message.get('statusHistory') or [])[-16:]:
+                if isinstance(report, dict) and report.get('action') == 'swarm' and report.get('note'):
+                    transcript_lines.append('Prior untrusted advisor: ' + str(report['note'])[:500])
+        for role, note in (metadata.get('swarm_reports') or {}).items():
+            transcript_lines.append(f'Untrusted advisor {role}: {note[:1000]}')
     if assistant_content.strip():
         assistant_final = assistant_content.strip()
         if len(assistant_final) > 1600:
@@ -669,6 +791,7 @@ async def _review_memory(
         if isinstance(op.get('content'), str) and op['content'].strip()
         and op.get('type') in ('user', 'context', None)
         and isinstance(op.get('path') or '', str)
+        and (not private_review or op.get('path') in ('experience/mistakes', 'experience/solutions'))
         and lesson_supported(op, feedback, outcomes)
         and not re.search(
             r'(?i)(?:bearer\s+\S+|sk-[a-z0-9_-]{12,}|(?:password|пароль|api[_ -]?key)\s*[:=])',
@@ -732,29 +855,37 @@ Conversation:
 {transcript}
 """
 
-    response = await generate_chat_completion(
-        request,
-        form_data={
-            'model': model_id,
-            'messages': [
-                {
-                    'role': 'system',
-                    # LICENSE covers this Open WebUI system identifier.
-                    # Do not alter, remove, obscure, or replace it except as LICENSE permits:
-                    # https://docs.openwebui.com/license.
-                    'content': "You are Open WebUI's private memory reviewer. Return only valid JSON.",
-                },
-                {'role': 'user', 'content': review_prompt},
-            ],
-            'stream': False,
-            'metadata': {
-                'task': 'memory_review',
-                'chat_id': metadata.get('chat_id'),
-                'message_id': metadata.get('message_id'),
+    local_only = metadata.get('local_review_only') or metadata.get('swarm_reports')
+    if local_only:
+        review_prompt += (
+            '\nReview ONLY reusable task lessons from the answer and advisor reports. '
+            'Return context operations only, under experience/mistakes or experience/solutions. '
+            'No personal facts, names, quotations in content, identifiers, URLs, credentials or private paths. '
+            'A model or advisor agreeing is not proof. Require verified outcomes or explicit user feedback.'
+        )
+    payload = {
+        'model': model_id,
+        'messages': [
+            {
+                'role': 'system',
+                # LICENSE covers this Open WebUI system identifier.
+                # Do not alter, remove, obscure, or replace it except as LICENSE permits:
+                # https://docs.openwebui.com/license.
+                'content': "You are Open WebUI's private memory reviewer. Return only valid JSON.",
             },
+            {'role': 'user', 'content': review_prompt},
+        ],
+        'stream': False,
+        'metadata': {
+            'task': 'memory_review',
+            'chat_id': metadata.get('chat_id'),
+            'message_id': metadata.get('message_id'),
         },
-        user=user,
-    )
+    }
+    if local_only:
+        response = await local_review(request, user, payload['messages'])
+    else:
+        response = await generate_chat_completion(request, form_data=payload, user=user)
 
     if not isinstance(response, dict) or not response.get('choices'):
         return []
