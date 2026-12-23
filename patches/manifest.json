@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "5966694b7b950071b4cf8d84bfffb5a2ff45f24c",
-  "downstream_tree_without_patches": "ecff95fbf5d1f9297ae553f29fc7fdf02a849489",
+  "snapshot_source": "17ebd5947bffed95a0bc0bc1ee2babfcfa47da69",
+  "downstream_tree_without_patches": "ee0bc3f35440eedad41ad6661eeae6590d85a974",
   "groups": [
     {
       "patch": "01-swarm.patch",
@@ -165,12 +165,13 @@
     },
     {
       "patch": "12-memory-learning.patch",
-      "description": "Review memories in the background and keep complete entries (#36194) / Фоновое обучение и сохранение целых записей памяти.",
+      "description": "Review the first saved turn, corrections and periodic checkpoints, isolate FreeLLM and preserve whole entries (#36194) / Память с первого ответа, учёт исправлений, изоляция FreeLLM и сохранение целых записей.",
       "paths": [
+        ".avx1/test_memory_review.py",
         "backend/open_webui/utils/memory.py",
         "src/lib/components/chat/Settings/Personalization.svelte"
       ],
-      "sha256": "6c040cbae839ffefb2b8decec2cd091371240c0f0c75c1e3b1b0f63acbc4681f"
+      "sha256": "7d2b9c56e788db5af804ab7c079dd1d4f95b36d9aaaaa783444d329b3822d4e0"
     },
     {
       "patch": "13-ponytail.patch",
@@ -225,7 +226,7 @@
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "7b75dd176d8c6894499ce54028b7041cf35e48f369b369ef2dea69c26b21d985"
+      "sha256": "77267e81227c4ee03692d99203e037091140f1d92d746a4abb55cca6001c2f9e"
     },
     {
       "patch": "16-localization.patch",
@@ -237,7 +238,7 @@
         "src/lib/i18n/locales/ru-RU/translation.json",
         "src/lib/utils/localizedContent.ts"
       ],
-      "sha256": "689462e69584ce877bee11165ab163b74e8424eb82acc4083f0983109859ff3f"
+      "sha256": "9da24492190e5e93da2183f05abdeadd2fe95877d476723503a753d2b72e2ef3"
     },
     {
       "patch": "17-package-assets.patch",
@@ -277,7 +278,7 @@
         ".github/workflows/avx1-build.yml",
         ".gitignore"
       ],
-      "sha256": "b8bc72000bba8af120ef8b47d6b32cae41bb5c46542eedce0742943456f9daa3"
+      "sha256": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108"
     },
     {
       "patch": "20-upstream-regressions.patch",
@@ -297,7 +298,7 @@
       "paths": [
         "README.md"
       ],
-      "sha256": "c6204d7b98e560eb7debbdb866ea8a3f3c80fccd4ca2c2dc0ebaa4804a59c9ed"
+      "sha256": "f56fd8bf34928c954821e7a384441e6da077fef435a87f96c5ef71e415126613"
     },
     {
       "patch": "22-fork-records.patch",
@@ -339,21 +340,21 @@
     "09-tools-and-subagents.patch": "c4fd6ef2999e9f4d6ec376a94ba70ea0d1ca3028d75e87503ed09327a2ef4cbb",
     "10-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
     "11-keyword-ranking.patch": "d1b4bf3157982e0c4551c286e043a8f71be4c48d9c9bec0c33196f5dbcebab7d",
-    "12-memory-learning.patch": "6c040cbae839ffefb2b8decec2cd091371240c0f0c75c1e3b1b0f63acbc4681f",
+    "12-memory-learning.patch": "7d2b9c56e788db5af804ab7c079dd1d4f95b36d9aaaaa783444d329b3822d4e0",
     "13-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "14-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
-    "15-chat-integration.patch": "7b75dd176d8c6894499ce54028b7041cf35e48f369b369ef2dea69c26b21d985",
-    "16-localization.patch": "689462e69584ce877bee11165ab163b74e8424eb82acc4083f0983109859ff3f",
+    "15-chat-integration.patch": "77267e81227c4ee03692d99203e037091140f1d92d746a4abb55cca6001c2f9e",
+    "16-localization.patch": "9da24492190e5e93da2183f05abdeadd2fe95877d476723503a753d2b72e2ef3",
     "17-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
     "18-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
-    "19-ci-build.patch": "b8bc72000bba8af120ef8b47d6b32cae41bb5c46542eedce0742943456f9daa3",
+    "19-ci-build.patch": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108",
     "20-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
-    "21-project-docs.patch": "c6204d7b98e560eb7debbdb866ea8a3f3c80fccd4ca2c2dc0ebaa4804a59c9ed",
+    "21-project-docs.patch": "f56fd8bf34928c954821e7a384441e6da077fef435a87f96c5ef71e415126613",
     "22-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
     "23-runtime.patch": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c",
     "24-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "372fa50db120c63e5cb6ffa9a69f846b9ea890f12940bf80f1e071126c7a82f7",
-    "README.md": "b449307f17826b05eb80def202401693b34b10857dd497dbabb46b48848edb70"
+    "README.md": "5d930dc69aa4b87270c3e64fd3b97528a4b9aab9d378d55e09dccd34db658712"
   }
 }

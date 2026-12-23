@@ -49,10 +49,10 @@ index 0000000000000000000000000000000000000000..81cd1e22f117a086b3819069fe8ff256
 +    subprocess.run([str(manager), pins["platform"], pins["build_tools"], pins["ndk"]], check=True)
 diff --git a/.avx1/build.py b/.avx1/build.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..22beb8fbafab9e61f89935ad8449058a95dc1399
+index 0000000000000000000000000000000000000000..dade9e6c8217c3932bfd3d20bbb3e2ea7061bdf4
 --- /dev/null
 +++ b/.avx1/build.py
-@@ -0,0 +1,321 @@
+@@ -0,0 +1,322 @@
 +"""Build one exact source revision. Outputs contain no local configuration."""
 +from __future__ import annotations
 +import base64
@@ -186,6 +186,7 @@ index 0000000000000000000000000000000000000000..22beb8fbafab9e61f89935ad8449058a
 +        checked_script(ROOT / '.avx1/test_upstream_20261107.py')
 +        checked_script(ROOT / '.avx1/test_free_llm.py')
 +        checked_script(ROOT / '.avx1/test_swarm.py')
++        checked_script(ROOT / '.avx1/test_memory_review.py')
 +        checked_script(ROOT / '.avx1/test_authlib_security.py')
 +        checked_script(ROOT / '.avx1/test_oauthlib_security.py')
 +        checked_script(ROOT / ".avx1/test_mcp_compat.py", "--source", ROOT / "backend/open_webui")

@@ -5,7 +5,7 @@ Only currently applied maintainer differences from the exact official baseline a
 Mainstream-only commits, rejected proposals and reverted experiments are excluded.
 Коммиты самого mainstream, неприменённые предложения и отменённые эксперименты исключены.
 
-Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `5966694b7b950071b4cf8d84bfffb5a2ff45f24c`.
+Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `17ebd5947bffed95a0bc0bc1ee2babfcfa47da69`.
 Patches are already applied in this fork. Apply `series` only to a clean checkout of that exact baseline.
 В этом форке патчи уже применены. `series` предназначен только для чистого checkout указанной базы.
 Apply the numbered patches in the order listed in `series`. Each row describes one topic.
@@ -27,7 +27,7 @@ Assistant microphone/voice/VRM hooks, Strata/FreeLLM controls, scoped tool polic
 | 9 | [09-tools-and-subagents.patch](09-tools-and-subagents.patch) | Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights. Preserve Unicode in tool descriptions (#36767) / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. Сохраняет кириллицу в описаниях инструментов. | 8 |
 | 10 | [10-audio-utf8.patch](10-audio-utf8.patch) | Write speech metadata and transcripts in UTF-8 on Windows / Записывает метаданные и расшифровки речи в UTF-8 на Windows. | 1 |
 | 11 | [11-keyword-ranking.patch](11-keyword-ranking.patch) | Use built-in BM25 for search and tool matching (#36211) and preserve Unicode in batched results (#36767) / Встроенный BM25 для поиска и выбора инструментов. Сохраняет кириллицу в результатах. | 6 |
-| 12 | [12-memory-learning.patch](12-memory-learning.patch) | Review memories in the background and keep complete entries (#36194) / Фоновое обучение и сохранение целых записей памяти. | 2 |
+| 12 | [12-memory-learning.patch](12-memory-learning.patch) | Review the first saved turn, corrections and periodic checkpoints, isolate FreeLLM and preserve whole entries (#36194) / Память с первого ответа, учёт исправлений, изоляция FreeLLM и сохранение целых записей. | 3 |
 | 13 | [13-ponytail.patch](13-ponytail.patch) | Add an importable Ponytail skill / Добавляет импортируемый навык Ponytail. | 1 |
 | 14 | [14-native-json.patch](14-native-json.patch) | Build reviewed MeteorJSON for AVX1 and qualify native cache reuse / Собирает проверенную MeteorJSON для AVX1 и проверяет переиспользование нативного кэша. | 9 |
 | 15 | [15-chat-integration.patch](15-chat-integration.patch) | Integrate voice, tools and routing and reuse repeated chat images per request (#36197). Wire swarm controls and Ponytail. Handle routing events, reasoning duration and empty completions (#36851, #36852, #36957) / Подключает голос, инструменты и маршрутизацию, повторно использует изображения внутри запроса. Подключает рой и Ponytail. Обрабатывает события маршрутизатора, длительность рассуждения и пустые ответы. | 24 |

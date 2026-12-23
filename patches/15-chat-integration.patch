@@ -690,10 +690,18 @@ index 36d5bb07c79e2fd3f91cb9b3cd46e3a38759852f..f716f0a8f5f26fd835177c698e73a8c0
      headers = {
          'Content-Type': 'application/json',
 diff --git a/backend/open_webui/utils/middleware.py b/backend/open_webui/utils/middleware.py
-index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb6753677f9d35a 100644
+index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..7e8f51393db6c5256c31bbb57f13143c895b4eae 100644
 --- a/backend/open_webui/utils/middleware.py
 +++ b/backend/open_webui/utils/middleware.py
-@@ -1828,6 +1828,7 @@ async def chat_completion_files_handler(
+@@ -109,6 +109,7 @@ from open_webui.utils.mcp.apps import MCPAppResult
+ from open_webui.utils.memory import (
+     add_memory_context,
+     memory_context_enabled,
++    is_free_llm,
+     recall_memories,
+     review_memory_after_turn,
+ )
+@@ -1828,6 +1829,7 @@ async def chat_completion_files_handler(
  
  
  async def convert_url_images_to_base64(form_data, user=None):
@@ -701,7 +709,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb67536
      messages = form_data.get('messages', [])
  
      for message in messages:
-@@ -1849,12 +1850,16 @@ async def convert_url_images_to_base64(form_data, user=None):
+@@ -1849,12 +1851,16 @@ async def convert_url_images_to_base64(form_data, user=None):
                  image_url = image_url_data
              else:
                  image_url = ''
@@ -720,7 +728,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb67536
                  if base64_data and isinstance(image_url_data, str):
                      new_content.append({**item, 'image_url': base64_data})
                  elif base64_data:
-@@ -1932,13 +1937,17 @@ def strip_reasoning_details(output: list) -> list:
+@@ -1932,13 +1938,17 @@ def strip_reasoning_details(output: list) -> list:
  
  def strip_tool_images(output: list, model: dict) -> list:
      """Replace tool result images with a text note when the model has Vision turned off."""
@@ -740,7 +748,17 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb67536
                  for part in item.get('output', [])
              ]
              item = {**item, 'output': parts}
-@@ -2506,7 +2515,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+@@ -2383,6 +2393,9 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+             raise Exception(f'{e}')
+ 
+     features = form_data.pop('features', None) or {}
++    if is_free_llm(model) or str(form_data.get('model', '')).startswith('FreeLLM.'):
++        features = {**features, 'memory': False}
++        metadata['features'] = features
+     extra_params['__features__'] = features
+     if features:
+         if 'voice' in features and features['voice']:
+@@ -2506,7 +2519,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
      activated_skill_ids = set(form_data.pop('skill_ids', None) or []) | mentioned_skill_ids
      skill_ids = sorted(activated_skill_ids | set(model.get('info', {}).get('meta', {}).get('skillIds', [])))
      if payload_tools is None and await Config.get('skills.lazy_loading.enable', False):
@@ -749,7 +767,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb67536
      available_skills = []
      terminal_skills = []
  
-@@ -4107,11 +4116,20 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -4107,11 +4120,20 @@ async def non_streaming_chat_response_handler(response, ctx):
              content = (choices[0].get('message', {}).get('content') or '') if choices else ''
              # Native tools only run on the streaming path; still finish the turn.
              tool_calls = choices[0].get('message', {}).get('tool_calls') if choices else None
@@ -772,7 +790,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb67536
                      if not continuing:
                          await event_emitter(
                              {
-@@ -4201,12 +4219,10 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -4201,12 +4223,10 @@ async def non_streaming_chat_response_handler(response, ctx):
                      )
  
                      # Save message in the database
@@ -785,7 +803,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb67536
  
                      if save_to_chat:
                          await Chats.upsert_message_to_chat_by_id_and_message_id(
-@@ -4243,9 +4259,11 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -4243,9 +4263,11 @@ async def non_streaming_chat_response_handler(response, ctx):
      choices = response_data.get('choices', [])
      output = response_data.get('output')
      content = choices[0].get('message', {}).get('content') if choices else ''
@@ -800,7 +818,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb67536
          ctx['assistant_message'] = {
              **({'content': content} if content else {}),
              **({'output': output} if output else {}),
-@@ -4980,6 +4998,7 @@ async def streaming_chat_response_handler(response, ctx):
+@@ -4980,6 +5002,7 @@ async def streaming_chat_response_handler(response, ctx):
                                              'data': data,
                                          }
                                      )
@@ -808,7 +826,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..45c1603966cf7e12db695eababb67536
                                  # Check for Responses API events
                                  elif data.get('type', '').startswith('response.') or data.get('type', '') == 'error':
                                      response_data_type = data.get('type', '')
-@@ -5216,6 +5235,25 @@ async def streaming_chat_response_handler(response, ctx):
+@@ -5216,6 +5239,25 @@ async def streaming_chat_response_handler(response, ctx):
  
                                          # Emit pending tool calls in real-time as Responses events.
                                          if response_tool_calls:
