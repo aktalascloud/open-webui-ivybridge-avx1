@@ -68,6 +68,7 @@ class SwarmTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(child.scope['state'])
         self.assertNotIn('private',str(payload))
         self.assertIn('current',str(payload))
+        self.assertIn(swarm.CATALOG['master_prompt'], payload['messages'][0]['content'])
         self.assertIn('simplest complete solution',str(payload))
         self.assertIn('review',str(body['messages']))
 

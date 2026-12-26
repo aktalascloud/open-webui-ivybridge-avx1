@@ -12,7 +12,8 @@
     const swarm = getContext<Writable<{members: string[], pony: boolean}>>('owui-swarm');
     let show = false;
     $: free = FREE_LLM_CATALOG.models.map(m => ({
-        id: 'FreeLLM.' + m.id, name: m.name.replace(/^NVIDIA /, ''), role: m.role
+        id: 'FreeLLM.' + m.id, name: m.name.replace(/^NVIDIA /, ''), role: m.role, icon: m.icon,
+        detail: m.role + ' · T ' + m.params.temperature + ' · ' + m.context_length.toLocaleString('ru-RU') + ' токенов'
     })).filter(m => $models.some(row => row.id === m.id && !row.info?.meta?.hidden));
     $: cloudCoordinator = free.some(m => m.id === primary);
     function toggle(id: string) {
@@ -31,7 +32,7 @@
             </svg>
             Рой{#if $swarm.members.length} · {$swarm.members.length}{/if}
         </button>
-        <div slot="content" class="max-h-[70dvh] w-80 max-w-[90vw] overflow-y-auto rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-xl dark:border-gray-700 dark:bg-gray-900">
+        <div slot="content" class="max-h-[70dvh] w-96 max-w-[90vw] overflow-y-auto rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-xl dark:border-gray-700 dark:bg-gray-900">
             <label class="flex items-center gap-2 px-1 pb-2">
                 <input class="size-4 shrink-0" type="checkbox" bind:checked={$swarm.pony} disabled={disabled}/>
                 Ponytail <span class="text-xs text-gray-500">во всех режимах</span>
@@ -52,6 +53,7 @@
                         <svg class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
                             <path d="m3 6 5 5 4-7 4 7 5-5-2 11H5L3 6Zm2 14h14"/>
                         </svg>
+                        <img width="24" height="24" class="size-6 shrink-0 rounded-full" src={item.icon} alt="" title={item.detail} />
                         <div class="min-w-0">
                             <div class="truncate text-xs font-medium" title={item.name}>{item.name}</div>
                             <div class="text-xs text-emerald-700 dark:text-emerald-400">Координатор · {item.role}</div>
@@ -62,6 +64,7 @@
                         <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 p-1">
                             <input class="size-4 shrink-0" type="checkbox" checked={$swarm.members.includes(item.id)}
                                 disabled={disabled || !primary} on:change={() => toggle(item.id)}/>
+                            <img width="24" height="24" class="size-6 shrink-0 rounded-full" src={item.icon} alt="" title={item.detail} />
                             <span class="min-w-0"><span class="block truncate text-xs" title={item.name}>{item.name}</span>
                                 <span class="text-xs text-gray-500">{item.role}</span></span>
                         </label>

@@ -6,15 +6,7 @@ from fastapi import HTTPException, Request
 from open_webui.utils.free_llm import CATALOG, check_free_llm_request
 
 ROLES = {f"FreeLLM.{m['id']}": m['role'] for m in CATALOG['models']}
-TASKS = {
-    'Аналитик': 'Предложи решение и обоснуй ключевые шаги.',
-    'Критик': 'Найди риски, противоречия и предложи исправления.',
-    'Проверяющий': 'Проверь факты, предположения и предложи способ проверки.',
-    'Архитектор': 'Спроектируй реализацию, учти зависимости и ограничения ресурсов.',
-    'Редактор': 'Найди пробелы, упрости формулировки и предложи ясную структуру ответа.',
-}
-PONY = (' For coding tasks, use the simplest complete solution. Reuse existing code, preserve data and '
-        'public contracts, verify the affected path and report verification limits.')
+TASKS = {m['role']: m['specialty'] for m in CATALOG['models']}
 
 
 async def validate_member(request, mid):
@@ -122,7 +114,9 @@ async def complete(request, body, user, metadata, members, prompt, ponytail, han
         # Isolate request.state, history, credentials, attachments and parent tool permissions.
         child = Request({**request.scope, 'state': {}, 'headers': [], 'query_string': b''})
         task = TASKS.get(role, 'Дай самостоятельный итоговый ответ по текущему запросу.')
-        instruction = f'{role}. {task} Answer in the user’s language.' + (PONY if ponytail else '')
+        instruction = f"{CATALOG['master_prompt']}\n{role}. {task}"
+        if ponytail:
+            instruction += ' For coding tasks, use the simplest complete solution.'
         if metadata.get('task_checks'):
             instruction += ' ' + metadata['task_checks']
         text = prompt if not prior else prompt + '\n\nТвоя предыдущая заметка для проверки: ' + prior
