@@ -1,9 +1,9 @@
 diff --git a/.avx1/test_swarm.py b/.avx1/test_swarm.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..f3e130f32087b508cc81d3c5c7c1deb9fac4472f
+index 0000000000000000000000000000000000000000..15f34f03cfd2b1085368c0643cd7d7d2cd53494b
 --- /dev/null
 +++ b/.avx1/test_swarm.py
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,76 @@
 +"""Offline, synthetic swarm scheduling and privacy checks."""
 +import asyncio
 +import importlib.util
@@ -74,6 +74,7 @@ index 0000000000000000000000000000000000000000..f3e130f32087b508cc81d3c5c7c1deb9
 +        self.assertFalse(child.scope['state'])
 +        self.assertNotIn('private',str(payload))
 +        self.assertIn('current',str(payload))
++        self.assertIn(swarm.CATALOG['master_prompt'], payload['messages'][0]['content'])
 +        self.assertIn('simplest complete solution',str(payload))
 +        self.assertIn('review',str(body['messages']))
 +
@@ -122,10 +123,10 @@ index 572fde9c2c38198eb68bac06fa498d7a5460f47d..c2b893afd3cf2133cb82fdb843196d1d
                      error_detail = get_response_error_detail(response)
 diff --git a/backend/open_webui/utils/swarm.py b/backend/open_webui/utils/swarm.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..5ce1422c5aafef9655bb99235442a50ae94bbec3
+index 0000000000000000000000000000000000000000..a7de297ce97e4384b5378cdabadf18ed8ea2f921
 --- /dev/null
 +++ b/backend/open_webui/utils/swarm.py
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,144 @@
 +"""One bounded consultation per selected model, then one answer in the parent chat."""
 +import asyncio
 +import json
@@ -134,15 +135,7 @@ index 0000000000000000000000000000000000000000..5ce1422c5aafef9655bb99235442a50a
 +from open_webui.utils.free_llm import CATALOG, check_free_llm_request
 +
 +ROLES = {f"FreeLLM.{m['id']}": m['role'] for m in CATALOG['models']}
-+TASKS = {
-+    'Аналитик': 'Предложи решение и обоснуй ключевые шаги.',
-+    'Критик': 'Найди риски, противоречия и предложи исправления.',
-+    'Проверяющий': 'Проверь факты, предположения и предложи способ проверки.',
-+    'Архитектор': 'Спроектируй реализацию, учти зависимости и ограничения ресурсов.',
-+    'Редактор': 'Найди пробелы, упрости формулировки и предложи ясную структуру ответа.',
-+}
-+PONY = (' For coding tasks, use the simplest complete solution. Reuse existing code, preserve data and '
-+        'public contracts, verify the affected path and report verification limits.')
++TASKS = {m['role']: m['specialty'] for m in CATALOG['models']}
 +
 +
 +async def validate_member(request, mid):
@@ -250,7 +243,9 @@ index 0000000000000000000000000000000000000000..5ce1422c5aafef9655bb99235442a50a
 +        # Isolate request.state, history, credentials, attachments and parent tool permissions.
 +        child = Request({**request.scope, 'state': {}, 'headers': [], 'query_string': b''})
 +        task = TASKS.get(role, 'Дай самостоятельный итоговый ответ по текущему запросу.')
-+        instruction = f'{role}. {task} Answer in the user’s language.' + (PONY if ponytail else '')
++        instruction = f"{CATALOG['master_prompt']}\n{role}. {task}"
++        if ponytail:
++            instruction += ' For coding tasks, use the simplest complete solution.'
 +        if metadata.get('task_checks'):
 +            instruction += ' ' + metadata['task_checks']
 +        text = prompt if not prior else prompt + '\n\nТвоя предыдущая заметка для проверки: ' + prior
@@ -278,10 +273,10 @@ index 0000000000000000000000000000000000000000..5ce1422c5aafef9655bb99235442a50a
 +    return result
 diff --git a/src/lib/components/chat/MessageInput/Swarm.svelte b/src/lib/components/chat/MessageInput/Swarm.svelte
 new file mode 100644
-index 0000000000000000000000000000000000000000..3ba3be5d5a72010a3ad6deaee4675cebc1a380d5
+index 0000000000000000000000000000000000000000..37ca0e128ad4f0be3bd3a40dd30f1148884e5269
 --- /dev/null
 +++ b/src/lib/components/chat/MessageInput/Swarm.svelte
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,82 @@
 +<script lang="ts">
 +    import { getContext } from 'svelte';
 +    import type { Writable } from 'svelte/store';
@@ -296,7 +291,8 @@ index 0000000000000000000000000000000000000000..3ba3be5d5a72010a3ad6deaee4675ceb
 +    const swarm = getContext<Writable<{members: string[], pony: boolean}>>('owui-swarm');
 +    let show = false;
 +    $: free = FREE_LLM_CATALOG.models.map(m => ({
-+        id: 'FreeLLM.' + m.id, name: m.name.replace(/^NVIDIA /, ''), role: m.role
++        id: 'FreeLLM.' + m.id, name: m.name.replace(/^NVIDIA /, ''), role: m.role, icon: m.icon,
++        detail: m.role + ' · T ' + m.params.temperature + ' · ' + m.context_length.toLocaleString('ru-RU') + ' токенов'
 +    })).filter(m => $models.some(row => row.id === m.id && !row.info?.meta?.hidden));
 +    $: cloudCoordinator = free.some(m => m.id === primary);
 +    function toggle(id: string) {
@@ -315,7 +311,7 @@ index 0000000000000000000000000000000000000000..3ba3be5d5a72010a3ad6deaee4675ceb
 +            </svg>
 +            Рой{#if $swarm.members.length} · {$swarm.members.length}{/if}
 +        </button>
-+        <div slot="content" class="max-h-[70dvh] w-80 max-w-[90vw] overflow-y-auto rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-xl dark:border-gray-700 dark:bg-gray-900">
++        <div slot="content" class="max-h-[70dvh] w-96 max-w-[90vw] overflow-y-auto rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-xl dark:border-gray-700 dark:bg-gray-900">
 +            <label class="flex items-center gap-2 px-1 pb-2">
 +                <input class="size-4 shrink-0" type="checkbox" bind:checked={$swarm.pony} disabled={disabled}/>
 +                Ponytail <span class="text-xs text-gray-500">во всех режимах</span>
@@ -336,6 +332,7 @@ index 0000000000000000000000000000000000000000..3ba3be5d5a72010a3ad6deaee4675ceb
 +                        <svg class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
 +                            <path d="m3 6 5 5 4-7 4 7 5-5-2 11H5L3 6Zm2 14h14"/>
 +                        </svg>
++                        <img width="24" height="24" class="size-6 shrink-0 rounded-full" src={item.icon} alt="" title={item.detail} />
 +                        <div class="min-w-0">
 +                            <div class="truncate text-xs font-medium" title={item.name}>{item.name}</div>
 +                            <div class="text-xs text-emerald-700 dark:text-emerald-400">Координатор · {item.role}</div>
@@ -346,6 +343,7 @@ index 0000000000000000000000000000000000000000..3ba3be5d5a72010a3ad6deaee4675ceb
 +                        <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 p-1">
 +                            <input class="size-4 shrink-0" type="checkbox" checked={$swarm.members.includes(item.id)}
 +                                disabled={disabled || !primary} on:change={() => toggle(item.id)}/>
++                            <img width="24" height="24" class="size-6 shrink-0 rounded-full" src={item.icon} alt="" title={item.detail} />
 +                            <span class="min-w-0"><span class="block truncate text-xs" title={item.name}>{item.name}</span>
 +                                <span class="text-xs text-gray-500">{item.role}</span></span>
 +                        </label>

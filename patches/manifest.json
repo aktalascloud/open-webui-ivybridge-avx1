@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "edf0e9dca7e8a7c5fbb07b6cd57b97b288793014",
-  "downstream_tree_without_patches": "ed53337605887feab032edd1403c2f0f5b645716",
+  "snapshot_source": "792dc82a8d078583b74a20feb5c7dc8aaff031f1",
+  "downstream_tree_without_patches": "44f6dae4aab37036c369d15557fdf3c7af0f7f48",
   "groups": [
     {
       "patch": "01-swarm.patch",
@@ -17,7 +17,7 @@
         "src/lib/components/chat/MessageInput/Swarm.svelte",
         "src/lib/components/chat/Messages/ResponseMessage/StatusHistory.svelte"
       ],
-      "sha256": "3d68540ca82d0294893be4140eaa3eb1fab77419b6db6933e3673605cb19ef06"
+      "sha256": "ebd10f047b2a3db3f57fdfa0e7b172e32be968674292ec6cd0ed06c074ea8171"
     },
     {
       "patch": "02-socket-reconnect.patch",
@@ -52,7 +52,7 @@
     },
     {
       "patch": "04-free-llm.patch",
-      "description": "Add the FreeLLM provider catalog, request policy and connection preset / Добавляет каталог FreeLLM, правила запросов и шаблон подключения.",
+      "description": "Add FreeLLM icons, generation defaults, master prompt and provider policy / Добавляет значки, параметры генерации, мастер-промпт и правила FreeLLM.",
       "paths": [
         ".avx1/test_free_llm.mjs",
         ".avx1/test_free_llm.py",
@@ -63,7 +63,7 @@
         "src/lib/components/admin/Settings/Connections.svelte",
         "src/lib/utils/freeLlm.js"
       ],
-      "sha256": "2dabb079ed6ecef0d6648fc731c2fc8da8d2c297f8fe4dce7522ac20ade0e87a"
+      "sha256": "6baf9d54a85a9dccc18ff09bfd504837ea2fbd7187df266300856781f6e54ed8"
     },
     {
       "patch": "05-strata-reasoning.patch",
@@ -337,10 +337,10 @@
     }
   ],
   "files": {
-    "01-swarm.patch": "3d68540ca82d0294893be4140eaa3eb1fab77419b6db6933e3673605cb19ef06",
+    "01-swarm.patch": "ebd10f047b2a3db3f57fdfa0e7b172e32be968674292ec6cd0ed06c074ea8171",
     "02-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
     "03-dependencies.patch": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963",
-    "04-free-llm.patch": "2dabb079ed6ecef0d6648fc731c2fc8da8d2c297f8fe4dce7522ac20ade0e87a",
+    "04-free-llm.patch": "6baf9d54a85a9dccc18ff09bfd504837ea2fbd7187df266300856781f6e54ed8",
     "05-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
     "06-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
     "07-protected-media.patch": "9c093a7d87754b874eb7f29d6fa7f55f8192e1962c52b5d8896e3e4e7772d78f",
@@ -364,6 +364,6 @@
     "25-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "cd6911d7fe8141d61d36ccf0a7749abe1c57c0ccea80ec41e045d03e45601b3a",
-    "README.md": "e5a401677c022f5ed4cd2e2832cb3fb765efc6877961abe1975306b4080b3706"
+    "README.md": "509cdbea72a115e18b1be6f6fc0f3bfdd2132ede676d762e9768fbd3a15d93d5"
   }
 }
