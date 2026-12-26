@@ -1,6 +1,6 @@
 diff --git a/.avx1/test_free_llm.mjs b/.avx1/test_free_llm.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..5b13e938a3eb80add504fcc8c254b2fcd03ffd24
+index 0000000000000000000000000000000000000000..e31287638f7fcfa2d4b2850c1941bde84f193eb7
 --- /dev/null
 +++ b/.avx1/test_free_llm.mjs
 @@ -0,0 +1,15 @@
@@ -8,20 +8,20 @@ index 0000000000000000000000000000000000000000..5b13e938a3eb80add504fcc8c254b2fc
 +import assert from 'node:assert/strict';
 +import {freeLlmPreset,FREE_LLM_CATALOG} from '../src/lib/utils/freeLlm.js';
 +
-+test('one anonymous preset exposes the three reviewed models without changing the catalog',()=>{
++test('one anonymous preset exposes the five reviewed models without changing the catalog',()=>{
 + const preset=freeLlmPreset();
 + assert.equal(preset.key,'');assert.equal(preset.auth_type,'none');
 + assert.equal(preset.forward_cookies,false);assert.deepEqual(preset.headers,{});
 + assert.equal(preset.provider,'freellm');assert.equal(preset.prefix_id,'FreeLLM');
-+ assert.equal(preset.model_ids.length,3);assert.equal(FREE_LLM_CATALOG.hourly_requests_per_ip,200);
-+ assert.equal(new Set(preset.model_ids).size,3);
-+ preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,3);
-+ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,3]);
-+ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[23,15,13]);
++ assert.equal(preset.model_ids.length,5);assert.equal(FREE_LLM_CATALOG.hourly_requests_per_ip,200);
++ assert.equal(new Set(preset.model_ids).size,5);
++ preset.model_ids.length=0;assert.equal(freeLlmPreset().model_ids.length,5);
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_rank),[1,2,3,null,null]);
++ assert.deepEqual(FREE_LLM_CATALOG.models.map(m=>m.aa_score),[23,15,13,null,null]);
 +});
 diff --git a/.avx1/test_free_llm.py b/.avx1/test_free_llm.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..8a77f8b28c62d0966a452ac404553f3c420497a9
+index 0000000000000000000000000000000000000000..5ac996b7a934ffdbf44d4d2d0a9e30c62d8fb94c
 --- /dev/null
 +++ b/.avx1/test_free_llm.py
 @@ -0,0 +1,60 @@
@@ -43,12 +43,12 @@ index 0000000000000000000000000000000000000000..8a77f8b28c62d0966a452ac404553f3c
 +
 +
 +class FreeLLM(unittest.IsolatedAsyncioTestCase):
-+    def test_only_three_reviewed_models_and_no_paid_or_credential_fallback(self):
++    def test_only_five_reviewed_models_and_no_paid_or_credential_fallback(self):
 +        cfg={'provider':'freellm','auth_type':'none'}
 +        models=[m['id'] for m in policy.CATALOG['models']]
-+        self.assertEqual(len(set(models)),3)
-+        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3])
-+        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [23, 15, 13])
++        self.assertEqual(len(set(models)),5)
++        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3, None, None])
++        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [23, 15, 13, None, None])
 +        for model in models:policy.check_free_llm_request(cfg,policy.CATALOG['base_url'],'',model)
 +        for override in ({'auth_type':'session'},{'headers':{'Authorization':'secret'}},
 +                         {'forward_cookies':True},{'azure':True},{'api_type':'responses'}):
@@ -118,10 +118,10 @@ index 0000000000000000000000000000000000000000..22346c10cc13700656b530301d14f7e7
 +    return {name: value for name, value in payload.items() if name not in {'user', 'metadata'}}
 diff --git a/backend/open_webui/utils/free_llm_catalog.json b/backend/open_webui/utils/free_llm_catalog.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5f07c6a1d4b60797ee2f3e46dd59f1f889e44c8e
+index 0000000000000000000000000000000000000000..c5477370c724026bb320fdd56aed43772e987e77
 --- /dev/null
 +++ b/backend/open_webui/utils/free_llm_catalog.json
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,74 @@
 +{
 +  "base_url": "https://ai-gateway.kilo.ai/api/v1",
 +  "prefix_id": "FreeLLM",
@@ -138,7 +138,8 @@ index 0000000000000000000000000000000000000000..5f07c6a1d4b60797ee2f3e46dd59f1f8
 +      "source": "https://artificialanalysis.ai/models/solar-mini-4-5",
 +      "aa_rank": 1,
 +      "aa_score": 23,
-+      "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5"
++      "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5",
++      "role": "Аналитик"
 +    },
 +    {
 +      "id": "reflection/beam-contributor",
@@ -149,7 +150,8 @@ index 0000000000000000000000000000000000000000..5f07c6a1d4b60797ee2f3e46dd59f1f8
 +      "source": "https://artificialanalysis.ai/models/reflection-beam/",
 +      "aa_rank": 2,
 +      "aa_score": 15,
-+      "aa_source": "https://artificialanalysis.ai/models/reflection-beam/"
++      "aa_source": "https://artificialanalysis.ai/models/reflection-beam/",
++      "role": "Критик"
 +    },
 +    {
 +      "id": "nvidia/nemotron-3.5-super-vl:free",
@@ -161,20 +163,45 @@ index 0000000000000000000000000000000000000000..5f07c6a1d4b60797ee2f3e46dd59f1f8
 +      "parameters_b": 120,
 +      "aa_rank": 3,
 +      "aa_score": 13,
-+      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl"
++      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl",
++      "role": "Проверяющий"
++    },
++    {
++      "id": "nvidia/nemotron-3.5-lightning:free",
++      "name": "NVIDIA Nemotron 3.5 Lightning · AA 5.1.1 —",
++      "context_length": 1000000,
++      "vision": false,
++      "vendor": "nvidia",
++      "source": "https://artificialanalysis.ai/models/nemotron-3-5-lightning",
++      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-lightning",
++      "aa_score": null,
++      "aa_rank": null,
++      "role": "Архитектор"
++    },
++    {
++      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
++      "name": "NVIDIA Nemotron 3 Nano Omni · AA 5.1.1 —",
++      "context_length": 256000,
++      "vision": true,
++      "vendor": "nvidia",
++      "source": "https://artificialanalysis.ai/models/nemotron-3-nano-omni-30b-a3b",
++      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-nano-omni-30b-a3b",
++      "aa_score": null,
++      "aa_rank": null,
++      "role": "Редактор"
 +    }
 +  ],
 +  "terms": "https://kilo.ai/docs/gateway/models-and-providers",
 +  "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
-+  "selection_count": 3,
-+  "ranking_scope": "Artificial Analysis Intelligence Index v5.1.1 among verified anonymous Kilo routes."
++  "selection_count": 5,
++  "ranking_scope": "AA Intelligence Index v5.1.1 among verified anonymous Kilo routes. Two supplemental models have no comparable current score."
 +}
 diff --git a/docs/provider-eligibility.md b/docs/provider-eligibility.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..c8d0de786adbaa77e8b8ddfe4ba2d6367aa2820e
+index 0000000000000000000000000000000000000000..9badb47236db020953f75ccfc1ce08d68abefbbf
 --- /dev/null
 +++ b/docs/provider-eligibility.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,17 @@
 +# FreeLLM
 +
 +Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.1.1 на 26 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
@@ -184,6 +211,10 @@ index 0000000000000000000000000000000000000000..c8d0de786adbaa77e8b8ddfe4ba2d636
 +| 1 | [Upstage Solar Mini 4.5](https://artificialanalysis.ai/models/solar-mini-4-5) | 23 |
 +| 2 | [Reflection Beam 1.0 Contributor](https://artificialanalysis.ai/models/reflection-beam/) | 15 |
 +| 3 | [NVIDIA Nemotron 3.5 Super VL](https://artificialanalysis.ai/models/nemotron-3-5-super-vl) | 13 |
++| — | [NVIDIA Nemotron 3.5 Lightning](https://artificialanalysis.ai/models/nemotron-3-5-lightning) | нет оценки v5.1.1 |
++| — | [NVIDIA Nemotron 3 Nano Omni](https://artificialanalysis.ai/models/nemotron-3-nano-omni-30b-a3b) | нет оценки v5.1.1 |
++
++Два дополнительных участника прошли проверку инструментов. Их прежние оценки AA не сопоставлялись с текущей шкалой.
 +
 +Reflection может использовать запросы и ответы для улучшения моделей. Не отправляйте конфиденциальные данные.
 +
