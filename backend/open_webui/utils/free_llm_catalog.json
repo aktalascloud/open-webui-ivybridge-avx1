@@ -3,7 +3,7 @@
   "prefix_id": "FreeLLM",
   "hourly_requests_per_ip": 200,
   "quota_scope": "shared across all models and clients on the same public IP",
-  "reviewed": "2026-12-23",
+  "reviewed": "2026-12-26",
   "models": [
     {
       "id": "upstage/solar-mini-4-5-free",
@@ -43,5 +43,5 @@
   "terms": "https://kilo.ai/docs/gateway/models-and-providers",
   "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
   "selection_count": 3,
-  "ranking_scope": "Artificial Analysis Intelligence Index v5.1 among verified anonymous Kilo routes."
+  "ranking_scope": "Artificial Analysis Intelligence Index v5.1.1 among verified anonymous Kilo routes."
 }
