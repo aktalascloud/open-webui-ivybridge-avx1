@@ -10,7 +10,7 @@
   "sources": {
     "src/lib/utils/assistantCompatibility.js": "44efcb7b1fffefbf17c25e0a3596ba65775a337de6f30df9f353428a46ec8abb",
     "src/lib/components/chat/MessageInput.svelte": "7be2497d33acc01681559d860be5be9574b8e17007bee7e6fef79f60c930ce1a",
-    "src/lib/components/chat/Chat.svelte": "7742b3e158f5bdb4c0ba97eca4628208402c07cbdf5a0f85239a1e03a94abdfc",
+    "src/lib/components/chat/Chat.svelte": "771a47131fa33cc34842febd24fd508a9aa050d28d7b292fe17a1f76c57025d2",
     "src/lib/apis/audio/index.ts": "f64a9d2ea7483c181e34216055690cd839530a2ff1a7c253a2c865cf760955f1",
     "src/lib/components/chat/Messages/ResponseMessage.svelte": "ca6477f52e9a0ab24d4ae3a450b7f909a819f81dd05d82cbd91a6f2ce1885624",
     "src/lib/components/chat/MessageInput/CallOverlay.svelte": "ed3a64f4a3a9f30873084850b55d6ce193556585c01756c605cc5160e3e324b3"

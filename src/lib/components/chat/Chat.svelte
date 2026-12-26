@@ -5573,7 +5573,7 @@
 				localStorage.token,
 				{
 					id: _chatId,
-					title: draftTitle || $i18n.t('New Chat'),
+					title: selectedModelIds[0]?.startsWith('agent:') ? 'New Chat' : draftTitle || $i18n.t('New Chat'),
 					...(parentChatId && { originalChatId: parentChatId, branchPointMessageId }),
 					models: selectedModels,
 					terminal_id: $selectedTerminalId,
