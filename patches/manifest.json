@@ -4,12 +4,12 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "90c47f4ae4b394f8ce28b047a04999500c8d0daa",
-  "downstream_tree_without_patches": "5ea839f6573cdc49961312416d76e94f6cdd3398",
+  "snapshot_source": "edf0e9dca7e8a7c5fbb07b6cd57b97b288793014",
+  "downstream_tree_without_patches": "ed53337605887feab032edd1403c2f0f5b645716",
   "groups": [
     {
       "patch": "01-swarm.patch",
-      "description": "Choose a coordinator and advisors among five Kilo models, report each role and handle quotas. Default Ponytail in chat / Рой из пяти FreeLLM с выбором участников, ролями, статусами и заменой при лимите. Ponytail по умолчанию.",
+      "description": "Use the chat model as coordinator with up to five Kilo advisors, report each role and handle quotas. Default Ponytail in chat / Рой из пяти FreeLLM с выбором участников, ролями, статусами и заменой при лимите. Ponytail по умолчанию.",
       "paths": [
         ".avx1/test_swarm.py",
         "backend/open_webui/main.py",
@@ -17,7 +17,7 @@
         "src/lib/components/chat/MessageInput/Swarm.svelte",
         "src/lib/components/chat/Messages/ResponseMessage/StatusHistory.svelte"
       ],
-      "sha256": "0c49a5d0cbf177a579fb787d4641b27bfc91415eba6b9da7cc26ebed2ad7f292"
+      "sha256": "3d68540ca82d0294893be4140eaa3eb1fab77419b6db6933e3673605cb19ef06"
     },
     {
       "patch": "02-socket-reconnect.patch",
@@ -234,7 +234,7 @@
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "68d4f5fe79cf02c440fc479b0e897f92b3d6ccbe7ddc456b4ef2459a27a7890c"
+      "sha256": "0cdce36d48514cafa1b3bd436d3ec9e11ae561a9c0057b038d4a03dc458c81ca"
     },
     {
       "patch": "17-localization.patch",
@@ -306,7 +306,7 @@
       "paths": [
         "README.md"
       ],
-      "sha256": "afde5f3b4c74735e3918e93c30be2f93d19bbc6ade8ce78e212faa18ce29b0d5"
+      "sha256": "e5ff0d58e2ed21ea61770546816bf9637295be59586fdf733bf6fd516f7627c8"
     },
     {
       "patch": "23-fork-records.patch",
@@ -337,7 +337,7 @@
     }
   ],
   "files": {
-    "01-swarm.patch": "0c49a5d0cbf177a579fb787d4641b27bfc91415eba6b9da7cc26ebed2ad7f292",
+    "01-swarm.patch": "3d68540ca82d0294893be4140eaa3eb1fab77419b6db6933e3673605cb19ef06",
     "02-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
     "03-dependencies.patch": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963",
     "04-free-llm.patch": "2dabb079ed6ecef0d6648fc731c2fc8da8d2c297f8fe4dce7522ac20ade0e87a",
@@ -352,18 +352,18 @@
     "13-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "14-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
     "15-codex-resume.patch": "ca95c4c71a4836e18909f8f29d3b2198dfc282fb69808bbde541a490683f13bd",
-    "16-chat-integration.patch": "68d4f5fe79cf02c440fc479b0e897f92b3d6ccbe7ddc456b4ef2459a27a7890c",
+    "16-chat-integration.patch": "0cdce36d48514cafa1b3bd436d3ec9e11ae561a9c0057b038d4a03dc458c81ca",
     "17-localization.patch": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48",
     "18-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
     "19-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
     "20-ci-build.patch": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108",
     "21-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
-    "22-project-docs.patch": "afde5f3b4c74735e3918e93c30be2f93d19bbc6ade8ce78e212faa18ce29b0d5",
+    "22-project-docs.patch": "e5ff0d58e2ed21ea61770546816bf9637295be59586fdf733bf6fd516f7627c8",
     "23-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
     "24-runtime.patch": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c",
     "25-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "cd6911d7fe8141d61d36ccf0a7749abe1c57c0ccea80ec41e045d03e45601b3a",
-    "README.md": "49109d7ccac381b0b3589b619d65b5052caf0d398d0fcf94d1df859da4422628"
+    "README.md": "e5a401677c022f5ed4cd2e2832cb3fb765efc6877961abe1975306b4080b3706"
   }
 }

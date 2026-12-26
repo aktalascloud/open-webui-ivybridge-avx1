@@ -1,6 +1,6 @@
 diff --git a/.avx1/frontend-contract.json b/.avx1/frontend-contract.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..767b88dac9c9f2b95ed1b871d1241f0fc2b2d783
+index 0000000000000000000000000000000000000000..968c156249ce58b4b5d70f64d6fa181615fab79b
 --- /dev/null
 +++ b/.avx1/frontend-contract.json
 @@ -0,0 +1,28 @@
@@ -16,7 +16,7 @@ index 0000000000000000000000000000000000000000..767b88dac9c9f2b95ed1b871d1241f0f
 +  "sources": {
 +    "src/lib/utils/assistantCompatibility.js": "44efcb7b1fffefbf17c25e0a3596ba65775a337de6f30df9f353428a46ec8abb",
 +    "src/lib/components/chat/MessageInput.svelte": "7be2497d33acc01681559d860be5be9574b8e17007bee7e6fef79f60c930ce1a",
-+    "src/lib/components/chat/Chat.svelte": "6fe9f8966f8f15dd1e3ad091f77313e0181724259e2261cba0269081b08e4a95",
++    "src/lib/components/chat/Chat.svelte": "53b0e70a41221383edc69b849633a26363deaf0b6d292c528d25a05689c47e08",
 +    "src/lib/apis/audio/index.ts": "f64a9d2ea7483c181e34216055690cd839530a2ff1a7c253a2c865cf760955f1",
 +    "src/lib/components/chat/Messages/ResponseMessage.svelte": "ca6477f52e9a0ab24d4ae3a450b7f909a819f81dd05d82cbd91a6f2ce1885624",
 +    "src/lib/components/chat/MessageInput/CallOverlay.svelte": "ed3a64f4a3a9f30873084850b55d6ce193556585c01756c605cc5160e3e324b3"
@@ -933,7 +933,7 @@ index 374b5b49045e33e6727b31a1f3ac41b9511d845d..28e3e7d766814cce91884e45df5745c4
  
  from open_webui.utils.json_codec import JSONCodec
 diff --git a/src/lib/components/chat/Chat.svelte b/src/lib/components/chat/Chat.svelte
-index 7eec01e380df1d055f3d492d463078f42931b0c4..dd8e1a6dc4a402a9bccf932e0ad19a4a566c81e8 100644
+index 7eec01e380df1d055f3d492d463078f42931b0c4..1fe90a064c83767c746389595d3d240dbdb975f6 100644
 --- a/src/lib/components/chat/Chat.svelte
 +++ b/src/lib/components/chat/Chat.svelte
 @@ -1,4 +1,6 @@
@@ -963,7 +963,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..dd8e1a6dc4a402a9bccf932e0ad19a4a
 +		if (swarmChat) swarm.set({ members: [], pony: true });
 +		swarmChat = $chatId;
 +	}
-+	$: if ($swarm.members.length && (selectedModels.length !== 1 || !selectedModels[0]?.startsWith('FreeLLM.'))) {
++	$: if ($swarm.members.length && (selectedModels.length !== 1 || !selectedModels[0] || selectedModels[0].startsWith('agent:'))) {
 +		$swarm.members = [];
 +	} else if ($swarm.members.some(id => selectedModels.includes(id) || !$models.some(m => m.id === id))) {
 +		$swarm.members = $swarm.members.filter(id => !selectedModels.includes(id) && $models.some(m => m.id === id));
@@ -1055,7 +1055,7 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..dd8e1a6dc4a402a9bccf932e0ad19a4a
  		const skillIds = [...selectedSkillIds];
 +		if ($swarm.pony && !skillIds.includes('ponytail')) skillIds.push('ponytail');
 +		const advisors = !continueResponse && !regenerationMessageId && selectedModels.length === 1 &&
-+			model.id.startsWith('FreeLLM.') && userMessage?.content?.trim?.()
++			!model.id.startsWith('agent:') && userMessage?.content?.trim?.()
 +			? $swarm.members.filter(id => id !== model.id) : [];
  
  		// Only send terminal_id if the model has terminal capability enabled
