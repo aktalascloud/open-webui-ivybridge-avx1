@@ -118,7 +118,7 @@ index 0000000000000000000000000000000000000000..22346c10cc13700656b530301d14f7e7
 +    return {name: value for name, value in payload.items() if name not in {'user', 'metadata'}}
 diff --git a/backend/open_webui/utils/free_llm_catalog.json b/backend/open_webui/utils/free_llm_catalog.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..2e664188036e7b22aa04295b4979942f42bc0da1
+index 0000000000000000000000000000000000000000..5f07c6a1d4b60797ee2f3e46dd59f1f889e44c8e
 --- /dev/null
 +++ b/backend/open_webui/utils/free_llm_catalog.json
 @@ -0,0 +1,47 @@
@@ -127,7 +127,7 @@ index 0000000000000000000000000000000000000000..2e664188036e7b22aa04295b4979942f
 +  "prefix_id": "FreeLLM",
 +  "hourly_requests_per_ip": 200,
 +  "quota_scope": "shared across all models and clients on the same public IP",
-+  "reviewed": "2026-12-23",
++  "reviewed": "2026-12-26",
 +  "models": [
 +    {
 +      "id": "upstage/solar-mini-4-5-free",
@@ -167,17 +167,17 @@ index 0000000000000000000000000000000000000000..2e664188036e7b22aa04295b4979942f
 +  "terms": "https://kilo.ai/docs/gateway/models-and-providers",
 +  "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
 +  "selection_count": 3,
-+  "ranking_scope": "Artificial Analysis Intelligence Index v5.1 among verified anonymous Kilo routes."
++  "ranking_scope": "Artificial Analysis Intelligence Index v5.1.1 among verified anonymous Kilo routes."
 +}
 diff --git a/docs/provider-eligibility.md b/docs/provider-eligibility.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..ab15bedba0ecba64ae00f42321d9a03cdd4d2b32
+index 0000000000000000000000000000000000000000..c8d0de786adbaa77e8b8ddfe4ba2d6367aa2820e
 --- /dev/null
 +++ b/docs/provider-eligibility.md
 @@ -0,0 +1,13 @@
 +# FreeLLM
 +
-+Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.1 на 23 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
++Места среди проверенных бесплатных маршрутов Kilo по Artificial Analysis Intelligence Index v5.1.1 на 26 декабря 2026 года. Лимит общий для IP — 200 запросов в час.
 +
 +| Место | Модель | Баллы |
 +| --- | --- | --- |

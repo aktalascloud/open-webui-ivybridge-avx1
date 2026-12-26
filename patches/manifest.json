@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "77acd9ad752d24b40e9d277d431ba288519dca18",
-  "downstream_tree_without_patches": "340b4eea000d7e786506ca506f2ff3287e9bf085",
+  "snapshot_source": "d40ba124157097556ed3c4535d3e5e785b3ba587",
+  "downstream_tree_without_patches": "317e6ca57eaaef3ceebb3b940c763535b462e4ad",
   "groups": [
     {
       "patch": "01-swarm.patch",
@@ -63,7 +63,7 @@
         "src/lib/components/admin/Settings/Connections.svelte",
         "src/lib/utils/freeLlm.js"
       ],
-      "sha256": "8515958a9546af941f6d8621543b892e829483cdf67611dae590fbe3e9cef093"
+      "sha256": "c40ddc79d18f4b5e6e01f867edde076854bd520aac67fb8ed37ce0e55b7adca5"
     },
     {
       "patch": "05-strata-reasoning.patch",
@@ -198,8 +198,16 @@
       "sha256": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0"
     },
     {
-      "patch": "15-chat-integration.patch",
-      "description": "Integrate voice, tools and routing and reuse repeated chat images per request (#36197). Wire swarm controls and Ponytail. Handle routing events, reasoning duration and empty completions (#36851, #36852, #36957) / Подключает голос, инструменты и маршрутизацию, повторно использует изображения внутри запроса. Подключает рой и Ponytail. Обрабатывает события маршрутизатора, длительность рассуждения и пустые ответы.",
+      "patch": "15-codex-resume.patch",
+      "description": "Avoid replaying full Codex history on resume and verify the fork point (#37023) / Возобновляет длинные чаты Codex без выгрузки всех ходов и проверяет точку ветвления.",
+      "paths": [
+        "backend/open_webui/utils/agents/codex.py"
+      ],
+      "sha256": "ca95c4c71a4836e18909f8f29d3b2198dfc282fb69808bbde541a490683f13bd"
+    },
+    {
+      "patch": "16-chat-integration.patch",
+      "description": "Integrate voice, tools and routing and reuse repeated chat images per request (#36197). Wire swarm controls and Ponytail. Continue after compaction and fix agent titles (#37056, #37112). Handle routing events, reasoning duration and empty completions (#36851, #36852, #36957) / Подключает голос, инструменты и маршрутизацию, повторно использует изображения внутри запроса. Подключает рой и Ponytail. Исправляет продолжение после сжатия контекста и заголовки чатов агентов. Обрабатывает события маршрутизатора, длительность рассуждения и пустые ответы.",
       "paths": [
         ".avx1/frontend-contract.json",
         ".avx1/frontend_contract.py",
@@ -226,10 +234,10 @@
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "62bef65f139a25f0650fb00aaaa6e4fb7af709c5ff0a9212e23c35128c6727e5"
+      "sha256": "0e0ce71fda7dc282c144eb80b3d026512bba0fdb0d5df43a08f0dc00203b59ca"
     },
     {
-      "patch": "16-localization.patch",
+      "patch": "17-localization.patch",
       "description": "Translate fork controls and localize generated UI content / Переводит настройки форка и локализует содержимое интерфейса.",
       "paths": [
         ".avx1/locale-allowlist.json",
@@ -241,7 +249,7 @@
       "sha256": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48"
     },
     {
-      "patch": "17-package-assets.patch",
+      "patch": "18-package-assets.patch",
       "description": "Adjust WebUI package hooks, Vite build and bundled browser assets / Адаптирует упаковку WebUI, сборку Vite и ресурсы браузера.",
       "paths": [
         "hatch_build.py",
@@ -253,7 +261,7 @@
       "sha256": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac"
     },
     {
-      "patch": "18-portable-install.patch",
+      "patch": "19-portable-install.patch",
       "description": "Provide portable build commands and the fork installer / Добавляет команды переносимой сборки и установщик.",
       "paths": [
         ".avx1/Install.cmd",
@@ -264,7 +272,7 @@
       "sha256": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9"
     },
     {
-      "patch": "19-ci-build.patch",
+      "patch": "20-ci-build.patch",
       "description": "Pin toolchains and package inputs, and run the fork build and publication checks / Закрепляет инструменты и входы сборки, запускает проверки пакетов и публикации.",
       "paths": [
         ".avx1/android_sdk.py",
@@ -281,7 +289,7 @@
       "sha256": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108"
     },
     {
-      "patch": "20-upstream-regressions.patch",
+      "patch": "21-upstream-regressions.patch",
       "description": "Exercise adapted upstream contracts and regression fixtures / Проверяет адаптированные контракты upstream и сценарии регрессий.",
       "paths": [
         ".avx1/test_daily_20261029.py",
@@ -293,7 +301,7 @@
       "sha256": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee"
     },
     {
-      "patch": "21-project-docs.patch",
+      "patch": "22-project-docs.patch",
       "description": "Document fork setup, support and license terms / Описывает установку, поддержку и условия лицензирования форка.",
       "paths": [
         "README.md"
@@ -301,7 +309,7 @@
       "sha256": "0479ee5c02b6e094d4b301ade432ac57039f59316d34584307f41d4ad70dbf19"
     },
     {
-      "patch": "22-fork-records.patch",
+      "patch": "23-fork-records.patch",
       "description": "Record fork changes, upstream reviews and qualification measurements / Хранит журнал изменений, разбор upstream и результаты проверок.",
       "paths": [
         ".avx1/PATCHES.json",
@@ -311,7 +319,7 @@
       "sha256": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a"
     },
     {
-      "patch": "23-runtime.patch",
+      "patch": "24-runtime.patch",
       "description": "Local runtime, integration, security, dependency and platform adaptations / Наши изменения работы, интеграций, безопасности и платформ.",
       "paths": [
         "backend/open_webui/models/files.py",
@@ -320,7 +328,7 @@
       "sha256": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c"
     },
     {
-      "patch": "24-build.patch",
+      "patch": "25-build.patch",
       "description": "Our reproducible build, toolchain and CI recipes / Наши сборочные рецепты, toolchain и CI.",
       "paths": [
         ".avx1/audit_frontend.py"
@@ -332,7 +340,7 @@
     "01-swarm.patch": "2ab5a42f0586ba4891bf872e5f63e607ef38fb557a3816df3a9b0ac11e888c8d",
     "02-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
     "03-dependencies.patch": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963",
-    "04-free-llm.patch": "8515958a9546af941f6d8621543b892e829483cdf67611dae590fbe3e9cef093",
+    "04-free-llm.patch": "c40ddc79d18f4b5e6e01f867edde076854bd520aac67fb8ed37ce0e55b7adca5",
     "05-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
     "06-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
     "07-protected-media.patch": "9c093a7d87754b874eb7f29d6fa7f55f8192e1962c52b5d8896e3e4e7772d78f",
@@ -343,18 +351,19 @@
     "12-memory-learning.patch": "f5248db99e2c1f489d96e62fc36ed97adb48304d8ea9b999b7e212b1dfbb19eb",
     "13-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "14-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
-    "15-chat-integration.patch": "62bef65f139a25f0650fb00aaaa6e4fb7af709c5ff0a9212e23c35128c6727e5",
-    "16-localization.patch": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48",
-    "17-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
-    "18-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
-    "19-ci-build.patch": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108",
-    "20-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
-    "21-project-docs.patch": "0479ee5c02b6e094d4b301ade432ac57039f59316d34584307f41d4ad70dbf19",
-    "22-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
-    "23-runtime.patch": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c",
-    "24-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
+    "15-codex-resume.patch": "ca95c4c71a4836e18909f8f29d3b2198dfc282fb69808bbde541a490683f13bd",
+    "16-chat-integration.patch": "0e0ce71fda7dc282c144eb80b3d026512bba0fdb0d5df43a08f0dc00203b59ca",
+    "17-localization.patch": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48",
+    "18-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
+    "19-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
+    "20-ci-build.patch": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108",
+    "21-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
+    "22-project-docs.patch": "0479ee5c02b6e094d4b301ade432ac57039f59316d34584307f41d4ad70dbf19",
+    "23-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
+    "24-runtime.patch": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c",
+    "25-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
-    "series": "372fa50db120c63e5cb6ffa9a69f846b9ea890f12940bf80f1e071126c7a82f7",
-    "README.md": "fbb7bccaaca6d83b5449db40a61c8bcfc733a4c7a7364311aa5112f3584e69c7"
+    "series": "cd6911d7fe8141d61d36ccf0a7749abe1c57c0ccea80ec41e045d03e45601b3a",
+    "README.md": "73f828094bea85e5390f988e5f7a7ca5eebd6542eb2c820e8a18009921f2abf1"
   }
 }

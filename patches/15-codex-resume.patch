@@ -1,0 +1,22 @@
+diff --git a/backend/open_webui/utils/agents/codex.py b/backend/open_webui/utils/agents/codex.py
+index f1c6c5fb15c03d3aef76e91cb93a5ec4c1148e66..24045475482a8842bf9335ba8904d86549cd7d77 100644
+--- a/backend/open_webui/utils/agents/codex.py
++++ b/backend/open_webui/utils/agents/codex.py
+@@ -80,10 +80,17 @@ async def run(transport, output, prompt, images, options):
+             params['developerInstructions'] = options['instructions']
+         if options.get('resume'):
+             params['threadId'] = options['resume']
++            params['excludeTurns'] = True
+         if options.get('resume') and options.get('fork'):
+             # A regenerated or edited message: copy the thread through the turn it follows.
+             result = await client.request('thread/fork', {**params, 'lastTurnId': options['resume_at']})
+             turns = result['thread'].get('turns') or []
++            if options.get('resume_at') and not turns:
++                page = await client.request(
++                    'thread/turns/list',
++                    {'threadId': result['thread']['id'], 'limit': 1, 'sortDirection': 'desc', 'itemsView': 'notLoaded'},
++                )
++                turns = page.get('data') or []
+             if options.get('resume_at') and (not turns or turns[-1].get('id') != options['resume_at']):
+                 raise ValueError('Update Codex to regenerate or edit earlier messages in this chat')
+         else:

@@ -1,6 +1,6 @@
 diff --git a/.avx1/frontend-contract.json b/.avx1/frontend-contract.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..638f4f64e9cc221a777de1c695b84aff01675ff8
+index 0000000000000000000000000000000000000000..e55b2540021ea03bccb2a31698ae9ca7c61736f0
 --- /dev/null
 +++ b/.avx1/frontend-contract.json
 @@ -0,0 +1,28 @@
@@ -16,7 +16,7 @@ index 0000000000000000000000000000000000000000..638f4f64e9cc221a777de1c695b84aff
 +  "sources": {
 +    "src/lib/utils/assistantCompatibility.js": "44efcb7b1fffefbf17c25e0a3596ba65775a337de6f30df9f353428a46ec8abb",
 +    "src/lib/components/chat/MessageInput.svelte": "7be2497d33acc01681559d860be5be9574b8e17007bee7e6fef79f60c930ce1a",
-+    "src/lib/components/chat/Chat.svelte": "7742b3e158f5bdb4c0ba97eca4628208402c07cbdf5a0f85239a1e03a94abdfc",
++    "src/lib/components/chat/Chat.svelte": "771a47131fa33cc34842febd24fd508a9aa050d28d7b292fe17a1f76c57025d2",
 +    "src/lib/apis/audio/index.ts": "f64a9d2ea7483c181e34216055690cd839530a2ff1a7c253a2c865cf760955f1",
 +    "src/lib/components/chat/Messages/ResponseMessage.svelte": "ca6477f52e9a0ab24d4ae3a450b7f909a819f81dd05d82cbd91a6f2ce1885624",
 +    "src/lib/components/chat/MessageInput/CallOverlay.svelte": "ed3a64f4a3a9f30873084850b55d6ce193556585c01756c605cc5160e3e324b3"
@@ -690,7 +690,7 @@ index 36d5bb07c79e2fd3f91cb9b3cd46e3a38759852f..f716f0a8f5f26fd835177c698e73a8c0
      headers = {
          'Content-Type': 'application/json',
 diff --git a/backend/open_webui/utils/middleware.py b/backend/open_webui/utils/middleware.py
-index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..2dae10f88a8ac6616a430af50a1e4cfa0536707e 100644
+index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..63677ebcb14e80aae9890c8e7356aea36cf7c72a 100644
 --- a/backend/open_webui/utils/middleware.py
 +++ b/backend/open_webui/utils/middleware.py
 @@ -109,6 +109,10 @@ from open_webui.utils.mcp.apps import MCPAppResult
@@ -886,6 +886,25 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..2dae10f88a8ac6616a430af50a1e4cfa
                                              output_by_call_id = {
                                                  item.get('call_id'): (idx, item)
                                                  for idx, item in enumerate(output)
+@@ -6181,6 +6243,18 @@ async def streaming_chat_response_handler(response, ctx):
+                                         1 if request_messages and request_messages[0].get('role') == 'system' else 0,
+                                         {'role': 'system', 'content': f'[CONVERSATION SUMMARY]\n{context_summary}'},
+                                     )
++                                    for idx, message in enumerate(request_messages):
++                                        if message.get('role') == 'system':
++                                            continue
++                                        if message.get('role') == 'assistant':
++                                            request_messages.insert(
++                                                idx,
++                                                {
++                                                    'role': 'user',
++                                                    'content': 'Earlier messages were summarized above.',
++                                                },
++                                            )
++                                        break
+                                 return request_messages
+ 
+                             new_form_data['messages'] = get_request_messages(messages)
 diff --git a/backend/open_webui/utils/models.py b/backend/open_webui/utils/models.py
 index 2a59e80184bd9cbe463ff8558b6746d2f1e2cb53..3f7c5eea0812678d11253530a75787ef0b4808fb 100644
 --- a/backend/open_webui/utils/models.py
@@ -914,7 +933,7 @@ index 374b5b49045e33e6727b31a1f3ac41b9511d845d..28e3e7d766814cce91884e45df5745c4
  
  from open_webui.utils.json_codec import JSONCodec
 diff --git a/src/lib/components/chat/Chat.svelte b/src/lib/components/chat/Chat.svelte
-index 7eec01e380df1d055f3d492d463078f42931b0c4..8c5aabb70f0b1b7b73ec0786bdff0761d3994986 100644
+index 7eec01e380df1d055f3d492d463078f42931b0c4..4106ef3de0c86c0cbec5d9e9abb84d12fa46eaea 100644
 --- a/src/lib/components/chat/Chat.svelte
 +++ b/src/lib/components/chat/Chat.svelte
 @@ -1,4 +1,6 @@
@@ -1075,6 +1094,15 @@ index 7eec01e380df1d055f3d492d463078f42931b0c4..8c5aabb70f0b1b7b73ec0786bdff0761
  				chat_id: _chatId || undefined,
  				folder_id: $selectedFolder?.id ?? undefined,
  
+@@ -5551,7 +5573,7 @@
+ 				localStorage.token,
+ 				{
+ 					id: _chatId,
+-					title: draftTitle || $i18n.t('New Chat'),
++					title: selectedModelIds[0]?.startsWith('agent:') ? 'New Chat' : draftTitle || $i18n.t('New Chat'),
+ 					...(parentChatId && { originalChatId: parentChatId, branchPointMessageId }),
+ 					models: selectedModels,
+ 					terminal_id: $selectedTerminalId,
 diff --git a/src/lib/components/chat/MessageInput.svelte b/src/lib/components/chat/MessageInput.svelte
 index c9bc35fa3401738a792c8fe1b327ba31b6cc4b13..b58c2c2502725d6067b23a1f042e1f968112cd76 100644
 --- a/src/lib/components/chat/MessageInput.svelte
