@@ -54,8 +54,13 @@ class SwarmTests(unittest.IsolatedAsyncioTestCase):
             for ids in ([main],[agent,agent],['qwen4-main'],['koboldcpp/NeoHorse'],['local.one','local.two']):
                 with self.assertRaises(HTTPException):
                     await swarm.complete(request,body,None,{},ids,'current',False,handler,AsyncMock())
-            with self.assertRaises(HTTPException):
-                await swarm.complete(request,dict(model='qwen4-main'),None,{},[agent],'current',True,handler,AsyncMock())
+            local = dict(model='qwen4-main',messages=[dict(role='user',content='private history')])
+            dispatch = AsyncMock(return_value=answer('done'))
+            await swarm.complete(request,local,None,{},list(swarm.ROLES),'current',True,dispatch,AsyncMock())
+            sent = [call.args[1] for call in dispatch.await_args_list]
+            self.assertEqual([data['model'] for data in sent], [*swarm.ROLES, 'qwen4-main'])
+            self.assertTrue(all('private history' not in str(data) for data in sent[:-1]))
+            self.assertIn('private history', str(sent[-1]))
         self.assertEqual(len(set(swarm.ROLES.values())),5)
         self.assertEqual(set(swarm.TASKS),set(swarm.ROLES.values()))
         child,payload,_ = handler.await_args_list[0].args

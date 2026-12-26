@@ -14,7 +14,7 @@
     $: free = FREE_LLM_CATALOG.models.map(m => ({
         id: 'FreeLLM.' + m.id, name: m.name.replace(/^NVIDIA /, ''), role: m.role
     })).filter(m => $models.some(row => row.id === m.id && !row.info?.meta?.hidden));
-    $: hasCoordinator = free.some(m => m.id === primary);
+    $: cloudCoordinator = free.some(m => m.id === primary);
     function toggle(id: string) {
         $swarm.members = $swarm.members.includes(id)
             ? $swarm.members.filter(m => m !== id) : [...$swarm.members, id];
@@ -41,8 +41,10 @@
                 Агентам уходит текст текущего сообщения без истории и файлов. Основная модель собирает ответ. При её лимите ответит выбранный агент.
                 У Kilo общий лимит. Провайдеры могут сохранять запросы для обучения.
             </p>
-            {#if !hasCoordinator}
-                <p class="py-1 text-xs font-medium">Сначала назначьте основную модель FreeLLM.</p>
+            {#if !primary}
+                <p class="py-1 text-xs font-medium">Выберите одну основную модель чата.</p>
+            {:else if !cloudCoordinator}
+                <p class="py-1 text-xs font-medium">Ответ собирает основная модель чата. Можно выбрать всех пятерых.</p>
             {/if}
             {#each free as item (item.id)}
                 {#if primary === item.id}
@@ -59,7 +61,7 @@
                     <div class="flex items-center gap-1 rounded-lg py-1 hover:bg-gray-50 dark:hover:bg-gray-800">
                         <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 p-1">
                             <input class="size-4 shrink-0" type="checkbox" checked={$swarm.members.includes(item.id)}
-                                disabled={disabled || !hasCoordinator} on:change={() => toggle(item.id)}/>
+                                disabled={disabled || !primary} on:change={() => toggle(item.id)}/>
                             <span class="min-w-0"><span class="block truncate text-xs" title={item.name}>{item.name}</span>
                                 <span class="text-xs text-gray-500">{item.role}</span></span>
                         </label>
