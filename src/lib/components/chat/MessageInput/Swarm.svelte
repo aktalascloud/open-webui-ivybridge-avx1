@@ -10,20 +10,14 @@
     export let select: (id: string) => void;
     const { models } = getChatContext();
     const swarm = getContext<Writable<{members: string[], pony: boolean}>>('owui-swarm');
-    const roles = ['Аналитик', 'Критик', 'Проверяющий'];
     let show = false;
-    $: free = FREE_LLM_CATALOG.models.map((m, i) => ({
-        id: 'FreeLLM.' + m.id, name: m.name, role: roles[i]
+    $: free = FREE_LLM_CATALOG.models.map(m => ({
+        id: 'FreeLLM.' + m.id, name: m.name.replace(/^NVIDIA /, ''), role: m.role
     })).filter(m => $models.some(row => row.id === m.id && !row.info?.meta?.hidden));
-    $: local = $models.filter(m => !m.pipe && !m.direct && !m.info?.meta?.hidden &&
-        /^(strata\.|koboldcpp\/|local\.|llamacpp\/)/i.test(m.info?.base_model_id || m.id));
-    function toggle(id: string, localAgent = false) {
-        if ($swarm.members.includes(id)) {
-            $swarm.members = $swarm.members.filter(m => m !== id);
-        } else {
-            const keep = $swarm.members.filter(m => !localAgent || m.startsWith('FreeLLM.'));
-            $swarm.members = [...keep, id];
-        }
+    $: hasCoordinator = free.some(m => m.id === primary);
+    function toggle(id: string) {
+        $swarm.members = $swarm.members.includes(id)
+            ? $swarm.members.filter(m => m !== id) : [...$swarm.members, id];
     }
 </script>
 
@@ -47,12 +41,10 @@
                 Агентам уходит текст текущего сообщения без истории и файлов. Основная модель собирает ответ. При её лимите ответит выбранный агент.
                 У Kilo общий лимит. Провайдеры могут сохранять запросы для обучения.
             </p>
-            {#if !primary}
-                <p class="text-xs">Выберите одну основную модель.</p>
-            {:else if local.filter(m => m.id !== primary).length > 1}
-                <p class="text-xs text-gray-500">Можно выбрать одного локального эксперта.</p>
+            {#if !hasCoordinator}
+                <p class="py-1 text-xs font-medium">Сначала назначьте основную модель FreeLLM.</p>
             {/if}
-            {#each [...free, ...local.map(m => ({id:m.id,name:m.name || m.id,role:'Локальный эксперт'}))] as item (item.id)}
+            {#each free as item (item.id)}
                 {#if primary === item.id}
                     <div data-swarm-primary class="flex items-center gap-2 rounded-lg bg-emerald-50 p-1.5 pl-1 dark:bg-emerald-950/40">
                         <svg class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
@@ -60,14 +52,14 @@
                         </svg>
                         <div class="min-w-0">
                             <div class="truncate text-xs font-medium" title={item.name}>{item.name}</div>
-                            <div class="text-xs text-emerald-700 dark:text-emerald-400">Координатор · уже участвует</div>
+                            <div class="text-xs text-emerald-700 dark:text-emerald-400">Координатор · {item.role}</div>
                         </div>
                     </div>
                 {:else}
                     <div class="flex items-center gap-1 rounded-lg py-1 hover:bg-gray-50 dark:hover:bg-gray-800">
                         <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 p-1">
                             <input class="size-4 shrink-0" type="checkbox" checked={$swarm.members.includes(item.id)}
-                                disabled={disabled || !primary} on:change={() => toggle(item.id, !item.id.startsWith('FreeLLM.'))}/>
+                                disabled={disabled || !hasCoordinator} on:change={() => toggle(item.id)}/>
                             <span class="min-w-0"><span class="block truncate text-xs" title={item.name}>{item.name}</span>
                                 <span class="text-xs text-gray-500">{item.role}</span></span>
                         </label>

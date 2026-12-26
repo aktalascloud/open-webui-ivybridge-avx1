@@ -16,12 +16,12 @@ spec.loader.exec_module(policy)
 
 
 class FreeLLM(unittest.IsolatedAsyncioTestCase):
-    def test_only_three_reviewed_models_and_no_paid_or_credential_fallback(self):
+    def test_only_five_reviewed_models_and_no_paid_or_credential_fallback(self):
         cfg={'provider':'freellm','auth_type':'none'}
         models=[m['id'] for m in policy.CATALOG['models']]
-        self.assertEqual(len(set(models)),3)
-        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3])
-        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [23, 15, 13])
+        self.assertEqual(len(set(models)),5)
+        self.assertEqual([m['aa_rank'] for m in policy.CATALOG['models']], [1, 2, 3, None, None])
+        self.assertEqual([m['aa_score'] for m in policy.CATALOG['models']], [23, 15, 13, None, None])
         for model in models:policy.check_free_llm_request(cfg,policy.CATALOG['base_url'],'',model)
         for override in ({'auth_type':'session'},{'headers':{'Authorization':'secret'}},
                          {'forward_cookies':True},{'azure':True},{'api_type':'responses'}):

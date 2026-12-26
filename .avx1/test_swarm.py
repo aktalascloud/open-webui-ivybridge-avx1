@@ -24,7 +24,7 @@ def answer(text):
 
 class SwarmTests(unittest.IsolatedAsyncioTestCase):
     async def test_quota_handoff(self):
-        one, two, three = swarm.ROLES
+        one, two, three, *_ = swarm.ROLES
         status = AsyncMock()
         ask = AsyncMock(side_effect=[HTTPException(429), answer('check'), answer('final')])
         finish = AsyncMock(return_value=SimpleNamespace(status_code=429))
@@ -44,16 +44,20 @@ class SwarmTests(unittest.IsolatedAsyncioTestCase):
                                 AsyncMock(),AsyncMock())
 
     async def test_minimal_agent_request(self):
-        main, agent, _ = swarm.ROLES
+        main, agent, *_ = swarm.ROLES
         request = Request({'type':'http','headers':[(b'cookie',b'private')],'state':{'metadata':{'files':['private']}}})
         body = dict(model=main, messages=[dict(role='user',content='private history')])
         handler = AsyncMock(side_effect=[answer('review'),answer('final')])
         misc = SimpleNamespace(add_or_update_user_message=lambda content, messages: messages+[dict(content=content)])
         with patch.dict(sys.modules,{'open_webui.utils.misc':misc}), patch.object(swarm,'validate_member',AsyncMock()):
             await swarm.complete(request,body,None,{},[agent],'current',True,handler,AsyncMock())
-            for ids in ([main],[agent,agent],['local.one','local.two']):
+            for ids in ([main],[agent,agent],['qwen4-main'],['koboldcpp/NeoHorse'],['local.one','local.two']):
                 with self.assertRaises(HTTPException):
                     await swarm.complete(request,body,None,{},ids,'current',False,handler,AsyncMock())
+            with self.assertRaises(HTTPException):
+                await swarm.complete(request,dict(model='qwen4-main'),None,{},[agent],'current',True,handler,AsyncMock())
+        self.assertEqual(len(set(swarm.ROLES.values())),5)
+        self.assertEqual(set(swarm.TASKS),set(swarm.ROLES.values()))
         child,payload,_ = handler.await_args_list[0].args
         self.assertFalse(child.headers)
         self.assertFalse(child.scope['state'])

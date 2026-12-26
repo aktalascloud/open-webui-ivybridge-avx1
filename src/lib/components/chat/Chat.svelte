@@ -212,7 +212,9 @@
 		if (swarmChat) swarm.set({ members: [], pony: true });
 		swarmChat = $chatId;
 	}
-	$: if ($swarm.members.some(id => selectedModels.includes(id) || !$models.some(m => m.id === id))) {
+	$: if ($swarm.members.length && (selectedModels.length !== 1 || !selectedModels[0]?.startsWith('FreeLLM.'))) {
+		$swarm.members = [];
+	} else if ($swarm.members.some(id => selectedModels.includes(id) || !$models.some(m => m.id === id))) {
 		$swarm.members = $swarm.members.filter(id => !selectedModels.includes(id) && $models.some(m => m.id === id));
 	}
 	setChatContext({
@@ -5134,7 +5136,7 @@
 		const skillIds = [...selectedSkillIds];
 		if ($swarm.pony && !skillIds.includes('ponytail')) skillIds.push('ponytail');
 		const advisors = !continueResponse && !regenerationMessageId && selectedModels.length === 1 &&
-			!model.id.startsWith('agent:') && userMessage?.content?.trim?.()
+			model.id.startsWith('FreeLLM.') && userMessage?.content?.trim?.()
 			? $swarm.members.filter(id => id !== model.id) : [];
 
 		// Only send terminal_id if the model has terminal capability enabled

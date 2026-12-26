@@ -14,7 +14,8 @@
       "source": "https://artificialanalysis.ai/models/solar-mini-4-5",
       "aa_rank": 1,
       "aa_score": 23,
-      "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5"
+      "aa_source": "https://artificialanalysis.ai/models/solar-mini-4-5",
+      "role": "Аналитик"
     },
     {
       "id": "reflection/beam-contributor",
@@ -25,7 +26,8 @@
       "source": "https://artificialanalysis.ai/models/reflection-beam/",
       "aa_rank": 2,
       "aa_score": 15,
-      "aa_source": "https://artificialanalysis.ai/models/reflection-beam/"
+      "aa_source": "https://artificialanalysis.ai/models/reflection-beam/",
+      "role": "Критик"
     },
     {
       "id": "nvidia/nemotron-3.5-super-vl:free",
@@ -37,11 +39,36 @@
       "parameters_b": 120,
       "aa_rank": 3,
       "aa_score": 13,
-      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl"
+      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-super-vl",
+      "role": "Проверяющий"
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning:free",
+      "name": "NVIDIA Nemotron 3.5 Lightning · AA 5.1.1 —",
+      "context_length": 1000000,
+      "vision": false,
+      "vendor": "nvidia",
+      "source": "https://artificialanalysis.ai/models/nemotron-3-5-lightning",
+      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-5-lightning",
+      "aa_score": null,
+      "aa_rank": null,
+      "role": "Архитектор"
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "name": "NVIDIA Nemotron 3 Nano Omni · AA 5.1.1 —",
+      "context_length": 256000,
+      "vision": true,
+      "vendor": "nvidia",
+      "source": "https://artificialanalysis.ai/models/nemotron-3-nano-omni-30b-a3b",
+      "aa_source": "https://artificialanalysis.ai/models/nemotron-3-nano-omni-30b-a3b",
+      "aa_score": null,
+      "aa_rank": null,
+      "role": "Редактор"
     }
   ],
   "terms": "https://kilo.ai/docs/gateway/models-and-providers",
   "privacy": "Providers may retain prompts and outputs for training. Do not submit personal or confidential data.",
-  "selection_count": 3,
-  "ranking_scope": "Artificial Analysis Intelligence Index v5.1.1 among verified anonymous Kilo routes."
+  "selection_count": 5,
+  "ranking_scope": "AA Intelligence Index v5.1.1 among verified anonymous Kilo routes. Two supplemental models have no comparable current score."
 }
