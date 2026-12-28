@@ -326,6 +326,8 @@ class AutomationTable:
 
             result = await db.execute(stmt)
             rows = result.scalars().all()
+            if not rows:
+                return []
 
             from open_webui.utils.automations import next_run_ns
             from open_webui.utils.recurrence import RecurrenceEvaluationTimeout
