@@ -1,0 +1,13 @@
+diff --git a/backend/open_webui/models/automations.py b/backend/open_webui/models/automations.py
+index 973eea2fa467b4c526f28b1222a6e9bfbdc25d04..e54f9ab0de48a73537322ee68abcc07c1a5fbf16 100644
+--- a/backend/open_webui/models/automations.py
++++ b/backend/open_webui/models/automations.py
+@@ -326,6 +326,8 @@ class AutomationTable:
+ 
+             result = await db.execute(stmt)
+             rows = result.scalars().all()
++            if not rows:
++                return []
+ 
+             from open_webui.utils.automations import next_run_ns
+             from open_webui.utils.recurrence import RecurrenceEvaluationTimeout
