@@ -18,6 +18,7 @@ from fastapi.responses import StreamingResponse
 from open_webui.config import UPLOAD_DIR
 from open_webui.constants import ERROR_MESSAGES
 from open_webui.env import (
+    AIOHTTP_CLIENT_ALLOW_REDIRECTS,
     AIOHTTP_CLIENT_SESSION_SSL,
     AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST,
     AIOHTTP_FILE_STREAM_CHUNK_SIZE,
@@ -80,6 +81,7 @@ async def send_get_request(
             url,
             headers=headers,
             cookies=cookies,
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
             timeout=_MODEL_LIST_TIMEOUT,
         ) as r:
@@ -117,6 +119,7 @@ async def send_request(
             data=payload,
             headers=headers,
             cookies=cookies,
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
             timeout=get_client_timeout(stream=stream),
         )
@@ -251,6 +254,7 @@ async def verify_connection(
             f'{form_data.url}/api/version',
             headers=headers,
             cookies=cookies,
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
             timeout=_MODEL_LIST_TIMEOUT,
         ) as r:
@@ -1595,6 +1599,7 @@ async def download_file_stream(
     async with session.get(
         file_url,
         headers=headers,
+        allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
         ssl=AIOHTTP_CLIENT_SESSION_SSL,
         timeout=aiohttp.ClientTimeout(total=600),
     ) as response:
@@ -1630,6 +1635,7 @@ async def download_file_stream(
                     'Content-Length': str(blob_size),
                 },
                 cookies=ollama_cookies,
+                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
                 timeout=aiohttp.ClientTimeout(total=30),
             ) as blob_resp:
@@ -1644,6 +1650,7 @@ async def download_file_stream(
                 headers=ollama_headers,
                 cookies=ollama_cookies,
                 data=JSONCodec.dumps({'model': model, 'files': {file_name: f'sha256:{hashed}'}, 'stream': False}),
+                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
                 timeout=get_client_timeout(),
             ) as create_resp:
@@ -1745,6 +1752,7 @@ async def upload_model(
                     'Content-Length': str(total_size),
                 },
                 cookies=cookies,
+                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
                 timeout=get_client_timeout(),
             ) as resp:
@@ -1770,6 +1778,7 @@ async def upload_model(
                 headers=headers,
                 cookies=cookies,
                 data=JSONCodec.dumps(create_payload),
+                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
                 timeout=get_client_timeout(),
             ) as create_resp:

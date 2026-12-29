@@ -26,6 +26,7 @@ from open_webui.config import (
 )
 from open_webui.constants import ERROR_MESSAGES
 from open_webui.env import (
+    AIOHTTP_CLIENT_ALLOW_REDIRECTS,
     AIOHTTP_CLIENT_SESSION_SSL,
     AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST,
     BYPASS_MODEL_ACCESS_CONTROL,
@@ -115,6 +116,7 @@ async def send_get_request(
                 url,
                 headers=headers,
                 cookies=cookies,
+                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
             ) as response:
                 return await response.json(loads=JSONCodec.loads)
@@ -390,6 +392,7 @@ async def send_model_management_request(
             params=query,
             headers=headers,
             cookies=cookies,
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
             timeout=get_client_timeout(stream=stream),
         )
@@ -477,6 +480,7 @@ async def count_anthropic_tokens(request: Request, form_data: dict, user: UserMo
             data=JSONCodec.dumps(payload),
             headers=headers,
             cookies=cookies,
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
             timeout=get_client_timeout(),
         )
@@ -606,6 +610,7 @@ async def speech(request: Request, user=Depends(get_verified_user)):
                 data=body,
                 headers=headers,
                 cookies=cookies,
+                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
             )
 
@@ -875,6 +880,7 @@ async def get_models(request: Request, url_idx: int | None = None, user=Depends(
                         f'{url}/models',
                         headers=headers,
                         cookies=cookies,
+                        allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                         ssl=AIOHTTP_CLIENT_SESSION_SSL,
                     ) as r:
                         if r.status != 200:
@@ -1075,6 +1081,7 @@ async def verify_connection(
                     url=verify_url,
                     headers=headers,
                     cookies=cookies,
+                    allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                     ssl=AIOHTTP_CLIENT_SESSION_SSL,
                 ) as r:
                     try:
@@ -1101,6 +1108,7 @@ async def verify_connection(
                     f'{url}/models',
                     headers=headers,
                     cookies=cookies,
+                    allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
                     ssl=AIOHTTP_CLIENT_SESSION_SSL,
                 ) as r:
                     try:
@@ -1667,6 +1675,7 @@ async def generate_chat_completion(
             data=payload,
             headers=headers,
             cookies=cookies,
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
             timeout=get_client_timeout(stream=is_streaming_request),
         )
@@ -1826,6 +1835,7 @@ async def embeddings(request: Request, form_data: dict, user):
             headers=headers,
             cookies=cookies,
             timeout=get_client_timeout(),
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
         )
 
@@ -1955,6 +1965,7 @@ async def responses(
             data=body,
             headers=headers,
             cookies=cookies,
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
             timeout=get_client_timeout(stream=is_streaming_request),
         )
@@ -2079,6 +2090,7 @@ async def proxy(path: str, request: Request, user=Depends(get_verified_user)):
             data=body,
             headers=headers,
             cookies=cookies,
+            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
             ssl=AIOHTTP_CLIENT_SESSION_SSL,
             timeout=get_client_timeout(stream=is_streaming_request),
         )
