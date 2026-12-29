@@ -284,7 +284,7 @@
 					</div>
 
 					{#if selectedModelIdx !== null}
-						{#key history.currentId}
+						{#key message?.id}
 							{#if message}
 								<ResponseMessage
 									{chatId}
@@ -349,7 +349,7 @@
 								onGroupClick(_messageId, modelIdx);
 							}}
 						>
-							{#key history.currentId}
+							{#key _messageId}
 								{#if message}
 									<ResponseMessage
 										{chatId}
