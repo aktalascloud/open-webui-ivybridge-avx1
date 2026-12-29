@@ -2332,6 +2332,9 @@
 
 		return () => {
 			try {
+				pendingScrollTick = false;
+				cancelAnimationFrame(scrollRAF);
+				clearTimeout(contentsRAF);
 				cancelBrowserInteractions();
 				clearTimeout(saveControlsTimer);
 				saveControls();
@@ -2613,12 +2616,15 @@
 	const onHistoryChange = (history) => {
 		if (history) {
 			bridge?.update();
-			clearTimeout(contentsRAF);
-			contentsRAF = setTimeout(() => {
-				getContents();
-				contentsRAF = null;
-			}, 0);
+			if (!contentsRAF) {
+				contentsRAF = setTimeout(() => {
+					contentsRAF = null;
+					getContents();
+				}, 250);
+			}
 		} else {
+			clearTimeout(contentsRAF);
+			contentsRAF = null;
 			artifacts.set([]);
 		}
 	};
@@ -3586,15 +3592,26 @@
 
 	let scrollRAF = null;
 	let contentsRAF = null;
+	let pendingScrollTick: boolean = false;
 	const autoScrollToBottom = () => {
-		if (!shouldAutoScrollResponse()) return;
+		if (!shouldAutoScrollResponse() || pendingScrollTick) return;
 
-		if (!scrollRAF) {
-			scrollRAF = requestAnimationFrame(async () => {
+		pendingScrollTick = true;
+		// Queue after Svelte flushes so this rAF runs behind child Markdown/Messages rAF updates.
+		tick().then(() => {
+			if (!pendingScrollTick) return;
+			pendingScrollTick = false;
+			if (!shouldAutoScrollResponse()) return;
+			cancelAnimationFrame(scrollRAF);
+			scrollRAF = requestAnimationFrame(() => {
 				scrollRAF = null;
-				if (shouldAutoScrollResponse()) await scrollToBottom();
+				if (!shouldAutoScrollResponse() || !messagesContainerElement) return;
+				const { scrollHeight, scrollTop, clientHeight } = messagesContainerElement;
+				if (scrollHeight - scrollTop <= clientHeight + 1) return;
+				messagesContainerElement.scrollTop = scrollHeight;
+				lastScrollTop = messagesContainerElement.scrollTop;
 			});
-		}
+		});
 	};
 
 	let processingQueueChats = new Set<string>();
