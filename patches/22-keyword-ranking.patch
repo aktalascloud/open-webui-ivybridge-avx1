@@ -1,5 +1,5 @@
 diff --git a/backend/open_webui/retrieval/utils.py b/backend/open_webui/retrieval/utils.py
-index 97f1700a5ea087eac716eecd2da399849405b3ab..b15057c3134009c71a357506b295f188fd71d9ca 100644
+index 97f1700a5ea087eac716eecd2da399849405b3ab..2a81498a44fa6f14cecf164fdc907fea24bbef7b 100644
 --- a/backend/open_webui/retrieval/utils.py
 +++ b/backend/open_webui/retrieval/utils.py
 @@ -53,7 +53,7 @@ from open_webui.retrieval.web.utils import get_web_loader
@@ -37,6 +37,22 @@ index 97f1700a5ea087eac716eecd2da399849405b3ab..b15057c3134009c71a357506b295f188
          k=k,
      )
  
+@@ -694,6 +691,7 @@ async def query_collection(
+     k: int,
+     user: UserModel | None = None,
+ ) -> dict:
++    collection_names = list(dict.fromkeys(collection_names))
+     config = await Config.get_many(
+         'rag.enable_hybrid_search',
+         'rag.embedding_query_prefix',
+@@ -790,6 +788,7 @@ async def query_collection_with_hybrid_search(
+     hybrid_bm25_weight: float,
+     enable_enriched_texts: bool = False,
+ ) -> dict:
++    collection_names = list(dict.fromkeys(collection_names))
+     results = []
+     last_error = None
+     failed_collection_names = set()
 diff --git a/backend/open_webui/utils/misc.py b/backend/open_webui/utils/misc.py
 index 7cbba0ea9464d942c42071e7d0ffe6e846976d3f..75dde94376fe6a8af3962b3fe8623de2736c9459 100644
 --- a/backend/open_webui/utils/misc.py

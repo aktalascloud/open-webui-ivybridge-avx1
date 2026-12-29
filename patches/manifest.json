@@ -4,12 +4,61 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "c0c42ce3c64e95c094d1c1fdec078277111fdcfe",
-  "downstream_tree_without_patches": "72cf598f1db2b1a2a45c13668f49b190f8cb7ae8",
+  "snapshot_source": "019d156c145e484ad4e7d566a3f8eb28fc2d9347",
+  "downstream_tree_without_patches": "e65e0036cfe2260c221864a6c225992e14206bc3",
   "groups": [
     {
-      "patch": "01-swarm.patch",
-      "description": "Use the chat model as coordinator with up to five Kilo advisors, report each role and handle quotas. Default Ponytail in chat / Рой из пяти FreeLLM с выбором участников, ролями, статусами и заменой при лимите. Ponytail по умолчанию.",
+      "patch": "01-chat-stream-ui.patch",
+      "description": "Coalesce history scans and scrolling (#37277), retaining chat and swarm changes / Объединяет обновления истории и прокрутки, сохраняет чат и рой.",
+      "paths": [
+        "src/lib/components/chat/Chat.svelte"
+      ],
+      "sha256": "4b1aaeb7e7be079f3043d8a90ac0c7df3ed51c53fd409414b232b19ada42abe9"
+    },
+    {
+      "patch": "02-multi-response.patch",
+      "description": "Keep response components mounted across follow-ups (#37263) / Сохраняет компоненты ответов при продолжении диалога.",
+      "paths": [
+        "src/lib/components/chat/Messages/MultiResponseMessages.svelte"
+      ],
+      "sha256": "7a64bc2537fc6a029818632ac6775efbce5d9809199c50aa0344d3e541459738"
+    },
+    {
+      "patch": "03-audio-queue.patch",
+      "description": "Release played and discarded speech blobs (#37274, queue only) / Освобождает аудио после воспроизведения и остановки.",
+      "paths": [
+        "src/lib/utils/audio.ts"
+      ],
+      "sha256": "8baf98be3a2589f1b2f64515b6156e088b3b2f49b41598e2cdc6f40bba6657d3"
+    },
+    {
+      "patch": "04-list-drag.patch",
+      "description": "Reuse list drag handles in notes (#37262) / Переиспользует маркеры перетаскивания списков.",
+      "paths": [
+        "src/lib/components/common/RichTextInput/listDragHandlePlugin.js"
+      ],
+      "sha256": "1fdf6131629367638ec86468456d35b6b4d23bda138d82134518654fcfb02bd8"
+    },
+    {
+      "patch": "05-mcp-height.patch",
+      "description": "Allow compact MCP views (#37250) / Убирает минимальную высоту панели MCP.",
+      "paths": [
+        "src/lib/components/chat/Messages/MCPApp.svelte"
+      ],
+      "sha256": "55d5c8b2cb30f23f41b7869656fbee84f036a1c99e969f5f33bc827e72405002"
+    },
+    {
+      "patch": "06-provider-redirects.patch",
+      "description": "Honor the redirect flag for OpenAI and Ollama HTTP requests (adapted #37276), retaining provider changes / Учитывает запрет редиректов OpenAI и Ollama, сохраняет настройки провайдеров.",
+      "paths": [
+        "backend/open_webui/routers/ollama.py",
+        "backend/open_webui/routers/openai.py"
+      ],
+      "sha256": "85017aaa0f6919704206ba4427f7a08d76c08f7c54c440a6f698c5f7bda22173"
+    },
+    {
+      "patch": "07-swarm.patch",
+      "description": "Sandbox cached SVG (#37289). Изоляция SVG в кэше. Use the chat model as coordinator with up to five Kilo advisors, report each role and handle quotas. Default Ponytail in chat / Рой из пяти FreeLLM с выбором участников, ролями, статусами и заменой при лимите. Ponytail по умолчанию.",
       "paths": [
         ".avx1/test_swarm.py",
         "backend/open_webui/main.py",
@@ -17,10 +66,10 @@
         "src/lib/components/chat/MessageInput/Swarm.svelte",
         "src/lib/components/chat/Messages/ResponseMessage/StatusHistory.svelte"
       ],
-      "sha256": "ebd10f047b2a3db3f57fdfa0e7b172e32be968674292ec6cd0ed06c074ea8171"
+      "sha256": "0bb14eab2871719800269ec8cb8a38aa38a22ad4ed062051dc8ffd16d965e266"
     },
     {
-      "patch": "02-socket-reconnect.patch",
+      "patch": "08-socket-reconnect.patch",
       "description": "Resume tool dialogs only in the same user’s saved chat (#36424, #36429) / Восстанавливает вызовы инструментов только в сохранённом чате того же пользователя.",
       "paths": [
         "backend/open_webui/socket/main.py"
@@ -28,7 +77,7 @@
       "sha256": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8"
     },
     {
-      "patch": "03-dependencies.patch",
+      "patch": "09-dependencies.patch",
       "description": "Pin compatible Python and frontend dependencies, including pypdf 7.4.2, and check optional API advisory scope / Закрепляет совместимые зависимости и pypdf 7.4.2, проверяет применимость предупреждений о необязательных функциях.",
       "paths": [
         ".avx1/audit_requirements.py",
@@ -51,7 +100,7 @@
       "sha256": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963"
     },
     {
-      "patch": "04-free-llm.patch",
+      "patch": "10-free-llm.patch",
       "description": "Add FreeLLM icons, generation defaults, master prompt and provider policy / Добавляет значки, параметры генерации, мастер-промпт и правила FreeLLM.",
       "paths": [
         ".avx1/test_free_llm.mjs",
@@ -66,7 +115,7 @@
       "sha256": "0ae8e42d812e6f22d148a0f821345b07cd4594d903348f79fd4d0129b459695f"
     },
     {
-      "patch": "05-strata-reasoning.patch",
+      "patch": "11-strata-reasoning.patch",
       "description": "Add Strata reasoning controls and adaptive Mnemosyne profile selection / Добавляет настройки рассуждений Strata и адаптивный выбор профиля Mnemosyne.",
       "paths": [
         ".avx1/mnemosyne-source.json",
@@ -82,7 +131,7 @@
       "sha256": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595"
     },
     {
-      "patch": "06-voice-avatars.patch",
+      "patch": "12-voice-avatars.patch",
       "description": "Render model VRMs with bounded textures and wire voice call and avatar controls / Отображает VRM моделей с лимитами текстур и подключает настройки звонков и аватаров.",
       "paths": [
         ".avx1/test_avatar_defaults.mjs",
@@ -100,7 +149,7 @@
       "sha256": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a"
     },
     {
-      "patch": "07-protected-media.patch",
+      "patch": "13-protected-media.patch",
       "description": "Load and download protected audio, video and files through authenticated requests and skip redundant direction updates (#36762) / Загружает защищённые аудио, видео и файлы с авторизацией. Убирает повторные обновления направления текста при стриминге.",
       "paths": [
         "src/lib/components/chat/Messages/Markdown.svelte",
@@ -116,7 +165,7 @@
       "sha256": "9c093a7d87754b874eb7f29d6fa7f55f8192e1962c52b5d8896e3e4e7772d78f"
     },
     {
-      "patch": "08-terminal-browser-access.patch",
+      "patch": "14-terminal-browser-access.patch",
       "description": "Bind browser and watch tickets to the terminal owner, token and chat scope / Привязывает браузерные и файловые билеты к владельцу терминала, токену и чату.",
       "paths": [
         ".avx1/test_mainstream_policy.py",
@@ -128,8 +177,8 @@
       "sha256": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e"
     },
     {
-      "patch": "09-tools-and-subagents.patch",
-      "description": "Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights. Preserve Unicode in tool descriptions (#36767) / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. Сохраняет кириллицу в описаниях инструментов.",
+      "patch": "15-tools-and-subagents.patch",
+      "description": "Deduplicate knowledge IDs (#37290). Убирает повторные ID знаний. Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights. Preserve Unicode in tool descriptions (#36767) / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. Сохраняет кириллицу в описаниях инструментов.",
       "paths": [
         ".avx1/test_agent_prs.py",
         ".avx1/test_tool_server_policy.mjs",
@@ -140,10 +189,10 @@
         "src/lib/components/admin/Settings/Subagents.svelte",
         "src/lib/utils/toolServerPolicy.js"
       ],
-      "sha256": "c4fd6ef2999e9f4d6ec376a94ba70ea0d1ca3028d75e87503ed09327a2ef4cbb"
+      "sha256": "c32fb2da954a0f4311b953ea86f2ac05755c80afdfee66d32c3ee5089975788d"
     },
     {
-      "patch": "10-audio-utf8.patch",
+      "patch": "16-audio-utf8.patch",
       "description": "Write speech metadata and transcripts in UTF-8 on Windows / Записывает метаданные и расшифровки речи в UTF-8 на Windows.",
       "paths": [
         "backend/open_webui/routers/audio/__init__.py"
@@ -151,7 +200,7 @@
       "sha256": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545"
     },
     {
-      "patch": "11-stream-append.patch",
+      "patch": "17-stream-append.patch",
       "description": "Enable CPython in-place streaming append by default (#37225), including existing middleware adaptations / Включает дозапись фрагментов без полного копирования и сохраняет правки middleware.",
       "paths": [
         "backend/open_webui/env.py",
@@ -160,7 +209,7 @@
       "sha256": "169d89af01422fb5fd6610c6f32ab051d9a24b20d8161fb7dec84417c6630f4a"
     },
     {
-      "patch": "12-task-limits.patch",
+      "patch": "18-task-limits.patch",
       "description": "Honor zero prompt and history limits (#37244) / Не подставляет запрос и историю при нулевом лимите.",
       "paths": [
         "backend/open_webui/utils/task.py"
@@ -168,7 +217,7 @@
       "sha256": "1821c706b53beb33ea02e72f9b551b668d389ed35a0cf29086f40cff81ea2bf9"
     },
     {
-      "patch": "13-mcp-tls.patch",
+      "patch": "19-mcp-tls.patch",
       "description": "Reuse the configured certificate context across MCP clients (#37218) / Повторно использует настройки TLS и сертификаты MCP до перезапуска.",
       "paths": [
         "backend/open_webui/utils/mcp/client.py"
@@ -176,7 +225,7 @@
       "sha256": "e4674310703b076a146f126462132bfeaccdb473ee46f60b6fb77e18c1c70af4"
     },
     {
-      "patch": "14-idle-automation.patch",
+      "patch": "20-idle-automation.patch",
       "description": "Skip the empty scheduler commit (#37219, partial) / Пропускает пустой commit планировщика без заданий.",
       "paths": [
         "backend/open_webui/models/automations.py"
@@ -184,7 +233,7 @@
       "sha256": "9db436dd3218e6f35479b0db4af665f6bf92c67d635f22688c2069fb55d74185"
     },
     {
-      "patch": "15-tool-token-cache.patch",
+      "patch": "21-tool-token-cache.patch",
       "description": "Cache tokenized tool descriptions (#37220) and keep Unicode results (#36767) / Кэширует токены описаний инструментов и сохраняет кириллицу.",
       "paths": [
         "backend/open_webui/utils/tool_search.py"
@@ -192,8 +241,8 @@
       "sha256": "3ed65a7f99f208a7bf498452c9e2c17f50bf3b66c3bf8702925e4b623e351540"
     },
     {
-      "patch": "16-keyword-ranking.patch",
-      "description": "Use built-in BM25 for search and tool matching (#36211) and preserve Unicode in batched results (#36767) / Встроенный BM25 для поиска и выбора инструментов. Сохраняет кириллицу в результатах.",
+      "patch": "22-keyword-ranking.patch",
+      "description": "Deduplicate collections (#37290). Убирает повторы коллекций. Use built-in BM25 for search and tool matching (#36211) and preserve Unicode in batched results (#36767) / Встроенный BM25 для поиска и выбора инструментов. Сохраняет кириллицу в результатах.",
       "paths": [
         "backend/open_webui/retrieval/utils.py",
         "backend/open_webui/utils/misc.py",
@@ -201,10 +250,10 @@
         "backend/requirements-slim.txt",
         "backend/requirements.lock"
       ],
-      "sha256": "0c9bb9e0e46003788e3e20800f8e7ac3df8ab0d153f9f072c1cfeb8f6a3337ef"
+      "sha256": "9159aca880fef33a36fd7e0481c4478744fc1543ac6b69ca993ff3f5d4e80985"
     },
     {
-      "patch": "17-memory-learning.patch",
+      "patch": "23-memory-learning.patch",
       "description": "Review opted-in saved turns and recall lessons across chats, review FreeLLM and swarm answers locally and share only fixed task checks (#36194) / Автоматическая память об ошибках и решениях между чатами, локальная проверка роя и FreeLLM, обезличенные подсказки для облака.",
       "paths": [
         ".avx1/test_memory_review.py",
@@ -214,7 +263,7 @@
       "sha256": "f5248db99e2c1f489d96e62fc36ed97adb48304d8ea9b999b7e212b1dfbb19eb"
     },
     {
-      "patch": "18-ponytail.patch",
+      "patch": "24-ponytail.patch",
       "description": "Add an importable Ponytail skill / Добавляет импортируемый навык Ponytail.",
       "paths": [
         "skills/ponytail/SKILL.md"
@@ -222,7 +271,7 @@
       "sha256": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3"
     },
     {
-      "patch": "19-native-json.patch",
+      "patch": "25-native-json.patch",
       "description": "Build reviewed MeteorJSON for AVX1 and qualify native cache reuse / Собирает проверенную MeteorJSON для AVX1 и проверяет переиспользование нативного кэша.",
       "paths": [
         ".avx1/bench_json.py",
@@ -238,7 +287,7 @@
       "sha256": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0"
     },
     {
-      "patch": "20-codex-resume.patch",
+      "patch": "26-codex-resume.patch",
       "description": "Avoid replaying full Codex history on resume and verify the fork point (#37023) / Возобновляет длинные чаты Codex без выгрузки всех ходов и проверяет точку ветвления.",
       "paths": [
         "backend/open_webui/utils/agents/codex.py"
@@ -246,7 +295,7 @@
       "sha256": "ca95c4c71a4836e18909f8f29d3b2198dfc282fb69808bbde541a490683f13bd"
     },
     {
-      "patch": "21-chat-integration.patch",
+      "patch": "27-chat-integration.patch",
       "description": "Integrate voice, tools and routing and reuse repeated chat images per request (#36197). Wire swarm controls and Ponytail. Continue after compaction and fix agent titles (#37056, #37112). Handle routing events, reasoning duration and empty completions (#36851, #36852, #36957) / Подключает голос, инструменты и маршрутизацию, повторно использует изображения внутри запроса. Подключает рой и Ponytail. Исправляет продолжение после сжатия контекста и заголовки чатов агентов. Обрабатывает события маршрутизатора, длительность рассуждения и пустые ответы.",
       "paths": [
         ".avx1/frontend-contract.json",
@@ -261,22 +310,20 @@
         "backend/open_webui/routers/configs.py",
         "backend/open_webui/routers/files.py",
         "backend/open_webui/routers/models.py",
-        "backend/open_webui/routers/openai.py",
         "backend/open_webui/utils/audit.py",
         "backend/open_webui/utils/headers.py",
         "backend/open_webui/utils/models.py",
         "backend/open_webui/utils/response.py",
-        "src/lib/components/chat/Chat.svelte",
         "src/lib/components/chat/MessageInput.svelte",
         "src/lib/components/workspace/Models/ModelEditor.svelte",
         "src/lib/stores/index.ts",
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "7adee14803b6954e0cca7082ca3545b4438bb4e437db2d332bc5951789d41743"
+      "sha256": "8e541704e707fd85519c9b0a6df9a88b968bc68c636b828477d7633bf28e5841"
     },
     {
-      "patch": "22-localization.patch",
+      "patch": "28-localization.patch",
       "description": "Translate fork controls and localize generated UI content / Переводит настройки форка и локализует содержимое интерфейса.",
       "paths": [
         ".avx1/locale-allowlist.json",
@@ -288,7 +335,7 @@
       "sha256": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48"
     },
     {
-      "patch": "23-package-assets.patch",
+      "patch": "29-package-assets.patch",
       "description": "Adjust WebUI package hooks, Vite build and bundled browser assets / Адаптирует упаковку WebUI, сборку Vite и ресурсы браузера.",
       "paths": [
         "hatch_build.py",
@@ -300,7 +347,7 @@
       "sha256": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac"
     },
     {
-      "patch": "24-portable-install.patch",
+      "patch": "30-portable-install.patch",
       "description": "Provide portable build commands and the fork installer / Добавляет команды переносимой сборки и установщик.",
       "paths": [
         ".avx1/Install.cmd",
@@ -311,7 +358,7 @@
       "sha256": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9"
     },
     {
-      "patch": "25-ci-build.patch",
+      "patch": "31-ci-build.patch",
       "description": "Pin toolchains and package inputs, and run the fork build and publication checks / Закрепляет инструменты и входы сборки, запускает проверки пакетов и публикации.",
       "paths": [
         ".avx1/android_sdk.py",
@@ -328,7 +375,7 @@
       "sha256": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108"
     },
     {
-      "patch": "26-upstream-regressions.patch",
+      "patch": "32-upstream-regressions.patch",
       "description": "Exercise adapted upstream contracts and regression fixtures / Проверяет адаптированные контракты upstream и сценарии регрессий.",
       "paths": [
         ".avx1/test_daily_20261029.py",
@@ -340,7 +387,7 @@
       "sha256": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee"
     },
     {
-      "patch": "27-project-docs.patch",
+      "patch": "33-project-docs.patch",
       "description": "Document fork setup, support and license terms / Описывает установку, поддержку и условия лицензирования форка.",
       "paths": [
         "README.md"
@@ -348,7 +395,7 @@
       "sha256": "e5ff0d58e2ed21ea61770546816bf9637295be59586fdf733bf6fd516f7627c8"
     },
     {
-      "patch": "28-fork-records.patch",
+      "patch": "34-fork-records.patch",
       "description": "Record fork changes, upstream reviews and qualification measurements / Хранит журнал изменений, разбор upstream и результаты проверок.",
       "paths": [
         ".avx1/PATCHES.json",
@@ -358,7 +405,7 @@
       "sha256": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a"
     },
     {
-      "patch": "29-runtime.patch",
+      "patch": "35-runtime.patch",
       "description": "Local runtime, integration, security, dependency and platform adaptations / Наши изменения работы, интеграций, безопасности и платформ.",
       "paths": [
         "backend/open_webui/models/files.py",
@@ -367,7 +414,7 @@
       "sha256": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c"
     },
     {
-      "patch": "30-build.patch",
+      "patch": "36-build.patch",
       "description": "Our reproducible build, toolchain and CI recipes / Наши сборочные рецепты, toolchain и CI.",
       "paths": [
         ".avx1/audit_frontend.py"
@@ -376,38 +423,44 @@
     }
   ],
   "files": {
-    "01-swarm.patch": "ebd10f047b2a3db3f57fdfa0e7b172e32be968674292ec6cd0ed06c074ea8171",
-    "02-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
-    "03-dependencies.patch": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963",
-    "04-free-llm.patch": "0ae8e42d812e6f22d148a0f821345b07cd4594d903348f79fd4d0129b459695f",
-    "05-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
-    "06-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
-    "07-protected-media.patch": "9c093a7d87754b874eb7f29d6fa7f55f8192e1962c52b5d8896e3e4e7772d78f",
-    "08-terminal-browser-access.patch": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e",
-    "09-tools-and-subagents.patch": "c4fd6ef2999e9f4d6ec376a94ba70ea0d1ca3028d75e87503ed09327a2ef4cbb",
-    "10-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
-    "11-stream-append.patch": "169d89af01422fb5fd6610c6f32ab051d9a24b20d8161fb7dec84417c6630f4a",
-    "12-task-limits.patch": "1821c706b53beb33ea02e72f9b551b668d389ed35a0cf29086f40cff81ea2bf9",
-    "13-mcp-tls.patch": "e4674310703b076a146f126462132bfeaccdb473ee46f60b6fb77e18c1c70af4",
-    "14-idle-automation.patch": "9db436dd3218e6f35479b0db4af665f6bf92c67d635f22688c2069fb55d74185",
-    "15-tool-token-cache.patch": "3ed65a7f99f208a7bf498452c9e2c17f50bf3b66c3bf8702925e4b623e351540",
-    "16-keyword-ranking.patch": "0c9bb9e0e46003788e3e20800f8e7ac3df8ab0d153f9f072c1cfeb8f6a3337ef",
-    "17-memory-learning.patch": "f5248db99e2c1f489d96e62fc36ed97adb48304d8ea9b999b7e212b1dfbb19eb",
-    "18-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
-    "19-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
-    "20-codex-resume.patch": "ca95c4c71a4836e18909f8f29d3b2198dfc282fb69808bbde541a490683f13bd",
-    "21-chat-integration.patch": "7adee14803b6954e0cca7082ca3545b4438bb4e437db2d332bc5951789d41743",
-    "22-localization.patch": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48",
-    "23-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
-    "24-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
-    "25-ci-build.patch": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108",
-    "26-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
-    "27-project-docs.patch": "e5ff0d58e2ed21ea61770546816bf9637295be59586fdf733bf6fd516f7627c8",
-    "28-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
-    "29-runtime.patch": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c",
-    "30-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
+    "01-chat-stream-ui.patch": "4b1aaeb7e7be079f3043d8a90ac0c7df3ed51c53fd409414b232b19ada42abe9",
+    "02-multi-response.patch": "7a64bc2537fc6a029818632ac6775efbce5d9809199c50aa0344d3e541459738",
+    "03-audio-queue.patch": "8baf98be3a2589f1b2f64515b6156e088b3b2f49b41598e2cdc6f40bba6657d3",
+    "04-list-drag.patch": "1fdf6131629367638ec86468456d35b6b4d23bda138d82134518654fcfb02bd8",
+    "05-mcp-height.patch": "55d5c8b2cb30f23f41b7869656fbee84f036a1c99e969f5f33bc827e72405002",
+    "06-provider-redirects.patch": "85017aaa0f6919704206ba4427f7a08d76c08f7c54c440a6f698c5f7bda22173",
+    "07-swarm.patch": "0bb14eab2871719800269ec8cb8a38aa38a22ad4ed062051dc8ffd16d965e266",
+    "08-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
+    "09-dependencies.patch": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963",
+    "10-free-llm.patch": "0ae8e42d812e6f22d148a0f821345b07cd4594d903348f79fd4d0129b459695f",
+    "11-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
+    "12-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
+    "13-protected-media.patch": "9c093a7d87754b874eb7f29d6fa7f55f8192e1962c52b5d8896e3e4e7772d78f",
+    "14-terminal-browser-access.patch": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e",
+    "15-tools-and-subagents.patch": "c32fb2da954a0f4311b953ea86f2ac05755c80afdfee66d32c3ee5089975788d",
+    "16-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
+    "17-stream-append.patch": "169d89af01422fb5fd6610c6f32ab051d9a24b20d8161fb7dec84417c6630f4a",
+    "18-task-limits.patch": "1821c706b53beb33ea02e72f9b551b668d389ed35a0cf29086f40cff81ea2bf9",
+    "19-mcp-tls.patch": "e4674310703b076a146f126462132bfeaccdb473ee46f60b6fb77e18c1c70af4",
+    "20-idle-automation.patch": "9db436dd3218e6f35479b0db4af665f6bf92c67d635f22688c2069fb55d74185",
+    "21-tool-token-cache.patch": "3ed65a7f99f208a7bf498452c9e2c17f50bf3b66c3bf8702925e4b623e351540",
+    "22-keyword-ranking.patch": "9159aca880fef33a36fd7e0481c4478744fc1543ac6b69ca993ff3f5d4e80985",
+    "23-memory-learning.patch": "f5248db99e2c1f489d96e62fc36ed97adb48304d8ea9b999b7e212b1dfbb19eb",
+    "24-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
+    "25-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
+    "26-codex-resume.patch": "ca95c4c71a4836e18909f8f29d3b2198dfc282fb69808bbde541a490683f13bd",
+    "27-chat-integration.patch": "8e541704e707fd85519c9b0a6df9a88b968bc68c636b828477d7633bf28e5841",
+    "28-localization.patch": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48",
+    "29-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
+    "30-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
+    "31-ci-build.patch": "895bd7ad2aa71c087ff2105d57e6aa4cc8b320bcd283dcf7b47acc4b9ae35108",
+    "32-upstream-regressions.patch": "4f83ee02654f51f260593f55584001b7d06c9f765769e24b6b68e513246c95ee",
+    "33-project-docs.patch": "e5ff0d58e2ed21ea61770546816bf9637295be59586fdf733bf6fd516f7627c8",
+    "34-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
+    "35-runtime.patch": "a8aca69d2a8b9b36ff408a1f8678db50c177a7f7b7600180f0d343d6e8c9577c",
+    "36-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
-    "series": "5be407ef1c7e3e7552292cee796c10a3f08e469725fbdaf5790cf7ab43309b16",
-    "README.md": "fde0dccb259c5051238e0e9f1e01e5e98e851dd46e724f9ac8b1435bda539d4a"
+    "series": "a092538654da102b17074468ed7b0a1ed999b9f23bee6f2a02b55a008a29ef1e",
+    "README.md": "bfadb1b2389e1b01c06427455e43e5e7677f05531aca84e677b2d5b2a4575a08"
   }
 }

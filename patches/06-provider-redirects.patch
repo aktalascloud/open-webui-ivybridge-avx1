@@ -1,0 +1,285 @@
+diff --git a/backend/open_webui/routers/ollama.py b/backend/open_webui/routers/ollama.py
+index 118f3b9e205094231ca24ed8e791433e9b31e121..7d9a20a0b40a4e13deaa942cea4a4cb6d9f64bde 100644
+--- a/backend/open_webui/routers/ollama.py
++++ b/backend/open_webui/routers/ollama.py
+@@ -18,6 +18,7 @@ from fastapi.responses import StreamingResponse
+ from open_webui.config import UPLOAD_DIR
+ from open_webui.constants import ERROR_MESSAGES
+ from open_webui.env import (
++    AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+     AIOHTTP_CLIENT_SESSION_SSL,
+     AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST,
+     AIOHTTP_FILE_STREAM_CHUNK_SIZE,
+@@ -80,6 +81,7 @@ async def send_get_request(
+             url,
+             headers=headers,
+             cookies=cookies,
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             timeout=_MODEL_LIST_TIMEOUT,
+         ) as r:
+@@ -117,6 +119,7 @@ async def send_request(
+             data=payload,
+             headers=headers,
+             cookies=cookies,
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             timeout=get_client_timeout(stream=stream),
+         )
+@@ -251,6 +254,7 @@ async def verify_connection(
+             f'{form_data.url}/api/version',
+             headers=headers,
+             cookies=cookies,
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             timeout=_MODEL_LIST_TIMEOUT,
+         ) as r:
+@@ -1595,6 +1599,7 @@ async def download_file_stream(
+     async with session.get(
+         file_url,
+         headers=headers,
++        allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+         ssl=AIOHTTP_CLIENT_SESSION_SSL,
+         timeout=aiohttp.ClientTimeout(total=600),
+     ) as response:
+@@ -1630,6 +1635,7 @@ async def download_file_stream(
+                     'Content-Length': str(blob_size),
+                 },
+                 cookies=ollama_cookies,
++                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
+                 timeout=aiohttp.ClientTimeout(total=30),
+             ) as blob_resp:
+@@ -1644,6 +1650,7 @@ async def download_file_stream(
+                 headers=ollama_headers,
+                 cookies=ollama_cookies,
+                 data=JSONCodec.dumps({'model': model, 'files': {file_name: f'sha256:{hashed}'}, 'stream': False}),
++                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
+                 timeout=get_client_timeout(),
+             ) as create_resp:
+@@ -1745,6 +1752,7 @@ async def upload_model(
+                     'Content-Length': str(total_size),
+                 },
+                 cookies=cookies,
++                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
+                 timeout=get_client_timeout(),
+             ) as resp:
+@@ -1770,6 +1778,7 @@ async def upload_model(
+                 headers=headers,
+                 cookies=cookies,
+                 data=JSONCodec.dumps(create_payload),
++                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
+                 timeout=get_client_timeout(),
+             ) as create_resp:
+diff --git a/backend/open_webui/routers/openai.py b/backend/open_webui/routers/openai.py
+index 76a4507b49d79f2453214d6be2fb17a5e159fa1f..8447be2c18d40f4c47ea99459d8f7db95730219e 100644
+--- a/backend/open_webui/routers/openai.py
++++ b/backend/open_webui/routers/openai.py
+@@ -2,6 +2,8 @@ from __future__ import annotations
+ 
+ import asyncio
+ import hashlib
++import secrets
++import hashlib
+ import logging
+ import re
+ import time
+@@ -10,6 +12,7 @@ from urllib.parse import quote, urlparse
+ 
+ import aiofiles
+ import aiohttp
++from open_webui.utils.strata_reasoning import apply_strata_reasoning_profile, has_strata_author_template
+ from aiocache import cached
+ from fastapi import APIRouter, Depends, HTTPException, Request, status
+ from fastapi.responses import (
+@@ -23,6 +26,7 @@ from open_webui.config import (
+ )
+ from open_webui.constants import ERROR_MESSAGES
+ from open_webui.env import (
++    AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+     AIOHTTP_CLIENT_SESSION_SSL,
+     AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST,
+     BYPASS_MODEL_ACCESS_CONTROL,
+@@ -46,6 +50,7 @@ from open_webui.utils.headers import bearer_auth_header, get_headers_and_cookies
+ from open_webui.utils.json_codec import JSONCodec
+ from open_webui.utils.misc import convert_logit_bias_input_to_json, get_provider_function, merge_tool_call_batches
+ from open_webui.utils.model_ids import strip_provider_model_prefix
++from open_webui.utils.free_llm import prepare_free_llm_payload
+ from open_webui.utils.payload import (
+     apply_model_params_to_body_openai,
+     apply_system_prompt_to_body,
+@@ -63,9 +68,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
+ log = logging.getLogger(__name__)
+ 
+ 
++##########################################
++#
+ # Utility functions
+ # Let the responses returned through this gate be worth
+ # the question that summoned them.
++#
++##########################################
+ 
+ # Headers that become stale after aiohttp auto-decompresses the upstream
+ # response body.  Forwarding them verbatim causes desktop / programmatic
+@@ -107,6 +116,7 @@ async def send_get_request(
+                 url,
+                 headers=headers,
+                 cookies=cookies,
++                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             ) as response:
+                 return await response.json(loads=JSONCodec.loads)
+@@ -149,7 +159,11 @@ def openai_reasoning_model_handler(payload):
+     return payload
+ 
+ 
++##########################################
++#
+ # API routes
++#
++##########################################
+ 
+ router = APIRouter()
+ 
+@@ -378,6 +392,7 @@ async def send_model_management_request(
+             params=query,
+             headers=headers,
+             cookies=cookies,
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             timeout=get_client_timeout(stream=stream),
+         )
+@@ -437,6 +452,7 @@ async def get_anthropic_request_target(request: Request, form_data: dict, user:
+     url, key, api_config = await get_openai_connection(model['urlIdx'])
+     prefix_id = api_config.get('prefix_id')
+     payload['model'] = strip_provider_model_prefix(payload['model'], prefix_id)
++    payload = prepare_free_llm_payload(api_config, url, key, payload)
+ 
+     headers, cookies = await get_headers_and_cookies(request, url, key, api_config, user=user)
+ 
+@@ -464,6 +480,7 @@ async def count_anthropic_tokens(request: Request, form_data: dict, user: UserMo
+             data=JSONCodec.dumps(payload),
+             headers=headers,
+             cookies=cookies,
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             timeout=get_client_timeout(),
+         )
+@@ -593,6 +610,7 @@ async def speech(request: Request, user=Depends(get_verified_user)):
+                 data=body,
+                 headers=headers,
+                 cookies=cookies,
++                allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                 ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             )
+ 
+@@ -602,7 +620,7 @@ async def speech(request: Request, user=Depends(get_verified_user)):
+                 async for chunk in r.content.iter_chunked(8192):
+                     await f.write(chunk)
+ 
+-            async with aiofiles.open(file_body_path, 'w') as f:
++            async with aiofiles.open(file_body_path, 'w', encoding='utf-8') as f:
+                 await f.write(JSONCodec.dumps(JSONCodec.loads(body.decode('utf-8'))))
+ 
+             # Return the saved file
+@@ -862,6 +880,7 @@ async def get_models(request: Request, url_idx: int | None = None, user=Depends(
+                         f'{url}/models',
+                         headers=headers,
+                         cookies=cookies,
++                        allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                         ssl=AIOHTTP_CLIENT_SESSION_SSL,
+                     ) as r:
+                         if r.status != 200:
+@@ -1062,6 +1081,7 @@ async def verify_connection(
+                     url=verify_url,
+                     headers=headers,
+                     cookies=cookies,
++                    allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                     ssl=AIOHTTP_CLIENT_SESSION_SSL,
+                 ) as r:
+                     try:
+@@ -1088,6 +1108,7 @@ async def verify_connection(
+                     f'{url}/models',
+                     headers=headers,
+                     cookies=cookies,
++                    allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+                     ssl=AIOHTTP_CLIENT_SESSION_SSL,
+                 ) as r:
+                     try:
+@@ -1459,7 +1480,10 @@ async def generate_chat_completion(
+     if not await Config.get('openai.enable'):
+         raise HTTPException(status_code=503, detail='OpenAI API is disabled')
+ 
+-    # Let DB helpers own short-lived sessions so remote calls and streams do not hold pool connections.
++    # NOTE: We intentionally do NOT use Depends(get_async_session) here.
++    # Database operations (get_model_by_id, AccessGrants.has_access) manage their own short-lived sessions.
++    # This prevents holding a connection during the entire LLM call (30-60+ seconds),
++    # which would exhaust the connection pool under concurrent load.
+ 
+     # bypass_filter and bypass_system_prompt are read from request.state to prevent
+     # external clients from setting them via query parameter. Only internal
+@@ -1531,6 +1555,12 @@ async def generate_chat_completion(
+ 
+     prefix_id = api_config.get('prefix_id', None)
+     payload['model'] = strip_provider_model_prefix(payload['model'], prefix_id)
++    payload = prepare_free_llm_payload(api_config, url, key, payload)
++
++    payload = apply_strata_reasoning_profile(
++        payload, author_template=has_strata_author_template(model_info),
++        supported_modes=getattr(getattr(model_info, 'meta', None), 'strata_reasoning_modes', None),
++    )
+ 
+     # Add user info to the payload if the model is a pipeline
+     if 'pipeline' in model and model.get('pipeline'):
+@@ -1645,6 +1675,7 @@ async def generate_chat_completion(
+             data=payload,
+             headers=headers,
+             cookies=cookies,
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             timeout=get_client_timeout(stream=is_streaming_request),
+         )
+@@ -1765,6 +1796,7 @@ async def embeddings(request: Request, form_data: dict, user):
+     url, key, api_config = await get_openai_connection(idx)
+ 
+     form_data['model'] = strip_provider_model_prefix(form_data['model'], api_config.get('prefix_id'))
++    form_data = prepare_free_llm_payload(api_config, url, key, form_data)
+     # Prepare payload/body
+     body = JSONCodec.dumps(form_data)
+ 
+@@ -1803,6 +1835,7 @@ async def embeddings(request: Request, form_data: dict, user):
+             headers=headers,
+             cookies=cookies,
+             timeout=get_client_timeout(),
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+         )
+ 
+@@ -1899,6 +1932,7 @@ async def responses(
+     url, key, api_config = await get_openai_connection(idx)
+ 
+     payload['model'] = strip_provider_model_prefix(payload['model'], api_config.get('prefix_id'))
++    payload = prepare_free_llm_payload(api_config, url, key, payload)
+     body = JSONCodec.dumps(payload)
+ 
+     r = None
+@@ -1931,6 +1965,7 @@ async def responses(
+             data=body,
+             headers=headers,
+             cookies=cookies,
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             timeout=get_client_timeout(stream=is_streaming_request),
+         )
+@@ -2055,6 +2090,7 @@ async def proxy(path: str, request: Request, user=Depends(get_verified_user)):
+             data=body,
+             headers=headers,
+             cookies=cookies,
++            allow_redirects=AIOHTTP_CLIENT_ALLOW_REDIRECTS,
+             ssl=AIOHTTP_CLIENT_SESSION_SSL,
+             timeout=get_client_timeout(stream=is_streaming_request),
+         )

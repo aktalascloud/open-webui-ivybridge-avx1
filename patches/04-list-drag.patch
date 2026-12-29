@@ -1,0 +1,13 @@
+diff --git a/src/lib/components/common/RichTextInput/listDragHandlePlugin.js b/src/lib/components/common/RichTextInput/listDragHandlePlugin.js
+index ac78b1ff396c46c3cb2dee5c8c927fd11377b021..87fd7c3ce366c6b94bb8731df9bf0cb6f9ba2031 100644
+--- a/src/lib/components/common/RichTextInput/listDragHandlePlugin.js
++++ b/src/lib/components/common/RichTextInput/listDragHandlePlugin.js
+@@ -212,7 +212,7 @@ export function listDragHandlePlugin(options = {}) {
+ 						el.pmGetPos = getPos;
+ 						return el;
+ 					},
+-					{ side: -1, ignoreSelection: true }
++					{ side: -1, ignoreSelection: true, key: 'list-drag-handle' }
+ 				)
+ 			);
+ 		});

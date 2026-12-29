@@ -302,7 +302,7 @@ index 0000000000000000000000000000000000000000..7d4ea070bf24208f10830ec340de720b
 +  assert.deepEqual(provenance(mic, 'same', 'chat-input'), {input_source:'microphone'});
 +});
 diff --git a/backend/open_webui/tools/builtin.py b/backend/open_webui/tools/builtin.py
-index 0dfa235e18bdea2623e29b8c8cbf08dee756e3b8..ce5e1d2c95fb33d604291c4f4cd93df0dbd86d78 100644
+index 0dfa235e18bdea2623e29b8c8cbf08dee756e3b8..a4d683c61aae4e02132f12fc0e526de52b0a2bbd 100644
 --- a/backend/open_webui/tools/builtin.py
 +++ b/backend/open_webui/tools/builtin.py
 @@ -8,6 +8,7 @@ IMPORTANT: DO NOT IMPORT THIS MODULE DIRECTLY IN OTHER PARTS OF THE CODEBASE.
@@ -352,6 +352,15 @@ index 0dfa235e18bdea2623e29b8c8cbf08dee756e3b8..ce5e1d2c95fb33d604291c4f4cd93df0
      :return: Foreground result text, or a JSON dispatch handle for background work
      """
      if __request__ is None:
+@@ -3603,7 +3609,7 @@ async def query_knowledge_files(
+ 
+         elif knowledge_ids:
+             # User specified specific KBs
+-            for knowledge_id in knowledge_ids:
++            for knowledge_id in dict.fromkeys(knowledge_ids):
+                 knowledge = await Knowledges.get_knowledge_by_id(knowledge_id)
+                 if knowledge and (
+                     user_role == 'admin'
 @@ -4237,7 +4243,7 @@ async def search_tools(
          return JSONCodec.dumps(
              {'tools': [], 'message': 'No matching tools found. Try different keywords or the exact tool name.'}

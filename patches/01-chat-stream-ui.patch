@@ -1,0 +1,237 @@
+diff --git a/src/lib/components/chat/Chat.svelte b/src/lib/components/chat/Chat.svelte
+index 7eec01e380df1d055f3d492d463078f42931b0c4..f7ce4d99867e84894146e5fd46913f61a039fb44 100644
+--- a/src/lib/components/chat/Chat.svelte
++++ b/src/lib/components/chat/Chat.svelte
+@@ -1,4 +1,6 @@
+ <script lang="ts">
++	import { __assistantMicOrigin } from '$lib/utils/assistantCompatibility.js';
++	import { applyStrataReasoning } from '$lib/utils/strataReasoning';
+ 	import { getTerminalServers } from '$lib/apis/terminal';
+ 	import { resolveToolApprovalMode } from '$lib/utils/toolPermissions';
+ 	import type { AppLayoutContext, TerminalContext } from '$lib/types';
+@@ -12,7 +14,7 @@
+ 	import { v4 as uuidv4 } from 'uuid';
+ 	import { toast } from 'svelte-sonner';
+ 
+-	import { getContext, onDestroy, onMount, tick } from 'svelte';
++	import { getContext, setContext, onDestroy, onMount, tick } from 'svelte';
+ 	import { fade } from 'svelte/transition';
+ 	const i18n: Writable<i18nType> = getContext('i18n');
+ 	const appLayout = getContext<AppLayoutContext | undefined>('appLayout');
+@@ -203,6 +205,18 @@
+ 	const selectedTerminalId = tabbed ? writable(get(_selectedTerminalId)) : _selectedTerminalId;
+ 	const terminalSkills = tabbed ? writable<any[]>([]) : _terminalSkills;
+ 	const models = tabbed ? writable(get(_models)) : _models;
++	const swarm = writable<{members: string[], pony: boolean}>({ members: [], pony: true });
++	setContext('owui-swarm', swarm);
++	let swarmChat = '';
++	$: if (swarmChat !== $chatId) {
++		if (swarmChat) swarm.set({ members: [], pony: true });
++		swarmChat = $chatId;
++	}
++	$: if ($swarm.members.length && (selectedModels.length !== 1 || !selectedModels[0] || selectedModels[0].startsWith('agent:'))) {
++		$swarm.members = [];
++	} else if ($swarm.members.some(id => selectedModels.includes(id) || !$models.some(m => m.id === id))) {
++		$swarm.members = $swarm.members.filter(id => !selectedModels.includes(id) && $models.some(m => m.id === id));
++	}
+ 	setChatContext({
+ 		chatId,
+ 		models,
+@@ -1612,6 +1626,8 @@
+ 	};
+ 
+ 	let joinedChatId = '';
++	// Keep the last real socket ID while Socket.IO reconnects.
++	let lastSessionId: string | undefined = $socket?.id;
+ 	let liveParticipants: { id: string; name: string }[] = [];
+ 	const clearPresence = () => (liveParticipants = []);
+ 	let chatRefresh: { id: string; promise: Promise<void> } | null = null;
+@@ -2195,6 +2211,7 @@
+ 		);
+ 
+ 	const handleSocketConnect = async () => {
++		lastSessionId = $socket?.id;
+ 		clearTyping();
+ 		if (!$chatId || !$socket?.id) return;
+ 		if (isTemporaryChatId($chatId)) {
+@@ -2315,6 +2332,9 @@
+ 
+ 		return () => {
+ 			try {
++				pendingScrollTick = false;
++				cancelAnimationFrame(scrollRAF);
++				clearTimeout(contentsRAF);
+ 				cancelBrowserInteractions();
+ 				clearTimeout(saveControlsTimer);
+ 				saveControls();
+@@ -2596,12 +2616,15 @@
+ 	const onHistoryChange = (history) => {
+ 		if (history) {
+ 			bridge?.update();
+-			clearTimeout(contentsRAF);
+-			contentsRAF = setTimeout(() => {
+-				getContents();
+-				contentsRAF = null;
+-			}, 0);
++			if (!contentsRAF) {
++				contentsRAF = setTimeout(() => {
++					contentsRAF = null;
++					getContents();
++				}, 250);
++			}
+ 		} else {
++			clearTimeout(contentsRAF);
++			contentsRAF = null;
+ 			artifacts.set([]);
+ 		}
+ 	};
+@@ -2883,7 +2906,7 @@
+ 			if (message?.role !== 'user') {
+ 				const messageContent =
+ 					getOutputText(message?.output) || removeAllDetails(message?.content ?? '');
+-				if (!messageContent.trim()) {
++				if (!messageContent.includes('```') && !messageContent.includes('<')) {
+ 					return;
+ 				}
+ 
+@@ -3569,15 +3592,26 @@
+ 
+ 	let scrollRAF = null;
+ 	let contentsRAF = null;
++	let pendingScrollTick: boolean = false;
+ 	const autoScrollToBottom = () => {
+-		if (!shouldAutoScrollResponse()) return;
+-
+-		if (!scrollRAF) {
+-			scrollRAF = requestAnimationFrame(async () => {
++		if (!shouldAutoScrollResponse() || pendingScrollTick) return;
++
++		pendingScrollTick = true;
++		// Queue after Svelte flushes so this rAF runs behind child Markdown/Messages rAF updates.
++		tick().then(() => {
++			if (!pendingScrollTick) return;
++			pendingScrollTick = false;
++			if (!shouldAutoScrollResponse()) return;
++			cancelAnimationFrame(scrollRAF);
++			scrollRAF = requestAnimationFrame(() => {
+ 				scrollRAF = null;
+-				if (shouldAutoScrollResponse()) await scrollToBottom();
++				if (!shouldAutoScrollResponse() || !messagesContainerElement) return;
++				const { scrollHeight, scrollTop, clientHeight } = messagesContainerElement;
++				if (scrollHeight - scrollTop <= clientHeight + 1) return;
++				messagesContainerElement.scrollTop = scrollHeight;
++				lastScrollTop = messagesContainerElement.scrollTop;
+ 			});
+-		}
++		});
+ 	};
+ 
+ 	let processingQueueChats = new Set<string>();
+@@ -3777,7 +3811,7 @@
+ 			})),
+ 			...(event ? { event: event } : {}),
+ 			chat_id: _chatId,
+-			session_id: $socket?.id,
++			session_id: $socket?.id ?? lastSessionId,
+ 			id: responseMessageId
+ 		}).catch((error) => {
+ 			toast.error(`${error}`);
+@@ -4124,7 +4158,8 @@
+ 	const submitPrompt = async (
+ 		inputContent: string,
+ 		inputFiles: any[],
+-		bridgeRequest: { userMessageId: string; modelId: string } | null = null
++		bridgeRequest: { userMessageId: string; modelId: string } | null = null,
++		microphoneMeta: {input_source: string} | undefined = undefined
+ 	) => {
+ 		if (selectedModels.includes('')) throw new Error($i18n.t('Model not selected'));
+ 		const _files = structuredClone(inputFiles);
+@@ -4158,6 +4193,7 @@
+ 			user: { id: $user?.id, name: $user?.name },
+ 			user_id: $user?.id,
+ 			content: inputContent,
++			meta: microphoneMeta,
+ 			files: _files.length > 0 ? _files : undefined,
+ 			timestamp: Math.floor(Date.now() / 1000), // Unix epoch
+ 			models: selectedModels,
+@@ -4564,6 +4600,7 @@
+ 			}
+ 		}
+ 		if (processing === 'uploading') return { status: 'deferred' };
++		const microphoneMeta = __assistantMicOrigin.peek(userPrompt, inputId);
+ 		emitTyping(false);
+ 		if (bridgeRequest && (selectedModelIds.length !== 1 || !bridgeRequest.modelId))
+ 			return { status: 'rejected' };
+@@ -4742,7 +4779,7 @@
+ 		messageInput?.setText('');
+ 
+ 		return (
+-			(await submitPrompt(userPrompt, _files, bridgeRequest)) ?? {
++			(await submitPrompt(userPrompt, _files, bridgeRequest, microphoneMeta)) ?? {
+ 				status: 'rejected'
+ 			}
+ 		);
+@@ -4785,7 +4822,6 @@
+ 		}
+ 
+ 		let _chatId = JSON.parse(JSON.stringify($chatId));
+-		_history = structuredClone(_history);
+ 
+ 		const responseMessageIds: Record<PropertyKey, string> = {};
+ 		if (!modelId && atSelectedModel) {
+@@ -5115,6 +5151,10 @@
+ 		// The backend applies the skill loading setting to menu-selected skills.
+ 		// Keep mentions in the message so the backend can resolve them.
+ 		const skillIds = [...selectedSkillIds];
++		if ($swarm.pony && !skillIds.includes('ponytail')) skillIds.push('ponytail');
++		const advisors = !continueResponse && !regenerationMessageId && selectedModels.length === 1 &&
++			!model.id.startsWith('agent:') && userMessage?.content?.trim?.()
++			? $swarm.members.filter(id => id !== model.id) : [];
+ 
+ 		// Only send terminal_id if the model has terminal capability enabled
+ 		const terminalEnabled =
+@@ -5127,12 +5167,12 @@
+ 				stream: stream,
+ 				model: model.id,
+ 				...(messages.length > 0 ? { messages } : {}),
+-				params: {
++				params: applyStrataReasoning({
+ 					...$settings?.params,
+ 					...Object.fromEntries(Object.entries(params).filter(([, value]) => value !== null)),
+ 					model_controls: $settings?.params?.model_controls ?? {},
+ 					stop: getStopTokens()
+-				},
++				}, model, $settings.strataReasoningEfforts),
+ 
+ 				files: embedded
+ 					? [...(files ?? []), ...noteFiles]
+@@ -5150,9 +5190,10 @@
+ 						: $config?.features?.enable_tools
+ 				),
+ 				skill_ids: skillIds.length > 0 ? skillIds : undefined,
++				...(advisors.length ? { swarm_ids: advisors } : {}),
+ 				terminal_id: terminalEnabled && requestTerminalId ? requestTerminalId : null,
+ 				terminal_cwd: !_chatId ? requestTerminalCwd : undefined,
+-				features: getFeatures(),
++				features: {...getFeatures(), dictation: !!(userMessage?.meta?.input_source === "microphone")},
+ 				variables: {
+ 					...getPromptVariables(
+ 						$user?.name,
+@@ -5162,7 +5203,7 @@
+ 				},
+ 				...(useChatVariablesFallback ? { chat_variables: chatVariables } : {}),
+ 
+-				session_id: $socket?.id,
++				session_id: $socket?.id ?? lastSessionId,
+ 				chat_id: _chatId || undefined,
+ 				folder_id: $selectedFolder?.id ?? undefined,
+ 
+@@ -5551,7 +5592,7 @@
+ 				localStorage.token,
+ 				{
+ 					id: _chatId,
+-					title: draftTitle || $i18n.t('New Chat'),
++					title: selectedModelIds[0]?.startsWith('agent:') ? 'New Chat' : draftTitle || $i18n.t('New Chat'),
+ 					...(parentChatId && { originalChatId: parentChatId, branchPointMessageId }),
+ 					models: selectedModels,
+ 					terminal_id: $selectedTerminalId,

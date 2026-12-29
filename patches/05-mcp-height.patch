@@ -1,0 +1,13 @@
+diff --git a/src/lib/components/chat/Messages/MCPApp.svelte b/src/lib/components/chat/Messages/MCPApp.svelte
+index 823d01deaba2411d4bc4c2d71e93baa4b6dee6df..8a77b57f190bfad582099b56c2368fbf592ff5b1 100644
+--- a/src/lib/components/chat/Messages/MCPApp.svelte
++++ b/src/lib/components/chat/Messages/MCPApp.svelte
+@@ -148,7 +148,7 @@
+ 		bridge.onrequestdisplaymode = async () => ({ mode: 'inline' });
+ 		bridge.onsizechange = ({ height }) => {
+ 			if (height !== undefined && Number.isFinite(height))
+-				iframe.style.height = `${Math.max(100, Math.min(10000, height))}px`;
++				iframe.style.height = `${Math.max(0, Math.min(10000, height))}px`;
+ 		};
+ 		bridge.oninitialized = () => {
+ 			initialized = true;

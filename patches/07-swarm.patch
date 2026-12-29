@@ -81,7 +81,7 @@ index 0000000000000000000000000000000000000000..15f34f03cfd2b1085368c0643cd7d7d2
 +if __name__ == '__main__':
 +    unittest.main()
 diff --git a/backend/open_webui/main.py b/backend/open_webui/main.py
-index 572fde9c2c38198eb68bac06fa498d7a5460f47d..c2b893afd3cf2133cb82fdb843196d1d7f21ff85 100644
+index 572fde9c2c38198eb68bac06fa498d7a5460f47d..6ed07ad14ff407f81bc5cf0d002266b81b0c469b 100644
 --- a/backend/open_webui/main.py
 +++ b/backend/open_webui/main.py
 @@ -1260,6 +1260,11 @@ async def chat_completion(
@@ -121,6 +121,15 @@ index 572fde9c2c38198eb68bac06fa498d7a5460f47d..c2b893afd3cf2133cb82fdb843196d1d
  
                  if isinstance(response, Response) and response.status_code >= 400:
                      error_detail = get_response_error_detail(response)
+@@ -3209,6 +3223,8 @@ async def serve_cache_file(
+     mime, _ = mimetypes.guess_type(file_path)
+     inline_safe = mime and mime.split('/', 1)[0] in {'image', 'audio', 'video'}
+     headers = {'X-Content-Type-Options': 'nosniff'}
++    if mime == 'image/svg+xml':
++        headers['Content-Security-Policy'] = 'sandbox'
+     if not inline_safe:
+         headers['Content-Disposition'] = f'attachment; filename="{os.path.basename(file_path)}"'
+     return FileResponse(file_path, headers=headers)
 diff --git a/backend/open_webui/utils/swarm.py b/backend/open_webui/utils/swarm.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..a7de297ce97e4384b5378cdabadf18ed8ea2f921

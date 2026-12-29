@@ -1,0 +1,22 @@
+diff --git a/src/lib/components/chat/Messages/MultiResponseMessages.svelte b/src/lib/components/chat/Messages/MultiResponseMessages.svelte
+index ff0dd8e680050076795c1a808a6a9d9ebccf68a6..19a973ac72747d4a24b6f5f76857bd0428c1d6a1 100644
+--- a/src/lib/components/chat/Messages/MultiResponseMessages.svelte
++++ b/src/lib/components/chat/Messages/MultiResponseMessages.svelte
+@@ -284,7 +284,7 @@
+ 					</div>
+ 
+ 					{#if selectedModelIdx !== null}
+-						{#key history.currentId}
++						{#key message?.id}
+ 							{#if message}
+ 								<ResponseMessage
+ 									{chatId}
+@@ -349,7 +349,7 @@
+ 								onGroupClick(_messageId, modelIdx);
+ 							}}
+ 						>
+-							{#key history.currentId}
++							{#key _messageId}
+ 								{#if message}
+ 									<ResponseMessage
+ 										{chatId}
