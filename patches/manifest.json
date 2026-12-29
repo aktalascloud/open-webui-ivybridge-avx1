@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "019d156c145e484ad4e7d566a3f8eb28fc2d9347",
-  "downstream_tree_without_patches": "e65e0036cfe2260c221864a6c225992e14206bc3",
+  "snapshot_source": "f729ee85387b0b2d3ee78c0a38dea59458e2db9f",
+  "downstream_tree_without_patches": "6eb4835a161461c6dbf0e970de39e5fe4f4fd7ca",
   "groups": [
     {
       "patch": "01-chat-stream-ui.patch",
@@ -320,7 +320,7 @@
         "src/lib/utils/assistantCompatibility.js",
         "src/lib/utils/index.ts"
       ],
-      "sha256": "8e541704e707fd85519c9b0a6df9a88b968bc68c636b828477d7633bf28e5841"
+      "sha256": "f7e3928730ea81837793bd4bf982ae483e90e33aa542efbf2f70a89acf78362c"
     },
     {
       "patch": "28-localization.patch",
@@ -449,7 +449,7 @@
     "24-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "25-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
     "26-codex-resume.patch": "ca95c4c71a4836e18909f8f29d3b2198dfc282fb69808bbde541a490683f13bd",
-    "27-chat-integration.patch": "8e541704e707fd85519c9b0a6df9a88b968bc68c636b828477d7633bf28e5841",
+    "27-chat-integration.patch": "f7e3928730ea81837793bd4bf982ae483e90e33aa542efbf2f70a89acf78362c",
     "28-localization.patch": "f3c36185f3aa951e5142357a77c4ce01de06450a4b9782f52d15ae9a85bbbb48",
     "29-package-assets.patch": "fb4f27f56c95bc5aa826ebf467ac05254fd77735bb3a4674427a54bd56b0f7ac",
     "30-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
@@ -461,6 +461,6 @@
     "36-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "a092538654da102b17074468ed7b0a1ed999b9f23bee6f2a02b55a008a29ef1e",
-    "README.md": "bfadb1b2389e1b01c06427455e43e5e7677f05531aca84e677b2d5b2a4575a08"
+    "README.md": "8e84ab5253ff5e086f528f8a7e0962c43d4ba2c81dc43487a9a697b15ff276fc"
   }
 }
