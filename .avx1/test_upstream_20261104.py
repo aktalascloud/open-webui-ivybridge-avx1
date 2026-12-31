@@ -75,6 +75,7 @@ class UpstreamChecks(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(form, before)
         calls = module.generate_chat_completion.call_args_list
         self.assertEqual(calls[0].kwargs['form_data']['tools'], form['tools'])
+        self.assertEqual(calls[0].kwargs['form_data']['messages'][:-1], messages[:1])
         self.assertNotIn('tool_choice', calls[0].kwargs['form_data'])
         self.assertTrue(calls[0].kwargs['bypass_system_prompt'])
         self.assertEqual(result, 'fallback summary' if fallback else 'summary')
