@@ -696,7 +696,7 @@
 													bind:state={func.is_active}
 													ariaLabel={$i18n.t('Enabled')}
 													on:change={async () => {
-														toggleFunctionById(localStorage.token, func.id);
+														await toggleFunctionById(localStorage.token, func.id);
 														models.set(await getModels(localStorage.token, false, true));
 													}}
 												/>
