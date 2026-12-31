@@ -682,7 +682,9 @@ async def add_members_by_id(
     if not channel:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
 
-    if channel.user_id != user.id and user.role != 'admin':
+    if user.role != 'admin' and (
+        channel.user_id != user.id or not await Channels.is_user_channel_manager(channel.id, user.id, db=db)
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
 
     if channel.type == 'dm':
@@ -732,7 +734,9 @@ async def remove_members_by_id(
     if not channel:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
 
-    if channel.user_id != user.id and user.role != 'admin':
+    if user.role != 'admin' and (
+        channel.user_id != user.id or not await Channels.is_user_channel_manager(channel.id, user.id, db=db)
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
 
     if channel.type == 'dm':
@@ -774,7 +778,9 @@ async def update_channel_by_id(
     if not channel:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
 
-    if channel.user_id != user.id and user.role != 'admin':
+    if user.role != 'admin' and (
+        channel.user_id != user.id or not await Channels.is_user_channel_manager(channel.id, user.id, db=db)
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
 
     try:
@@ -851,7 +857,9 @@ async def delete_channel_by_id(
     if not channel:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
 
-    if channel.user_id != user.id and user.role != 'admin':
+    if user.role != 'admin' and (
+        channel.user_id != user.id or not await Channels.is_user_channel_manager(channel.id, user.id, db=db)
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
 
     try:
