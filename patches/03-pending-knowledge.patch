@@ -1,5 +1,5 @@
 diff --git a/backend/open_webui/models/files.py b/backend/open_webui/models/files.py
-index f2eaab3b1aa717af9b096c4dd54ae71fc687cafa..d0ffea7e23fee91797b28d24797b66136354ba6e 100644
+index f2eaab3b1aa717af9b096c4dd54ae71fc687cafa..3a874a44ffa0cb5147a7b415f0e23e435e25ffd5 100644
 --- a/backend/open_webui/models/files.py
 +++ b/backend/open_webui/models/files.py
 @@ -195,6 +195,29 @@ class FilesTable:
@@ -32,26 +32,33 @@ index f2eaab3b1aa717af9b096c4dd54ae71fc687cafa..d0ffea7e23fee91797b28d24797b6613
      async def get_files(self, db: AsyncSession | None = None) -> list[FileModel]:
          async with get_async_db_context(db) as db:
              result = await db.execute(select(File))
-diff --git a/src/lib/components/chat/Tabs/ChromeBrowser.svelte b/src/lib/components/chat/Tabs/ChromeBrowser.svelte
-index 5d1d744d682520ea23a37b94f197fe979c05819f..67cfa3fe78638522f8db5f3e728fe0bedaa56cd9 100644
---- a/src/lib/components/chat/Tabs/ChromeBrowser.svelte
-+++ b/src/lib/components/chat/Tabs/ChromeBrowser.svelte
-@@ -174,6 +174,7 @@
- 					string
- 				>
- 			)[event.key.toLowerCase()];
-+		const text = event.key === 'Enter' ? '\r' : event.key;
- 		command('key', {
- 			event: type,
- 			key: event.key,
-@@ -182,8 +183,8 @@
- 			modifiers: modifiers(event),
- 			...(editing ? { commands: [editing] } : {}),
- 			text:
--				type === 'keyDown' && event.key.length === 1 && !event.ctrlKey && !event.metaKey
--					? event.key
-+				type === 'keyDown' && text.length === 1 && !event.ctrlKey && !event.metaKey
-+					? text
- 					: undefined
- 		});
- 	};
+@@ -427,17 +450,26 @@ class FilesTable:
+                     select(KnowledgeFile.file_id).filter(KnowledgeFile.knowledge_id == knowledge_id).correlate(None)
+                 )
+ 
++                # Check linked IDs before status so SQLite skips added files without parsing data.
+                 stmt = (
+-                    select(File)
++                    select(
++                        File.id, File.user_id, File.hash, File.filename, File.meta, File.created_at, File.updated_at,
++                        File.data['status'].as_string().label('status'),
++                    )
+                     .filter(
++                        File.id.notin_(linked_ids),
+                         File.meta['data']['knowledge_id'].as_string() == knowledge_id,
+                         File.data['status'].as_string().in_(['pending', 'processing']),
+-                        File.id.notin_(linked_ids),
+                     )
+                     .order_by(File.created_at.desc())
+                 )
+                 result = await db.execute(stmt)
+-                return [FileModelResponse.model_validate(f, from_attributes=True) for f in result.scalars().all()]
++                return [
++                    FileModelResponse.model_validate(file, from_attributes=True).model_copy(
++                        update={'data': {'status': file.status}}
++                    )
++                    for file in result.all()
++                ]
+             except Exception as e:
+                 log.warning(f'Error fetching pending files for knowledge {knowledge_id}: {e}')
+                 return []

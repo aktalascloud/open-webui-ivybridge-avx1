@@ -1,9 +1,9 @@
 diff --git a/.avx1/test_memory_review.py b/.avx1/test_memory_review.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..4a613dfde73f9d985c09ab8a782db5eaab657240
+index 0000000000000000000000000000000000000000..25b78a89d0b50fbeafbe0d8361e9c0d5d8ada2ee
 --- /dev/null
 +++ b/.avx1/test_memory_review.py
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,175 @@
 +"""Memory loop with isolated SQLite, a synthetic reviewer and no vector service."""
 +import asyncio
 +import importlib.util
@@ -63,6 +63,14 @@ index 0000000000000000000000000000000000000000..4a613dfde73f9d985c09ab8a782db5ea
 +        models = load('models/memories')
 +        sys.modules['open_webui.models.memories'] = models
 +        memory = load('utils/memory')
++        rows = [NS(id=str(i), path='notes', type='context', content='item', updated_at=i) for i in range(110)]
++        rows[0].path, rows[0].content = 'experience/solutions', 'SQLite transaction'
++        rows[1].path = 'projects/archive'
++        selected = memory._review_rows(rows, 'SQLite archive')
++        assert len({row.id for row in selected}) == 80
++        assert all(rows[i] in selected for i in (0, 1, 109))
++        assert rows[2] not in selected
++
 +        async with engine.begin() as conn:
 +            await conn.run_sync(Base.metadata.create_all)
 +
@@ -172,7 +180,7 @@ index 0000000000000000000000000000000000000000..4a613dfde73f9d985c09ab8a782db5ea
 +    asyncio.run(test())
 +    print('MEMORY_SQLITE_RECALL_CORRECTION_ISOLATION_OK')
 diff --git a/backend/open_webui/utils/memory.py b/backend/open_webui/utils/memory.py
-index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8b5cd1bfe 100644
+index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d64c45f3d 100644
 --- a/backend/open_webui/utils/memory.py
 +++ b/backend/open_webui/utils/memory.py
 @@ -3,16 +3,19 @@ from __future__ import annotations
@@ -496,7 +504,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8
          return
  
      try:
-@@ -468,31 +671,41 @@ async def review_memory_after_turn(
+@@ -468,35 +671,61 @@ async def review_memory_after_turn(
      except Exception:
          interval = 10
  
@@ -552,19 +560,41 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8
  
      task.add_done_callback(log_failure)
  
-@@ -508,6 +721,11 @@ async def _review_memory(
+ 
++def _review_rows(memories, query):
++    # Only rank rows already allowed for this review. No external embeddings.
++    if len(memories) <= 80:
++        return memories
++    recent = sorted(memories, key=lambda m: (-(m.updated_at or 0), m.id))
++    selected = {m.id: m for m in relevant_lessons(query, recent)}
++    for hint in memory_path_hints(query, recent):
++        for row in search_memory_rows(recent, path=hint, limit=4):
++            selected.setdefault(row.id, row)
++    for row in recent:
++        selected.setdefault(row.id, row)
++        if len(selected) == 80:
++            break
++    return list(selected.values())
++
++
+ async def _review_memory(
+     *,
+     request,
+@@ -508,17 +737,21 @@ async def _review_memory(
      messages: list[dict],
  ) -> None:
      existing_memories = await Memories.get_memories_by_user_id(user.id)
+-    existing_lines = [
+-        f'- id={memory.id} type={memory.type} path={memory.path or ""} content={memory.content}'
+-        for memory in (existing_memories or [])[:80]
+-    ]
+-
 +    private_review = bool(metadata.get('local_review_only') or metadata.get('swarm_reports'))
 +    if private_review:
 +        existing_memories = [m for m in existing_memories or [] if m.type == 'context'
 +                             and m.path in ('experience/mistakes', 'experience/solutions')
 +                             and (m.meta or {}).get('created_by') == 'background_review']
-     existing_lines = [
-         f'- id={memory.id} type={memory.type} path={memory.path or ""} content={memory.content}'
-         for memory in (existing_memories or [])[:80]
-@@ -517,8 +735,12 @@ async def _review_memory(
+     assistant_content = get_content_from_message(assistant_message)
      if not isinstance(assistant_content, str):
          assistant_content = ''
  
@@ -578,7 +608,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8
          role = message.get('role', '')
          content = message.get('content', '')
          if not isinstance(content, str):
-@@ -528,14 +750,28 @@ async def _review_memory(
+@@ -528,15 +761,34 @@ async def _review_memory(
              continue
          if len(content) > 1600:
              content = f'{content[:1000]}\n...(truncated)...\n{content[-400:]}'
@@ -606,13 +636,19 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8
  
 +    transcript_lines.append('Verified process outcomes: ' + (', '.join(sorted(outcomes)) or 'none'))
      model_id = model.get('id') if isinstance(model, dict) else form_data.get('model')
++    selected = _review_rows(existing_memories or [], feedback[-4000:] if isinstance(feedback, str) else '')
++    existing_lines = [
++        f'- id={memory.id} type={memory.type} path={memory.path or ""} content={memory.content}'
++        for memory in selected
++    ]
      operations = await _generate_memory_operations(
          request=request,
-@@ -545,6 +781,24 @@ async def _review_memory(
+         user=user,
+@@ -545,6 +797,24 @@ async def _review_memory(
          existing_text='\n'.join(existing_lines) if existing_lines else '(none)',
          transcript='\n\n'.join(transcript_lines),
      )
-+    known = {memory.id for memory in (existing_memories or [])[:80]}
++    known = {memory.id for memory in selected}
 +    for op in operations:
 +        if isinstance(op.get('path'), str):
 +            op['path'] = op['path'].strip().strip('/')
@@ -633,7 +669,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8
      if operations:
          from open_webui.routers.memories import UpdateMemoriesForm, update_memories
  
-@@ -570,18 +824,27 @@ Memory types:
+@@ -570,18 +840,27 @@ Memory types:
  
  Rules:
  - Save enduring details that can improve future conversations.
@@ -664,7 +700,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8
    ]}}
  - Use an empty operations array if nothing should be remembered.
  
-@@ -592,29 +855,37 @@ Conversation:
+@@ -592,29 +871,37 @@ Conversation:
  {transcript}
  """
  
@@ -723,7 +759,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..c08a9b2ce5e6c1c76673aad0eb6454f8
  
      if not isinstance(response, dict) or not response.get('choices'):
          return []
-@@ -632,4 +903,6 @@ Conversation:
+@@ -632,4 +919,6 @@ Conversation:
          return []
  
      operations = parsed.get('operations') if isinstance(parsed, dict) else None

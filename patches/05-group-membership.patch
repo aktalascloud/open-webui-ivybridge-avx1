@@ -1,0 +1,61 @@
+diff --git a/backend/open_webui/models/channels.py b/backend/open_webui/models/channels.py
+index 2aee4fe03e5ad6eabb7ecfa8e40c37413c612f7d..9678befd80c41583599b35f996247bfe5cdfc767 100644
+--- a/backend/open_webui/models/channels.py
++++ b/backend/open_webui/models/channels.py
+@@ -519,7 +519,7 @@ class ChannelTable:
+             result = await db.execute(select(Channel).filter(Channel.id == channel_id))
+             channel = result.scalars().first()
+             if channel and channel.user_id == user_id:
+-                return True
++                return channel.type != 'group' or await self.is_user_channel_member(channel_id, user_id, db=db)
+ 
+             result = await db.execute(
+                 select(ChannelMember).filter(
+diff --git a/backend/open_webui/routers/channels.py b/backend/open_webui/routers/channels.py
+index 62388bd3e9e17d36c633ae66e781c98c77d4ba2e..2846a0116f84578c6d9537ed3b50277f4a477033 100644
+--- a/backend/open_webui/routers/channels.py
++++ b/backend/open_webui/routers/channels.py
+@@ -682,7 +682,9 @@ async def add_members_by_id(
+     if not channel:
+         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
+ 
+-    if channel.user_id != user.id and user.role != 'admin':
++    if user.role != 'admin' and (
++        channel.user_id != user.id or not await Channels.is_user_channel_manager(channel.id, user.id, db=db)
++    ):
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
+ 
+     if channel.type == 'dm':
+@@ -732,7 +734,9 @@ async def remove_members_by_id(
+     if not channel:
+         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
+ 
+-    if channel.user_id != user.id and user.role != 'admin':
++    if user.role != 'admin' and (
++        channel.user_id != user.id or not await Channels.is_user_channel_manager(channel.id, user.id, db=db)
++    ):
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
+ 
+     if channel.type == 'dm':
+@@ -774,7 +778,9 @@ async def update_channel_by_id(
+     if not channel:
+         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
+ 
+-    if channel.user_id != user.id and user.role != 'admin':
++    if user.role != 'admin' and (
++        channel.user_id != user.id or not await Channels.is_user_channel_manager(channel.id, user.id, db=db)
++    ):
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
+ 
+     try:
+@@ -851,7 +857,9 @@ async def delete_channel_by_id(
+     if not channel:
+         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
+ 
+-    if channel.user_id != user.id and user.role != 'admin':
++    if user.role != 'admin' and (
++        channel.user_id != user.id or not await Channels.is_user_channel_manager(channel.id, user.id, db=db)
++    ):
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
+ 
+     try:

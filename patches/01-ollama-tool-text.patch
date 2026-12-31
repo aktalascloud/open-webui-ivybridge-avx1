@@ -1,0 +1,21 @@
+diff --git a/backend/open_webui/utils/payload.py b/backend/open_webui/utils/payload.py
+index b7c8cfacc8633d2a953f0586ea994593e6e016aa..d62122d28d4c7a0899dd65b082c732c3e3b59f33 100644
+--- a/backend/open_webui/utils/payload.py
++++ b/backend/open_webui/utils/payload.py
+@@ -346,8 +346,14 @@ def convert_chat_completions_messages_to_ollama(messages: list[dict]) -> list[di
+                 ollama_tool_calls.append(ollama_tool_call)
+             new_message['tool_calls'] = ollama_tool_calls
+ 
+-            # Tool calls get an empty content string; Ollama insists on the blank name tag.
+-            new_message['content'] = ''
++            if isinstance(content, str):
++                new_message['content'] = content
++            elif isinstance(content, list):
++                new_message['content'] = ''.join(
++                    item.get('text') or '' for item in content if item.get('type') == 'text'
++                )
++            else:
++                new_message['content'] = ''
+ 
+         else:
+             # Otherwise, assume the content is a list of dicts, e.g., text followed by an image URL

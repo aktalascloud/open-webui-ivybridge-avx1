@@ -1,0 +1,14 @@
+diff --git a/src/lib/utils/visualizations/runtime.ts b/src/lib/utils/visualizations/runtime.ts
+index ee8e6fef8634dfb331e4d715fb0d278136032253..812838f28a7e48c714ebf069cfcefc219d35135a 100644
+--- a/src/lib/utils/visualizations/runtime.ts
++++ b/src/lib/utils/visualizations/runtime.ts
+@@ -232,6 +232,9 @@ export function visualizationRuntime(safeCut: (source: string) => number) {
+ 					)) {
+ 						appendScript(scripts[Number(placeholder.dataset.owuiScript)], placeholder);
+ 					}
++					// The frame loaded before this HTML arrived.
++					document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
++					window.dispatchEvent(new Event('load'));
+ 				}
+ 				initialized = true;
+ 				initializing = false;

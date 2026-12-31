@@ -1,0 +1,21 @@
+diff --git a/backend/open_webui/routers/chats.py b/backend/open_webui/routers/chats.py
+index 100074a0e49e3c615eba893cf6748aac9061ea30..a5654354ac2b75d2b4783758edfba07fedaac4e3 100644
+--- a/backend/open_webui/routers/chats.py
++++ b/backend/open_webui/routers/chats.py
+@@ -1711,15 +1711,7 @@ async def send_chat_message_event_by_id(
+     user=Depends(get_verified_user),
+     db: AsyncSession = Depends(get_async_session),
+ ):
+-    chat = await Chats.get_chat_by_id(id, db=db)
+-
+-    if not chat:
+-        raise HTTPException(
+-            status_code=status.HTTP_401_UNAUTHORIZED,
+-            detail=ERROR_MESSAGES.ACCESS_PROHIBITED,
+-        )
+-
+-    if chat.user_id != user.id and not (user.role == 'admin' and ENABLE_ADMIN_CHAT_ACCESS):
++    if not (user.role == 'admin' and ENABLE_ADMIN_CHAT_ACCESS) and not await Chats.is_chat_owner(id, user.id, db=db):
+         raise HTTPException(
+             status_code=status.HTTP_401_UNAUTHORIZED,
+             detail=ERROR_MESSAGES.ACCESS_PROHIBITED,
