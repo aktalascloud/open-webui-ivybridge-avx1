@@ -708,7 +708,7 @@ index 52c2c72e91e98c684d1cd6d0631e6bbaab9fe6db..37a2ef51566df75c3a3c9f0509f85be0
  
  pydub==0.25.1
 diff --git a/package-lock.json b/package-lock.json
-index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd135579236b 100644
+index abd77b4b6f6da8c8cee4c412f291a7676a201eca..a974ceaa4c5c36c3b3d91478752c0fa5e2d99619 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -23,7 +23,6 @@
@@ -7490,9 +7490,9 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd13
 -			"version": "7.5.22",
 -			"resolved": "https://registry.npmjs.org/tar/-/tar-7.5.22.tgz",
 -			"integrity": "sha512-MFO/QzvtAOmJbkhOaCTvbGcFN9L9b+JunIsDwaKljSOdcLMea3NJ1k9Usz/rjdfSXTq4dfzfeS7W4p4YOAAHeA==",
-+			"version": "8.0.2",
-+			"resolved": "https://registry.npmjs.org/tar/-/tar-8.0.2.tgz",
-+			"integrity": "sha512-1keL/dBVXwzliTinVjILeV/qZ2K3NNVFpg4JM1h3REOUJFamSLZmzVbCJXS6mF91//NwSaCbQ0gqmNwzE+ExCA==",
++			"version": "8.2.3",
++			"resolved": "https://registry.npmjs.org/tar/-/tar-8.2.3.tgz",
++			"integrity": "sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==",
  			"license": "BlueOak-1.0.0",
 -			"dependencies": {
 -				"@isaacs/fs-minipass": "^4.0.0",
@@ -8591,17 +8591,18 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd13
  			"license": "MIT",
  			"optional": true,
  			"os": [
-@@ -15917,13 +16008,1174 @@
+@@ -15917,13 +16008,1140 @@
  				"node": ">=12"
  			}
  		},
+-		"node_modules/vite/node_modules/@esbuild/linux-mips64el": {
 +		"node_modules/vite-node/node_modules/@esbuild/linux-mips64el": {
-+			"version": "0.21.5",
-+			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
-+			"integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
-+			"cpu": [
-+				"mips64el"
-+			],
+ 			"version": "0.21.5",
+ 			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
+ 			"integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
+ 			"cpu": [
+ 				"mips64el"
+ 			],
 +			"dev": true,
 +			"license": "MIT",
 +			"optional": true,
@@ -9185,7 +9186,7 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd13
 +				"node": ">=18"
 +			}
 +		},
- 		"node_modules/vite/node_modules/@esbuild/linux-mips64el": {
++		"node_modules/vite/node_modules/@esbuild/linux-mips64el": {
 +			"version": "0.28.2",
 +			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz",
 +			"integrity": "sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==",
@@ -9729,15 +9730,14 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd13
 +				"ia32"
 +			],
 +			"dev": true,
-+			"license": "MIT",
-+			"optional": true,
-+			"os": [
-+				"linux"
-+			],
-+			"engines": {
-+				"node": ">=12"
-+			}
-+		},
+ 			"license": "MIT",
+ 			"optional": true,
+ 			"os": [
+@@ -15933,13 +17151,48 @@
+ 				"node": ">=12"
+ 			}
+ 		},
+-		"node_modules/vite/node_modules/@esbuild/linux-ppc64": {
 +		"node_modules/vitest/node_modules/@esbuild/linux-loong64": {
 +			"version": "0.21.5",
 +			"resolved": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.21.5.tgz",
@@ -9756,21 +9756,22 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd13
 +			}
 +		},
 +		"node_modules/vitest/node_modules/@esbuild/linux-mips64el": {
- 			"version": "0.21.5",
- 			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
- 			"integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
- 			"cpu": [
- 				"mips64el"
- 			],
++			"version": "0.21.5",
++			"resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
++			"integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
++			"cpu": [
++				"mips64el"
++			],
 +			"dev": true,
- 			"license": "MIT",
- 			"optional": true,
- 			"os": [
-@@ -15933,13 +17185,14 @@
- 				"node": ">=12"
- 			}
- 		},
--		"node_modules/vite/node_modules/@esbuild/linux-ppc64": {
++			"license": "MIT",
++			"optional": true,
++			"os": [
++				"linux"
++			],
++			"engines": {
++				"node": ">=12"
++			}
++		},
 +		"node_modules/vitest/node_modules/@esbuild/linux-ppc64": {
  			"version": "0.21.5",
  			"resolved": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.21.5.tgz",
@@ -10148,9 +10149,9 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd13
 -			"version": "8.21.0",
 -			"resolved": "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz",
 -			"integrity": "sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==",
-+			"version": "8.23.0",
-+			"resolved": "https://registry.npmjs.org/ws/-/ws-8.23.0.tgz",
-+			"integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==",
++			"version": "8.23.4",
++			"resolved": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz",
++			"integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==",
  			"license": "MIT",
  			"engines": {
  				"node": ">=10.0.0"
@@ -10291,7 +10292,7 @@ index abd77b4b6f6da8c8cee4c412f291a7676a201eca..477fbf634fd09c53312a8929830fbd13
  		},
  		"node_modules/zod": {
 diff --git a/package.json b/package.json
-index 359afd9223d849dfe2d34d73aaecad035055d978..371090dc5be71322c41d18e400587e2c131a2484 100644
+index 359afd9223d849dfe2d34d73aaecad035055d978..b53f238e23afa7f1c705da67fadfba03249112ff 100644
 --- a/package.json
 +++ b/package.json
 @@ -29,9 +29,10 @@
@@ -10363,8 +10364,8 @@ index 359afd9223d849dfe2d34d73aaecad035055d978..371090dc5be71322c41d18e400587e2c
 +	"overrides": {
 +		"sharp": "0.35.5",
 +		"cross-spawn": "7.1.1",
-+		"tar": "8.0.2",
-+		"ws": "8.23.0"
++		"tar": "8.2.3",
++		"ws": "8.23.4"
  	}
  }
 diff --git a/pyproject.toml b/pyproject.toml

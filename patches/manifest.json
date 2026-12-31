@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "bb3c7945914159f55163a866a4141db4460632b0",
-  "downstream_tree_without_patches": "de81322dc1d65c123db422256af94607fbab4bbb",
+  "snapshot_source": "9be33c2f2d868e7a6c2413f5a8929e8c69a311c7",
+  "downstream_tree_without_patches": "7a375e30f6271b544a208b76e117f6c63f5950a1",
   "groups": [
     {
       "patch": "01-ollama-tool-text.patch",
@@ -156,7 +156,7 @@
         "pyproject.toml",
         "uv.lock"
       ],
-      "sha256": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963"
+      "sha256": "7e3dcd8310c604f569bd3f41c5fe44bd4689cd526db4619d762e80d5c89e9192"
     },
     {
       "patch": "17-free-llm.patch",
@@ -495,7 +495,7 @@
     "13-provider-redirects.patch": "85017aaa0f6919704206ba4427f7a08d76c08f7c54c440a6f698c5f7bda22173",
     "14-swarm.patch": "0bb14eab2871719800269ec8cb8a38aa38a22ad4ed062051dc8ffd16d965e266",
     "15-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
-    "16-dependencies.patch": "a5b60ac669578dfe4b33a093e91e93642407d1804f9abd06b1b54daae8e0a963",
+    "16-dependencies.patch": "7e3dcd8310c604f569bd3f41c5fe44bd4689cd526db4619d762e80d5c89e9192",
     "17-free-llm.patch": "0ae8e42d812e6f22d148a0f821345b07cd4594d903348f79fd4d0129b459695f",
     "18-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
     "19-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
@@ -525,6 +525,6 @@
     "43-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "2c6ba36a5724c19a39432891dfbe39e1d24559ee74e57db54250db621fa3c984",
-    "README.md": "ff1ff0b963b41cc88ddb172daf01328b236141846d10fd9623425a319f892c24"
+    "README.md": "162e08e08d1749adab30d53bd4207a074f8f39db9a0191a7a61e624cf2fb9a03"
   }
 }
