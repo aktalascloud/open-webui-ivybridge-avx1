@@ -57,6 +57,14 @@ async def test():
         models = load('models/memories')
         sys.modules['open_webui.models.memories'] = models
         memory = load('utils/memory')
+        rows = [NS(id=str(i), path='notes', type='context', content='item', updated_at=i) for i in range(110)]
+        rows[0].path, rows[0].content = 'experience/solutions', 'SQLite transaction'
+        rows[1].path = 'projects/archive'
+        selected = memory._review_rows(rows, 'SQLite archive')
+        assert len({row.id for row in selected}) == 80
+        assert all(rows[i] in selected for i in (0, 1, 109))
+        assert rows[2] not in selected
+
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 

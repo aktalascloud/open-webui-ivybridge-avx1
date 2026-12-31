@@ -710,6 +710,22 @@ async def review_memory_after_turn(
     task.add_done_callback(log_failure)
 
 
+def _review_rows(memories, query):
+    # Only rank rows already allowed for this review. No external embeddings.
+    if len(memories) <= 80:
+        return memories
+    recent = sorted(memories, key=lambda m: (-(m.updated_at or 0), m.id))
+    selected = {m.id: m for m in relevant_lessons(query, recent)}
+    for hint in memory_path_hints(query, recent):
+        for row in search_memory_rows(recent, path=hint, limit=4):
+            selected.setdefault(row.id, row)
+    for row in recent:
+        selected.setdefault(row.id, row)
+        if len(selected) == 80:
+            break
+    return list(selected.values())
+
+
 async def _review_memory(
     *,
     request,
@@ -726,11 +742,6 @@ async def _review_memory(
         existing_memories = [m for m in existing_memories or [] if m.type == 'context'
                              and m.path in ('experience/mistakes', 'experience/solutions')
                              and (m.meta or {}).get('created_by') == 'background_review']
-    existing_lines = [
-        f'- id={memory.id} type={memory.type} path={memory.path or ""} content={memory.content}'
-        for memory in (existing_memories or [])[:80]
-    ]
-
     assistant_content = get_content_from_message(assistant_message)
     if not isinstance(assistant_content, str):
         assistant_content = ''
@@ -773,6 +784,11 @@ async def _review_memory(
 
     transcript_lines.append('Verified process outcomes: ' + (', '.join(sorted(outcomes)) or 'none'))
     model_id = model.get('id') if isinstance(model, dict) else form_data.get('model')
+    selected = _review_rows(existing_memories or [], feedback[-4000:] if isinstance(feedback, str) else '')
+    existing_lines = [
+        f'- id={memory.id} type={memory.type} path={memory.path or ""} content={memory.content}'
+        for memory in selected
+    ]
     operations = await _generate_memory_operations(
         request=request,
         user=user,
@@ -781,7 +797,7 @@ async def _review_memory(
         existing_text='\n'.join(existing_lines) if existing_lines else '(none)',
         transcript='\n\n'.join(transcript_lines),
     )
-    known = {memory.id for memory in (existing_memories or [])[:80]}
+    known = {memory.id for memory in selected}
     for op in operations:
         if isinstance(op.get('path'), str):
             op['path'] = op['path'].strip().strip('/')
