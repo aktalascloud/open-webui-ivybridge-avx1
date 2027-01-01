@@ -1,5 +1,5 @@
 diff --git a/backend/open_webui/retrieval/utils.py b/backend/open_webui/retrieval/utils.py
-index 97f1700a5ea087eac716eecd2da399849405b3ab..2a81498a44fa6f14cecf164fdc907fea24bbef7b 100644
+index 97f1700a5ea087eac716eecd2da399849405b3ab..fb90ad0a08f358f7e63d1929a058dc4631c8f23e 100644
 --- a/backend/open_webui/retrieval/utils.py
 +++ b/backend/open_webui/retrieval/utils.py
 @@ -53,7 +53,7 @@ from open_webui.retrieval.web.utils import get_web_loader
@@ -53,68 +53,31 @@ index 97f1700a5ea087eac716eecd2da399849405b3ab..2a81498a44fa6f14cecf164fdc907fea
      results = []
      last_error = None
      failed_collection_names = set()
-diff --git a/backend/open_webui/utils/misc.py b/backend/open_webui/utils/misc.py
-index 7cbba0ea9464d942c42071e7d0ffe6e846976d3f..75dde94376fe6a8af3962b3fe8623de2736c9459 100644
---- a/backend/open_webui/utils/misc.py
-+++ b/backend/open_webui/utils/misc.py
-@@ -5,6 +5,8 @@ import difflib
- import hashlib
- import ipaddress
- import logging
-+import math
-+from collections import Counter
- import re
- import threading
- import time
-@@ -449,7 +451,7 @@ def merge_tool_call_batches(output: list[dict]) -> list[dict]:
-             {
-                 'type': 'function_call_output',
-                 'call_id': batch_id,
--                'output': [{'type': 'input_text', 'text': JSONCodec.dumps({'results': entries})}, *images],
-+                'output': [{'type': 'input_text', 'text': JSONCodec.dumps({'results': entries}, ensure_ascii=False)}, *images],
-                 'status': 'completed',
-             }
-         )
-@@ -1452,3 +1454,39 @@ def unified_text_diff(old: str, new: str, fromfile: str, tofile: str) -> list[st
-     if max(len(old_lines), len(new_lines)) > MAX_DIFF_LINES:
-         raise HTTPException(status_code=413, detail=f'Diff is limited to {MAX_DIFF_LINES} lines per version')
-     return list(difflib.unified_diff(old_lines, new_lines, fromfile=fromfile, tofile=tofile, lineterm=''))
-+
-+
-+def bm25_scores(corpus: Sequence[Sequence[str]], query: Sequence[str]) -> list[float]:
-+    """Score tokenized documents against a tokenized query with Okapi BM25."""
-+    k1 = 1.5
-+    b = 0.75
-+    epsilon = 0.25
-+
-+    doc_lengths = [len(document) for document in corpus]
-+    total_length = sum(doc_lengths)
-+    if not total_length or not query:
-+        return [0.0] * len(corpus)
-+
-+    corpus_size = len(corpus)
-+    avg_doc_length = total_length / corpus_size
-+    doc_term_counts = [Counter(document) for document in corpus]
-+    term_doc_counts = Counter(term for counts in doc_term_counts for term in counts)
-+    raw_idf = {
-+        term: math.log(corpus_size - doc_count + 0.5) - math.log(doc_count + 0.5)
-+        for term, doc_count in term_doc_counts.items()
-+    }
-+    floor_idf = epsilon * (sum(raw_idf.values()) / len(raw_idf))
-+
-+    length_norms = [k1 * (1 - b + b * length / avg_doc_length) for length in doc_lengths]
-+    scores = [0.0] * corpus_size
-+    for term in query:
-+        idf = raw_idf.get(term)
-+        if not idf:
-+            continue
-+        if idf < 0:
-+            idf = floor_idf
-+        for index, counts in enumerate(doc_term_counts):
-+            freq = counts.get(term, 0)
-+            if freq:
-+                scores[index] += idf * (freq * (k1 + 1) / (freq + length_norms[index]))
-+    return scores
+@@ -1301,14 +1300,12 @@ async def has_access_to_collection(collection_name: str, user: UserModel, access
+     """Require access to every recognized collection, preserving the policy for unknown names."""
+     has_authorized_collection = False
+     for resolved_name in resolve_collection_names(collection_name):
+-        if resolved_name == 'knowledge-bases':
++        if resolved_name == 'knowledge-bases' or resolved_name.startswith('user-memory-'):
+             return False
+         if resolved_name.startswith('file-'):
+             has_access = await has_access_to_file(
+                 file_id=resolved_name[len('file-') :], access_type=access_type, user=user
+             )
+-        elif resolved_name.startswith('user-memory-'):
+-            has_access = resolved_name == f'user-memory-{user.id}'
+         elif resolved_name.startswith('web-search-'):
+             has_access = resolved_name.startswith(f'web-search-{user.id}-')
+         else:
+@@ -1335,7 +1332,7 @@ async def filter_accessible_collections(
+ 
+       - any name with characters outside [A-Za-z0-9_-] → rejected
+       - file-*          → validated via has_access_to_file
+-      - user-memory-*   → must match user's own memory collection
++      - user-memory-*   → always denied (accessed via memory routes)
+       - web-search-*    → ephemeral per-query collections, owner-bound to web-search-{user.id}-*
+       - knowledge-bases → always denied (system meta-collection)
+       - everything else → if the name matches a knowledge base, validated
 diff --git a/backend/requirements-slim.lock b/backend/requirements-slim.lock
 index ad7a4b204d18c2fec34199c6cf9c9d60efe52160..e19a193e1762dd889255ae69fd6b3841db096cd8 100644
 --- a/backend/requirements-slim.lock

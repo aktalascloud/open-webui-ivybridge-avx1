@@ -1,5 +1,5 @@
 diff --git a/backend/open_webui/env.py b/backend/open_webui/env.py
-index b672fe0483b3946da24c43b977da905d4fb5fdf5..427cc86d191e6e50566b5ba22f0e4791972f217b 100644
+index b672fe0483b3946da24c43b977da905d4fb5fdf5..bb2d4decdcfaeca5b80c95259ce90e915f8a1d73 100644
 --- a/backend/open_webui/env.py
 +++ b/backend/open_webui/env.py
 @@ -1053,11 +1053,9 @@ ENABLE_CHAT_RESPONSE_BASE64_IMAGE_URL_CONVERSION = (
@@ -16,6 +16,28 @@ index b672fe0483b3946da24c43b977da905d4fb5fdf5..427cc86d191e6e50566b5ba22f0e4791
  )
  
  # When enabled, uses a hardcoded extension-to-MIME dictionary as a last-resort
+@@ -1109,13 +1107,15 @@ ENABLE_RESPONSES_API_STATEFUL = os.getenv('ENABLE_RESPONSES_API_STATEFUL', 'Fals
+ 
+ CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = os.getenv('CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE', '')
+ 
+-if CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE == '':
+-    CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = None
+-else:
++try:
++    CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = int(CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE)
++except ValueError:
++    # Allow for Base64 expansion and keep the default bounded even with an invalid upload limit.
+     try:
+-        CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = int(CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE)
+-    except Exception:
+-        CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = None
++        _stream_upload_mb = int(os.getenv('FILE_MAX_SIZE') or os.getenv('RAG_FILE_MAX_SIZE') or '0')
++    except ValueError:
++        _stream_upload_mb = 0
++    CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = max(_stream_upload_mb, 0) * 1024 * 1024 * 4 // 3 or 32 * 1024 * 1024
+ 
+ 
+ # Sentence transformers
 diff --git a/backend/open_webui/utils/middleware.py b/backend/open_webui/utils/middleware.py
 index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad0b5084a4 100644
 --- a/backend/open_webui/utils/middleware.py
