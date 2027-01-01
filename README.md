@@ -1,31 +1,30 @@
-# Open WebUI for Ivy Bridge · AVX1
+# Open WebUI · Windows x64 · Ivy Bridge AVX1
 
-[Русский](#русский) · [Release / Скачать](https://github.com/aktalascloud/open-webui-ivybridge-avx1/releases/latest) · [Guide / Документация](patches/README.md) · [Evidence / Данные](https://github.com/aktalascloud/open-webui-ivybridge-avx1/blob/97ef89cab11eb39ffd34a0183eefd5b7f45d83db/.avx1/measurements/latest.json) · [Upstream](https://github.com/open-webui/open-webui)
-
-Self-host Open WebUI on older Windows x64 PCs. The Ivy Bridge build adds Russian localization and integrates agent tools, MCP and local model servers.
-
-**Quick start.** Extract the Windows ZIP and run `Install.cmd`. For a source build, use `Build.cmd status` and `Build.cmd build` with Python 3.12+, Git and GitHub CLI. [Applied patches](patches/README.md).
-
-Import [Ponytail](skills/ponytail/SKILL.md) under Workspace → Skills. Chat selects this active skill by default, even with no advisors. Toggle it under **Рой** (Swarm).
-
-Use **Рой** to select up to five FreeLLM advisors with the current chat model as coordinator. Solar analyzes, Beam critiques, Particle-1 verifies, Lightning designs and Nano Omni edits. Local models are never listed as advisors. The coordinator cannot also be an advisor. Only the current text is sent to advisors. Kilo providers may train on it. The coordinator gets their notes and the usual chat context. Expand the status history for reports. On HTTP 429, a responding advisor can finish from the current request and its own note. Kilo quotas may be shared. [Free models](docs/provider-eligibility.md).
-
-**Experience.** Settings → Personalization → Learn from chats. Saved chats use local SQLite FTS5 and an already loaded local encoder when available. Chat folders or working directories separate projects. Review, edit or clear records under “Опыт и навыки проектов”. Checkpoints finalize observations. Three distinct chats with matching confirmed checks promote a short reference skill. A failure withdraws it. No permissions are granted. Cloud memory is limited to fixed generic checks.
-
-**Evidence.** Five paired in-memory SQLite trials for the file listing path gave a median 92.08 → 4.98 ms on a 160-file fixture. This measures one query path with the source revisions listed in the report.
+[Скачать · Download](https://github.com/aktalascloud/open-webui-ivybridge-avx1/releases/latest) · [English](#english) · [Патчи · Patches](patches/README.md) · [Upstream](https://github.com/open-webui/open-webui) · [License](LICENSE)
 
 ## Русский
 
-Самостоятельный запуск Open WebUI на старых Windows x64. Сборка для Ivy Bridge добавляет русский интерфейс и интеграции с инструментами агентов, MCP и локальными серверами моделей.
+Распакуйте ZIP, запустите `Install.cmd` и откройте [WebUI](http://127.0.0.1:8080/). Для сборки на Ivy Bridge используется MeteorJSON с AVX, F16C, O3 и LTO. AVX2, FMA и PGO отключены. Патчи ускоряют обработку JSON, поиск инструментов и сборку потоковых ответов. Скорость генерации зависит от сервера модели.
 
-**Запуск.** Распакуйте ZIP для Windows и запустите `Install.cmd`. Для сборки из исходников выполните `Build.cmd status` и `Build.cmd build` с Python 3.12+, Git и GitHub CLI. [Патчи](patches/README.md).
+- **Опыт** → Настройки → Персонализация. Включите память и обучение. Папка чата или рабочий каталог определяют проект. Общие сведения и опыт проекта хранятся локально в SQLite FTS5 и Markdown. Подключаются уже загруженные локальные эмбеддинги. Сжатие закрепляет наблюдения. Для навыка нужны три подтверждения в разных чатах. Сбой снимает навык.
+- **Рой** → выберите до пяти помощников. Solar анализирует, Beam критикует, Particle-1 проверяет, Lightning проектирует, Nano Omni редактирует. Ответ собирает выбранная модель чата. В меню можно отключить [Ponytail](skills/ponytail/SKILL.md).
+- **Приватность** → помощникам передаётся текущий текст без файлов и истории. Из памяти в облако передаются только типовые подсказки. Сам запрос может содержать личные данные. Поставщики могут его хранить. [Модели, параметры и общий лимит Kilo](docs/provider-eligibility.md).
 
-Импортируйте [Ponytail](skills/ponytail/SKILL.md) в разделе «Рабочая область → Навыки». Чат по умолчанию использует активный навык даже без агентов. Переключатель находится в меню **Рой**.
+## English
 
-В меню **Рой** отметьте до пяти помощников FreeLLM. Ответ собирает текущая модель чата. Solar — аналитик, Beam — критик, Particle-1 — проверяющий, Lightning — архитектор, Nano Omni — редактор. Локальных моделей нет в списке помощников. Основная модель координирует остальных. Агентам отправляется текст текущего сообщения без истории и вложений. Kilo может использовать его для обучения. Координатор получает заметки агентов и обычный контекст чата. Разверните историю статусов для просмотра отчётов. При HTTP 429 ответивший агент может продолжить по текущему запросу и своей заметке. Лимит Kilo может быть общим. [Бесплатные модели](docs/provider-eligibility.md).
+Extract the ZIP, run `Install.cmd` and open [WebUI](http://127.0.0.1:8080/). MeteorJSON targets Ivy Bridge with AVX, F16C, O3 and LTO. AVX2, FMA and PGO are off. JSON, tool lookup and stream processing optimizations do not measure inference speed.
 
-**Опыт.** Настройки → Персонализация → Опыт и навыки проектов. Включите память и обучение для сохранённых чатов. Область проекта задаёт папка OWUI или рабочий каталог. Без них действует общая память. SQLite и шесть Markdown-файлов находятся в DATA_DIR/agent-memory вне репозитория. После сжатия наблюдения закрепляются. Три подтверждения в разных чатах дают справочный навык, сбой снимает его. В облако из памяти передаются только готовые обезличенные проверки.
+- **Experience** under Settings → Personalization uses local SQLite FTS5, optional local embeddings and Markdown. Chat folders or working directories separate projects. Compaction commits observations. Three confirmations in separate chats promote a skill. Failure revokes it.
+- **Swarm** uses the selected chat model to coordinate up to five [FreeLLM advisors](docs/provider-eligibility.md). Advisors receive current text without attachments or history. Cloud memory hints are fixed generic checks. Providers may retain the submitted text. Toggle Ponytail in the swarm menu.
 
-**Проверка.** В пяти парных тестах SQLite в памяти медиана получения списка из 160 файлов сократилась с 92,08 до 4,98 мс. Отчёт относится к одному пути запроса и содержит ревизии исходников.
+## Сборка · Build
 
-[All projects / Все проекты](https://github.com/aktalascloud)
+Python 3.12+, Git, GitHub CLI · `Build.cmd status` → `Build.cmd build`
+
+Патчи уже применены. Для воспроизведения начните с [официальной базы](https://github.com/open-webui/open-webui/tree/58fb2453b301e1c62273ff6171c8a4ed1bed890d) и следуйте [порядку](patches/series). [Манифест](patches/manifest.json) содержит пути и SHA-256.
+
+Patches are already applied. Replay [series](patches/series) only on the pinned upstream commit. The manifest lists files and checksums.
+
+[Проверенный релиз · Verified release](https://github.com/aktalascloud/open-webui-ivybridge-avx1/releases/tag/daily-20270101-23005aec) · [Source 23005aec8](https://github.com/aktalascloud/open-webui-ivybridge-avx1/tree/23005aec88680e09363390283750cc9d94291c2c) · [CI](https://github.com/aktalascloud/open-webui-ivybridge-avx1/actions/runs/53162210778)
+
+SHA-256 · `b56e70cf69f65317f506dc8691fa7d554832fb369693684328eab7f74df011bd`
