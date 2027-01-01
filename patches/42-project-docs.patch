@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 82d20f3a2b4700c09bbfc25515869a279fd5334c..b9b68a78cd16ca77eb9f60781251fd6f8456cfcb 100644
+index 82d20f3a2b4700c09bbfc25515869a279fd5334c..3cd0370a597f6604cb31a8f9be230674979bfa22 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,134 +1,31 @@
@@ -51,7 +51,7 @@ index 82d20f3a2b4700c09bbfc25515869a279fd5334c..b9b68a78cd16ca77eb9f60781251fd6f
 +Use **Рой** to select up to five FreeLLM advisors with the current chat model as coordinator. Solar analyzes, Beam critiques, Particle-1 verifies, Lightning designs and Nano Omni edits. Local models are never listed as advisors. The coordinator cannot also be an advisor. Only the current text is sent to advisors. Kilo providers may train on it. The coordinator gets their notes and the usual chat context. Expand the status history for reports. On HTTP 429, a responding advisor can finish from the current request and its own note. Kilo quotas may be shared. [Free models](docs/provider-eligibility.md).
  
 -### Installation
-+Enable **Learn from chats** under Settings → Personalization to let the selected chat model review durable memories periodically. Each saved turn is reviewed automatically. Lessons from feedback and process results are recalled in relevant future chats. Temporary chats are excluded. FreeLLM and swarm reviews run locally via the loopback OpenAI connection for `qwen4-main` (override with `OWUI_MEMORY_REVIEW_MODEL`). Without it, review stops. External models can receive only fixed task checks selected from reviewed lessons, never stored memory text. This does not anonymize the messages or files you send. This updates memory entries without retraining the model.
++**Experience.** Settings → Personalization → Learn from chats. Saved chats use local SQLite FTS5 and an already loaded local encoder when available. Chat folders or working directories separate projects. Review, edit or clear records under “Опыт и навыки проектов”. Checkpoints finalize observations. Three distinct chats with matching confirmed checks promote a short reference skill. A failure withdraws it. No permissions are granted. Cloud memory is limited to fixed generic checks.
  
 -#### Python
 +**Evidence.** Five paired in-memory SQLite trials for the file listing path gave a median 92.08 → 4.98 ms on a 160-file fixture. This measures one query path with the source revisions listed in the report.
@@ -79,7 +79,7 @@ index 82d20f3a2b4700c09bbfc25515869a279fd5334c..b9b68a78cd16ca77eb9f60781251fd6f
 +В меню **Рой** отметьте до пяти помощников FreeLLM. Ответ собирает текущая модель чата. Solar — аналитик, Beam — критик, Particle-1 — проверяющий, Lightning — архитектор, Nano Omni — редактор. Локальных моделей нет в списке помощников. Основная модель координирует остальных. Агентам отправляется текст текущего сообщения без истории и вложений. Kilo может использовать его для обучения. Координатор получает заметки агентов и обычный контекст чата. Разверните историю статусов для просмотра отчётов. При HTTP 429 ответивший агент может продолжить по текущему запросу и своей заметке. Лимит Kilo может быть общим. [Бесплатные модели](docs/provider-eligibility.md).
  
 -Then open [http://localhost:3000](http://localhost:3000).
-+В настройках персонализации включите «Учиться на диалогах», чтобы выбранная модель периодически обновляла долговременную память. После каждого ответа фоновая проверка учитывает ваши уточнения и результаты команд. В подходящих чатах модель получает прошлые ошибки и подтверждённые решения. Временные чаты исключены. Ответы FreeLLM и роя проверяет локальная модель `qwen4-main` (настройка `OWUI_MEMORY_REVIEW_MODEL`) через подключение на этом компьютере. Без неё проверка пропускается. Облачным моделям из памяти доступны лишь готовые обезличенные рекомендации по задаче. Сами отправляемые сообщения и файлы не обезличиваются. Обновляются записи памяти, веса модели остаются прежними.
++**Опыт.** Настройки → Персонализация → Опыт и навыки проектов. Включите память и обучение для сохранённых чатов. Область проекта задаёт папка OWUI или рабочий каталог. Без них действует общая память. SQLite и шесть Markdown-файлов находятся в DATA_DIR/agent-memory вне репозитория. После сжатия наблюдения закрепляются. Три подтверждения в разных чатах дают справочный навык, сбой снимает его. В облако из памяти передаются только готовые обезличенные проверки.
  
 -| Image tag | Includes                                                                                 |
 -| --------- | ---------------------------------------------------------------------------------------- |

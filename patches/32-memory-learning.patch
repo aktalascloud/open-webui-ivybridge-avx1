@@ -180,7 +180,7 @@ index 0000000000000000000000000000000000000000..25b78a89d0b50fbeafbe0d8361e9c0d5
 +    asyncio.run(test())
 +    print('MEMORY_SQLITE_RECALL_CORRECTION_ISOLATION_OK')
 diff --git a/backend/open_webui/utils/memory.py b/backend/open_webui/utils/memory.py
-index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d64c45f3d 100644
+index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..bdcc3724e62c3c2d3dab14b70eec5c2c3b7eb4dc 100644
 --- a/backend/open_webui/utils/memory.py
 +++ b/backend/open_webui/utils/memory.py
 @@ -3,16 +3,19 @@ from __future__ import annotations
@@ -472,7 +472,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
      return f'{MEMORY_CONTEXT_OPEN}\n{rendered}\n{MEMORY_CONTEXT_CLOSE}'
  
  
-@@ -443,12 +640,16 @@ async def review_memory_after_turn(
+@@ -443,12 +640,27 @@ async def review_memory_after_turn(
      assistant_message: dict,
      messages: list[dict],
  ) -> None:
@@ -485,6 +485,17 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
 +    info = (model or {}).get('info') or {}
 +    if ((info.get('meta') or {}).get('capabilities') or {}).get('memory') is False:
          return
++    if metadata.get('experience_managed'):
++        # Never fall back to the unscoped writer. Simple structured updates are
++        # already in SQLite and need no extra model call.
++        if not metadata.get('experience_key'):
++            return
++        from open_webui.utils.experience import SECRET, confirmed, observation
++        text = (metadata.get('user_message') or {}).get('content')
++        if isinstance(text, str) and (
++            SECRET.search(text) or confirmed(text) or (len(text.splitlines()) == 1 and any(observation(text)))
++        ) and not metadata.get('swarm_reports'):
++            return
 +    if not metadata.get('local_review_only'):
 +        if not model_allows_memory(model) or not (metadata.get('features') or {}).get('memory'):
 +            return
@@ -493,7 +504,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
  
      assistant_content = get_content_from_message(assistant_message)
      if not isinstance(assistant_content, str) or not assistant_content.strip():
-@@ -460,7 +661,9 @@ async def review_memory_after_turn(
+@@ -460,7 +672,9 @@ async def review_memory_after_turn(
          'memories.review_interval_turns',
          'user.permissions',
      )
@@ -504,7 +515,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
          return
  
      try:
-@@ -468,35 +671,61 @@ async def review_memory_after_turn(
+@@ -468,35 +682,61 @@ async def review_memory_after_turn(
      except Exception:
          interval = 10
  
@@ -580,15 +591,18 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
  async def _review_memory(
      *,
      request,
-@@ -508,17 +737,21 @@ async def _review_memory(
+@@ -507,18 +747,23 @@ async def _review_memory(
+     assistant_message: dict,
      messages: list[dict],
  ) -> None:
-     existing_memories = await Memories.get_memories_by_user_id(user.id)
+-    existing_memories = await Memories.get_memories_by_user_id(user.id)
 -    existing_lines = [
 -        f'- id={memory.id} type={memory.type} path={memory.path or ""} content={memory.content}'
 -        for memory in (existing_memories or [])[:80]
 -    ]
 -
++    scoped = bool(metadata.get('experience_key'))
++    existing_memories = [] if scoped else await Memories.get_memories_by_user_id(user.id)
 +    private_review = bool(metadata.get('local_review_only') or metadata.get('swarm_reports'))
 +    if private_review:
 +        existing_memories = [m for m in existing_memories or [] if m.type == 'context'
@@ -598,7 +612,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
      if not isinstance(assistant_content, str):
          assistant_content = ''
  
-+    outcomes = verified_outcomes(assistant_message)
++    outcomes = set(metadata.get('experience_checks', [])) if scoped else verified_outcomes(assistant_message)
 +    feedback = get_content_from_message(get_last_user_message_item(messages) or {}) or ''
      transcript_lines = []
 -    for message in messages[-16:]:
@@ -608,7 +622,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
          role = message.get('role', '')
          content = message.get('content', '')
          if not isinstance(content, str):
-@@ -528,15 +761,34 @@ async def _review_memory(
+@@ -528,15 +773,34 @@ async def _review_memory(
              continue
          if len(content) > 1600:
              content = f'{content[:1000]}\n...(truncated)...\n{content[-400:]}'
@@ -644,7 +658,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
      operations = await _generate_memory_operations(
          request=request,
          user=user,
-@@ -545,6 +797,24 @@ async def _review_memory(
+@@ -545,6 +809,28 @@ async def _review_memory(
          existing_text='\n'.join(existing_lines) if existing_lines else '(none)',
          transcript='\n\n'.join(transcript_lines),
      )
@@ -666,10 +680,14 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
 +        )
 +        and (op.get('action') == 'add' or (op.get('action') == 'replace' and str(op.get('id')) in known))
 +    ]
++    if scoped:
++        from open_webui.utils.experience import reviewed
++        await reviewed(user,metadata,operations,private_review,feedback)
++        return
      if operations:
          from open_webui.routers.memories import UpdateMemoriesForm, update_memories
  
-@@ -570,18 +840,27 @@ Memory types:
+@@ -570,18 +856,27 @@ Memory types:
  
  Rules:
  - Save enduring details that can improve future conversations.
@@ -700,7 +718,7 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
    ]}}
  - Use an empty operations array if nothing should be remembered.
  
-@@ -592,29 +871,37 @@ Conversation:
+@@ -592,29 +887,44 @@ Conversation:
  {transcript}
  """
  
@@ -731,6 +749,13 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
 +            'No personal facts, names, quotations in content, identifiers, URLs, credentials or private paths. '
 +            'A model or advisor agreeing is not proof. Require verified outcomes or explicit user feedback.'
 +        )
++    if metadata.get('experience_key'):
++        review_prompt += (
++            '\nКратко по-русски. Факты и предпочтения — facts/<тема>, решения с причиной — decisions/<тема>, '
++            'цель со статусом и следующим шагом — goals/<тема>. Обновляй ту же тему через add с тем же путём. '
++            'Ошибки — причина и профилактика. Не копируй сообщения, команды, секреты и журналы. '
++            'Не принимай слова ассистента за проверку. Не включай личные данные.'
++        )
 +    payload = {
 +        'model': model_id,
 +        'messages': [
@@ -752,14 +777,14 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
 -        user=user,
 -    )
 +    }
-+    if local_only:
++    if local_only or metadata.get('experience_key'):
 +        response = await local_review(request, user, payload['messages'])
 +    else:
 +        response = await generate_chat_completion(request, form_data=payload, user=user)
  
      if not isinstance(response, dict) or not response.get('choices'):
          return []
-@@ -632,4 +919,6 @@ Conversation:
+@@ -632,4 +942,6 @@ Conversation:
          return []
  
      operations = parsed.get('operations') if isinstance(parsed, dict) else None
@@ -768,10 +793,18 @@ index 6492d5a12b80a8b1b5de5656a474decf95dc3b9d..e4788740b7de54c4c62e4b49d8bb631d
 +        return []
 +    return [item for item in operations if isinstance(item, dict) and item.get('action') in ('add', 'replace')][:5]
 diff --git a/src/lib/components/chat/Settings/Personalization.svelte b/src/lib/components/chat/Settings/Personalization.svelte
-index 3d4161e38fe2c61413626eb64859658f1aef2f6b..6443ee2990bcb4fd2703cdc5ab7af830c801fe61 100644
+index 3d4161e38fe2c61413626eb64859658f1aef2f6b..6e24be698dd92320ff5957c66cd07032fbd9363a 100644
 --- a/src/lib/components/chat/Settings/Personalization.svelte
 +++ b/src/lib/components/chat/Settings/Personalization.svelte
-@@ -29,6 +29,7 @@
+@@ -10,6 +10,7 @@
+ 	import Dropdown from '$lib/components/common/Dropdown.svelte';
+ 	import DropdownMenu from '$lib/components/common/DropdownMenu.svelte';
+ 	import ExperimentalBadge from '$lib/components/common/ExperimentalBadge.svelte';
++	import Experience from './Personalization/Experience.svelte';
+ 	import MemoryModal from './Personalization/MemoryModal.svelte';
+ 	import { deleteMemoriesByUserId, deleteMemoryById, getMemories } from '$lib/apis/memories';
+ 	import { toast } from 'svelte-sonner';
+@@ -29,6 +30,7 @@
  
  	// Addons
  	let enableMemory = false;
@@ -779,7 +812,7 @@ index 3d4161e38fe2c61413626eb64859658f1aef2f6b..6443ee2990bcb4fd2703cdc5ab7af830
  	let memories: Memory[] = [];
  	let loadingMemories = true;
  
-@@ -98,6 +99,7 @@
+@@ -98,6 +100,7 @@
  
  	onMount(async () => {
  		enableMemory = $settings?.memory ?? $config?.features?.enable_memories ?? false;
@@ -787,10 +820,11 @@ index 3d4161e38fe2c61413626eb64859658f1aef2f6b..6443ee2990bcb4fd2703cdc5ab7af830
  		await loadMemories();
  	});
  </script>
-@@ -142,6 +144,17 @@
+@@ -142,6 +145,18 @@
  			</UserSettingRow>
  
  			{#if enableMemory}
++				<Experience />
 +				<UserSettingRow
 +					let:labelId
 +					description={$i18n.t('Review saved turns. FreeLLM and swarm answers are reviewed locally. Cloud models receive only generic task checks from memory. Temporary chats are excluded.')}

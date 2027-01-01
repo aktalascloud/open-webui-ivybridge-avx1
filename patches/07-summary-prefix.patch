@@ -93,7 +93,7 @@ index 0000000000000000000000000000000000000000..2380cd38c7d46743e649cbbb3af59a7a
 +if __name__ == '__main__':
 +    unittest.main()
 diff --git a/backend/open_webui/utils/context_compaction.py b/backend/open_webui/utils/context_compaction.py
-index bcceec9c620fd7d674ec865e1e11492c3b3e09db..9a356cfd034e356a125e3aa2b764e06f121f39df 100644
+index bcceec9c620fd7d674ec865e1e11492c3b3e09db..ada97a2031416ee5baf7c786606b2c800c5bc047 100644
 --- a/backend/open_webui/utils/context_compaction.py
 +++ b/backend/open_webui/utils/context_compaction.py
 @@ -31,7 +31,13 @@ log = logging.getLogger(__name__)
@@ -129,7 +129,46 @@ index bcceec9c620fd7d674ec865e1e11492c3b3e09db..9a356cfd034e356a125e3aa2b764e06f
  
  
  @dataclass(frozen=True)
-@@ -466,31 +463,28 @@ async def _generate_summary(
+@@ -116,13 +113,21 @@ async def compact_messages(
+     checkpoint_message_id = checkpoint.get('id') or metadata.get('user_message_id') or metadata.get('message_id')
+     # Only whole-turn user boundaries correspond to persisted chat checkpoints.
+     if checkpoint.get('role') == 'user' and is_saved_chat_id(chat_id) and checkpoint_message_id:
+-        await Chats.upsert_message_to_chat_by_id_and_message_id(
++        saved = await Chats.upsert_message_to_chat_by_id_and_message_id(
+             chat_id,
+             checkpoint_message_id,
+             {'contextSummary': new_summary},
+             touch=False,
+         )
+ 
++        if not saved:
++            raise RuntimeError('Compaction checkpoint not saved')
++    else:
++        saved = None
++    if new_summary and is_saved_chat_id(chat_id) and not isinstance(new_summary, _Fallback):
++        from open_webui.utils.experience import checkpoint
++        await checkpoint(user, saved or await Chats.get_chat_by_id_and_user_id(chat_id,user.id))
++
+     log.info(
+         'Compacted chat context for chat=%s checkpoint=%s response=%s dropped=%d kept=%d summary_chars=%d',
+         chat_id,
+@@ -199,9 +204,14 @@ async def compact_chat_branch(request, user, chat: Any, model_id: str, models: d
+         summary,
+         config['prompt_template'],
+     )
+-    await Chats.upsert_message_to_chat_by_id_and_message_id(
++    saved = await Chats.upsert_message_to_chat_by_id_and_message_id(
+         chat.id, current_id, {'contextSummary': new_summary}, touch=False
+     )
++    if not saved:
++        raise RuntimeError('Compaction checkpoint not saved')
++    if new_summary and not isinstance(new_summary, _Fallback):
++        from open_webui.utils.experience import checkpoint
++        await checkpoint(user, saved)
+ 
+     return {
+         'ok': True,
+@@ -466,31 +476,28 @@ async def _generate_summary(
          'task': 'context_compaction',
      }
  
@@ -175,3 +214,16 @@ index bcceec9c620fd7d674ec865e1e11492c3b3e09db..9a356cfd034e356a125e3aa2b764e06f
              'stream': False,
              'metadata': metadata,
          }
+@@ -528,7 +535,11 @@ async def _generate_summary(
+         content = get_content_from_message(message)
+         if content:
+             parts.append(f'- {message.get("role", "unknown")}: {content[:500]}')
+-    return '\n'.join(parts)[:4000]
++    return _Fallback('\n'.join(parts)[:4000])
++
++
++class _Fallback(str):
++    """A local excerpt is not evidence of successful model compaction."""
+ 
+ 
+ def _message_prefix(message: dict) -> str:

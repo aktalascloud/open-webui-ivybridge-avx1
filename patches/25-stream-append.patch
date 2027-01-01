@@ -39,7 +39,7 @@ index b672fe0483b3946da24c43b977da905d4fb5fdf5..bb2d4decdcfaeca5b80c95259ce90e91
  
  # Sentence transformers
 diff --git a/backend/open_webui/utils/middleware.py b/backend/open_webui/utils/middleware.py
-index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad0b5084a4 100644
+index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..4bb7210ba34600b204d5d69b60dc0138505c8f92 100644
 --- a/backend/open_webui/utils/middleware.py
 +++ b/backend/open_webui/utils/middleware.py
 @@ -109,6 +109,10 @@ from open_webui.utils.mcp.apps import MCPAppResult
@@ -116,18 +116,21 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
                  for part in item.get('output', [])
              ]
              item = {**item, 'output': parts}
-@@ -2157,6 +2170,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+@@ -2157,6 +2170,13 @@ async def process_chat_payload(request, form_data, user, metadata, model):
                              ],
                          ]
  
 +    external = is_free_llm(model) or not await loopback_route(request, form_data.get('model'))
++    from open_webui.utils.experience import prepare
++    metadata['experience_managed'] = True
++    experience_context = await prepare(request,user,chat,metadata,model,external)
 +    if external:
 +        form_data['messages'] = external_history(form_data.get('messages', []))
 +
      if regeneration_prompt:
          form_data['messages'].append({'role': 'user', 'content': regeneration_prompt})
  
-@@ -2383,6 +2400,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+@@ -2383,6 +2403,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
              raise Exception(f'{e}')
  
      features = form_data.pop('features', None) or {}
@@ -138,7 +141,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
      extra_params['__features__'] = features
      if features:
          if 'voice' in features and features['voice']:
-@@ -2506,7 +2527,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+@@ -2506,7 +2530,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
      activated_skill_ids = set(form_data.pop('skill_ids', None) or []) | mentioned_skill_ids
      skill_ids = sorted(activated_skill_ids | set(model.get('info', {}).get('meta', {}).get('skillIds', [])))
      if payload_tools is None and await Config.get('skills.lazy_loading.enable', False):
@@ -147,7 +150,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
      available_skills = []
      terminal_skills = []
  
-@@ -3027,6 +3048,18 @@ async def process_chat_payload(request, form_data, user, metadata, model):
+@@ -3027,6 +3051,22 @@ async def process_chat_payload(request, form_data, user, metadata, model):
          )
      metadata['initial_output'] = initial_output
  
@@ -163,10 +166,24 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
 +                if external:
 +                    form_data['messages'] = add_or_update_system_message(checks, form_data['messages'], append=True)
 +
++    if experience_context:
++        form_data['messages'] = add_or_update_system_message(
++            experience_context, form_data['messages'], append=True
++        )
      return form_data, metadata, events, False
  
  
-@@ -4107,11 +4140,20 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -3226,6 +3266,9 @@ async def execute_tool_call(form_data, metadata, event_caller, tool_call, histor
+             tool_call['duration'] = time.perf_counter() - started
+     except Exception as e:
+         result = {'error': str(e)}
++    if tool_type == 'terminal' and metadata.get('experience_key'):
++        from open_webui.utils.experience import after_tool
++        await after_tool(metadata,name,tool,params,result)
+     tool_call['status'] = 'failed' if _is_tool_result_error(result) else 'completed'
+     return params, result, tool, tool_type
+ 
+@@ -4107,11 +4150,20 @@ async def non_streaming_chat_response_handler(response, ctx):
              content = (choices[0].get('message', {}).get('content') or '') if choices else ''
              # Native tools only run on the streaming path; still finish the turn.
              tool_calls = choices[0].get('message', {}).get('tool_calls') if choices else None
@@ -189,7 +206,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
                      if not continuing:
                          await event_emitter(
                              {
-@@ -4201,12 +4243,10 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -4201,12 +4253,10 @@ async def non_streaming_chat_response_handler(response, ctx):
                      )
  
                      # Save message in the database
@@ -202,7 +219,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
  
                      if save_to_chat:
                          await Chats.upsert_message_to_chat_by_id_and_message_id(
-@@ -4243,9 +4283,11 @@ async def non_streaming_chat_response_handler(response, ctx):
+@@ -4243,9 +4293,11 @@ async def non_streaming_chat_response_handler(response, ctx):
      choices = response_data.get('choices', [])
      output = response_data.get('output')
      content = choices[0].get('message', {}).get('content') if choices else ''
@@ -217,7 +234,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
          ctx['assistant_message'] = {
              **({'content': content} if content else {}),
              **({'output': output} if output else {}),
-@@ -4980,6 +5022,7 @@ async def streaming_chat_response_handler(response, ctx):
+@@ -4980,6 +5032,7 @@ async def streaming_chat_response_handler(response, ctx):
                                              'data': data,
                                          }
                                      )
@@ -225,7 +242,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
                                  # Check for Responses API events
                                  elif data.get('type', '').startswith('response.') or data.get('type', '') == 'error':
                                      response_data_type = data.get('type', '')
-@@ -5216,6 +5259,25 @@ async def streaming_chat_response_handler(response, ctx):
+@@ -5216,6 +5269,25 @@ async def streaming_chat_response_handler(response, ctx):
  
                                          # Emit pending tool calls in real-time as Responses events.
                                          if response_tool_calls:
@@ -251,7 +268,7 @@ index 1d212ec81a8ece4421406ed3189f4ba5e9ad24dc..0fd34ddc2102bda5956391c6506538ad
                                              output_by_call_id = {
                                                  item.get('call_id'): (idx, item)
                                                  for idx, item in enumerate(output)
-@@ -6181,6 +6243,18 @@ async def streaming_chat_response_handler(response, ctx):
+@@ -6181,6 +6253,18 @@ async def streaming_chat_response_handler(response, ctx):
                                          1 if request_messages and request_messages[0].get('role') == 'system' else 0,
                                          {'role': 'system', 'content': f'[CONVERSATION SUMMARY]\n{context_summary}'},
                                      )
