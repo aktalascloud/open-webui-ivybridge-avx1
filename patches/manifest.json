@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "cd56813e3e83f8cbec5c3e251f80f1306fdfcd27",
-  "downstream_tree_without_patches": "43c14b0e7b282ea44b4e58e39f9f8fad676aabeb",
+  "snapshot_source": "c630b878ea826cf4f024655a9927138780755955",
+  "downstream_tree_without_patches": "9ac508deebe542417c828f284252fd5cc3b14638",
   "groups": [
     {
       "patch": "01-ollama-tool-text.patch",
@@ -327,7 +327,7 @@
         "backend/open_webui/utils/experience.py",
         "src/lib/components/chat/Settings/Personalization/Experience.svelte"
       ],
-      "sha256": "c62296f6b1e50fefbcefd256f64da9eb96eac9c1805c4bd796cb8808e88efeca"
+      "sha256": "c96689b4900f761e4510250462ae6b15ea8f28af7acb15e5be2f160fda6d5d2d"
     },
     {
       "patch": "32-memory-learning.patch",
@@ -528,7 +528,7 @@
     "28-idle-automation.patch": "9db436dd3218e6f35479b0db4af665f6bf92c67d635f22688c2069fb55d74185",
     "29-tool-token-cache.patch": "3ed65a7f99f208a7bf498452c9e2c17f50bf3b66c3bf8702925e4b623e351540",
     "30-keyword-ranking.patch": "bfe79cf0a0999a0bc11e30903751c25941b4a380adf3ff3a63ab7da2e6e9d31f",
-    "31-project-experience.patch": "c62296f6b1e50fefbcefd256f64da9eb96eac9c1805c4bd796cb8808e88efeca",
+    "31-project-experience.patch": "c96689b4900f761e4510250462ae6b15ea8f28af7acb15e5be2f160fda6d5d2d",
     "32-memory-learning.patch": "dfdb5e901345e8267891ef1b6d13af157d91c15fb366218c8e2cdba185ff7ac5",
     "33-ponytail.patch": "63fa3aaacb37fbdff8f7ba756ca15133b9fee6e891dfdfdae4bf7be5423ffcb3",
     "34-native-json.patch": "3047bd1367b17561077f677c0aa85a23c5e7ee0049c6104a5b7d7720623bd0b0",
@@ -545,6 +545,6 @@
     "45-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
     "series": "d107064d4f81bea656c6dffcfdb272986346466ccaacf47303e162597cc49200",
-    "README.md": "416ef2556b4035c20bd672ffc6ff99b4c751d3634fda31e28e90954877668c44"
+    "README.md": "98395d3190433ac4f9483233ee960679bc8dece4067c3e2bf8664d7d384f4a58"
   }
 }

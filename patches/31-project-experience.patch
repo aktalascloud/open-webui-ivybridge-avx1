@@ -1,6 +1,6 @@
 diff --git a/.avx1/test_experience.py b/.avx1/test_experience.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..0c4302e55bf376af777527288adbf012abb4d922
+index 0000000000000000000000000000000000000000..5628ca7cfd07ef4c9e3b4569592b890041c36beb
 --- /dev/null
 +++ b/.avx1/test_experience.py
 @@ -0,0 +1,98 @@
@@ -22,7 +22,7 @@ index 0000000000000000000000000000000000000000..0c4302e55bf376af777527288adbf012
 +    def setUp(self):
 +        tmp = tempfile.TemporaryDirectory()
 +        self.addCleanup(tmp.cleanup)
-+        self.root = Path(tmp.name)
++        self.root = Path(tmp.name).resolve(strict=True)
 +        self.scope = xp.digest('synthetic')
 +        self.chat = xp.digest('chat')
 +
@@ -152,10 +152,10 @@ index dc256258646fab20d10cef1bf0779c82e53c8473..a145895bb14456395ecb1b9bc08f23cf
      if result:
 diff --git a/backend/open_webui/utils/experience.py b/backend/open_webui/utils/experience.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..8dc1ae19a8238f77482f29f5886cd45dfd34c5ed
+index 0000000000000000000000000000000000000000..daa59d8d5835ba454a330bd5e5a9a9a63f2cea15
 --- /dev/null
 +++ b/backend/open_webui/utils/experience.py
-@@ -0,0 +1,547 @@
+@@ -0,0 +1,550 @@
 +"""Private, per-owner store. Checkpoints commit observations, never grant permissions."""
 +
 +from __future__ import annotations
@@ -205,7 +205,7 @@ index 0000000000000000000000000000000000000000..8dc1ae19a8238f77482f29f5886cd45d
 +def home(uid):
 +    from open_webui.env import DATA_DIR
 +
-+    root = Path(DATA_DIR) / 'agent-memory' / digest(uid)
++    root = Path(DATA_DIR).resolve(strict=True) / 'agent-memory' / digest(uid)
 +    if root.resolve() != root.absolute() or any((p / '.git').exists() for p in root.parents):
 +        raise ValueError('Private memory requires a non-repository data directory')
 +    root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -214,7 +214,10 @@ index 0000000000000000000000000000000000000000..8dc1ae19a8238f77482f29f5886cd45d
 +
 +@contextmanager
 +def connect(root):
-+    db = sqlite3.connect(root / 'experience.sqlite3', timeout=5)
++    path = root.resolve(strict=True) / 'experience.sqlite3'
++    if path.is_symlink() or path.resolve() != path:
++        raise ValueError('Invalid database path')
++    db = sqlite3.connect(path, timeout=5)
 +    db.row_factory = sqlite3.Row
 +    try:
 +        db.execute('PRAGMA secure_delete=ON')
@@ -245,7 +248,7 @@ index 0000000000000000000000000000000000000000..8dc1ae19a8238f77482f29f5886cd45d
 +
 +    if scope != 'global' and not re.fullmatch('[0-9a-f]{64}', scope):
 +        raise ValueError('Invalid scope')
-+    path = root / scope
++    path = root.resolve(strict=True) / scope
 +    if path.resolve() != path.absolute():
 +        raise ValueError('Invalid directory')
 +    path.mkdir(mode=0o700, exist_ok=True)
