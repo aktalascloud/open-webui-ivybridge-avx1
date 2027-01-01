@@ -113,12 +113,20 @@ async def compact_messages(
     checkpoint_message_id = checkpoint.get('id') or metadata.get('user_message_id') or metadata.get('message_id')
     # Only whole-turn user boundaries correspond to persisted chat checkpoints.
     if checkpoint.get('role') == 'user' and is_saved_chat_id(chat_id) and checkpoint_message_id:
-        await Chats.upsert_message_to_chat_by_id_and_message_id(
+        saved = await Chats.upsert_message_to_chat_by_id_and_message_id(
             chat_id,
             checkpoint_message_id,
             {'contextSummary': new_summary},
             touch=False,
         )
+
+        if not saved:
+            raise RuntimeError('Compaction checkpoint not saved')
+    else:
+        saved = None
+    if new_summary and is_saved_chat_id(chat_id) and not isinstance(new_summary, _Fallback):
+        from open_webui.utils.experience import checkpoint
+        await checkpoint(user, saved or await Chats.get_chat_by_id_and_user_id(chat_id,user.id))
 
     log.info(
         'Compacted chat context for chat=%s checkpoint=%s response=%s dropped=%d kept=%d summary_chars=%d',
@@ -196,9 +204,14 @@ async def compact_chat_branch(request, user, chat: Any, model_id: str, models: d
         summary,
         config['prompt_template'],
     )
-    await Chats.upsert_message_to_chat_by_id_and_message_id(
+    saved = await Chats.upsert_message_to_chat_by_id_and_message_id(
         chat.id, current_id, {'contextSummary': new_summary}, touch=False
     )
+    if not saved:
+        raise RuntimeError('Compaction checkpoint not saved')
+    if new_summary and not isinstance(new_summary, _Fallback):
+        from open_webui.utils.experience import checkpoint
+        await checkpoint(user, saved)
 
     return {
         'ok': True,
@@ -522,7 +535,11 @@ async def _generate_summary(
         content = get_content_from_message(message)
         if content:
             parts.append(f'- {message.get("role", "unknown")}: {content[:500]}')
-    return '\n'.join(parts)[:4000]
+    return _Fallback('\n'.join(parts)[:4000])
+
+
+class _Fallback(str):
+    """A local excerpt is not evidence of successful model compaction."""
 
 
 def _message_prefix(message: dict) -> str:

@@ -45,6 +45,33 @@ async def check_memories_permission(user):
         )
 
 
+class ExperienceForm(BaseModel):
+    action: Literal['list','edit','delete','clear'] = 'list'
+    item_id: int | None = None
+    text: str | None = None
+
+
+@router.post('/experience')
+async def manage_experience(form_data: ExperienceForm, user=Depends(get_verified_user)):
+    import asyncio
+    from open_webui.utils.experience import manage,home,digest
+    from open_webui.models.folders import Folders
+
+    await check_memories_permission(user)
+    root = home(user.id)
+    try:
+        if form_data.action!='list':
+            await asyncio.to_thread(manage,root,form_data.action,form_data.item_id,form_data.text)
+        rows = await asyncio.to_thread(manage,root)
+    except ValueError:
+        raise HTTPException(400,'Invalid experience record')
+    names = {digest('folder:'+f.id):f.name for f in await Folders.get_folders_by_user_id(user.id)}
+    for row in rows:
+        scope = row.pop('scope')
+        row['project'] = 'Общее' if scope=='global' else names.get(scope,'Проект '+scope[:8])
+    return rows
+
+
 # Get Memories
 # Let what is remembered here spare someone the cost
 # of learning it twice.
@@ -501,6 +528,9 @@ async def delete_memory_by_user_id(
 ):
     await check_memories_permission(user)
 
+    import asyncio
+    from open_webui.utils.experience import manage,home
+    await asyncio.to_thread(manage,home(user.id),'clear')
     result = await Memories.delete_memories_by_user_id(user.id, db=db)
 
     if result:

@@ -132,6 +132,7 @@ def build_python(project, package, manifest):
         checked_script(ROOT / '.avx1/test_free_llm.py')
         checked_script(ROOT / '.avx1/test_swarm.py')
         checked_script(ROOT / '.avx1/test_memory_review.py')
+        checked_script(ROOT / '.avx1/test_experience.py')
         checked_script(ROOT / '.avx1/test_authlib_security.py')
         checked_script(ROOT / '.avx1/test_oauthlib_security.py')
         checked_script(ROOT / ".avx1/test_mcp_compat.py", "--source", ROOT / "backend/open_webui")

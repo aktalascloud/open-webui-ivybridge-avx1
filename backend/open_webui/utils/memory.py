@@ -645,6 +645,17 @@ async def review_memory_after_turn(
     info = (model or {}).get('info') or {}
     if ((info.get('meta') or {}).get('capabilities') or {}).get('memory') is False:
         return
+    if metadata.get('experience_managed'):
+        # Never fall back to the unscoped writer. Simple structured updates are
+        # already in SQLite and need no extra model call.
+        if not metadata.get('experience_key'):
+            return
+        from open_webui.utils.experience import SECRET, confirmed, observation
+        text = (metadata.get('user_message') or {}).get('content')
+        if isinstance(text, str) and (
+            SECRET.search(text) or confirmed(text) or (len(text.splitlines()) == 1 and any(observation(text)))
+        ) and not metadata.get('swarm_reports'):
+            return
     if not metadata.get('local_review_only'):
         if not model_allows_memory(model) or not (metadata.get('features') or {}).get('memory'):
             return
@@ -736,7 +747,8 @@ async def _review_memory(
     assistant_message: dict,
     messages: list[dict],
 ) -> None:
-    existing_memories = await Memories.get_memories_by_user_id(user.id)
+    scoped = bool(metadata.get('experience_key'))
+    existing_memories = [] if scoped else await Memories.get_memories_by_user_id(user.id)
     private_review = bool(metadata.get('local_review_only') or metadata.get('swarm_reports'))
     if private_review:
         existing_memories = [m for m in existing_memories or [] if m.type == 'context'
@@ -746,7 +758,7 @@ async def _review_memory(
     if not isinstance(assistant_content, str):
         assistant_content = ''
 
-    outcomes = verified_outcomes(assistant_message)
+    outcomes = set(metadata.get('experience_checks', [])) if scoped else verified_outcomes(assistant_message)
     feedback = get_content_from_message(get_last_user_message_item(messages) or {}) or ''
     transcript_lines = []
     for message in messages[-8:]:
@@ -815,6 +827,10 @@ async def _review_memory(
         )
         and (op.get('action') == 'add' or (op.get('action') == 'replace' and str(op.get('id')) in known))
     ]
+    if scoped:
+        from open_webui.utils.experience import reviewed
+        await reviewed(user,metadata,operations,private_review,feedback)
+        return
     if operations:
         from open_webui.routers.memories import UpdateMemoriesForm, update_memories
 
@@ -879,6 +895,13 @@ Conversation:
             'No personal facts, names, quotations in content, identifiers, URLs, credentials or private paths. '
             'A model or advisor agreeing is not proof. Require verified outcomes or explicit user feedback.'
         )
+    if metadata.get('experience_key'):
+        review_prompt += (
+            '\nКратко по-русски. Факты и предпочтения — facts/<тема>, решения с причиной — decisions/<тема>, '
+            'цель со статусом и следующим шагом — goals/<тема>. Обновляй ту же тему через add с тем же путём. '
+            'Ошибки — причина и профилактика. Не копируй сообщения, команды, секреты и журналы. '
+            'Не принимай слова ассистента за проверку. Не включай личные данные.'
+        )
     payload = {
         'model': model_id,
         'messages': [
@@ -898,7 +921,7 @@ Conversation:
             'message_id': metadata.get('message_id'),
         },
     }
-    if local_only:
+    if local_only or metadata.get('experience_key'):
         response = await local_review(request, user, payload['messages'])
     else:
         response = await generate_chat_completion(request, form_data=payload, user=user)

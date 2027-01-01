@@ -2171,6 +2171,9 @@ async def process_chat_payload(request, form_data, user, metadata, model):
                         ]
 
     external = is_free_llm(model) or not await loopback_route(request, form_data.get('model'))
+    from open_webui.utils.experience import prepare
+    metadata['experience_managed'] = True
+    experience_context = await prepare(request,user,chat,metadata,model,external)
     if external:
         form_data['messages'] = external_history(form_data.get('messages', []))
 
@@ -3060,6 +3063,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
                 if external:
                     form_data['messages'] = add_or_update_system_message(checks, form_data['messages'], append=True)
 
+    if experience_context:
+        form_data['messages'] = add_or_update_system_message(
+            experience_context, form_data['messages'], append=True
+        )
     return form_data, metadata, events, False
 
 
@@ -3259,6 +3266,9 @@ async def execute_tool_call(form_data, metadata, event_caller, tool_call, histor
             tool_call['duration'] = time.perf_counter() - started
     except Exception as e:
         result = {'error': str(e)}
+    if tool_type == 'terminal' and metadata.get('experience_key'):
+        from open_webui.utils.experience import after_tool
+        await after_tool(metadata,name,tool,params,result)
     tool_call['status'] = 'failed' if _is_tool_result_error(result) else 'completed'
     return params, result, tool, tool_type
 

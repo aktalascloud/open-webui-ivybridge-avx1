@@ -10,6 +10,7 @@
 	import Dropdown from '$lib/components/common/Dropdown.svelte';
 	import DropdownMenu from '$lib/components/common/DropdownMenu.svelte';
 	import ExperimentalBadge from '$lib/components/common/ExperimentalBadge.svelte';
+	import Experience from './Personalization/Experience.svelte';
 	import MemoryModal from './Personalization/MemoryModal.svelte';
 	import { deleteMemoriesByUserId, deleteMemoryById, getMemories } from '$lib/apis/memories';
 	import { toast } from 'svelte-sonner';
@@ -144,6 +145,7 @@
 			</UserSettingRow>
 
 			{#if enableMemory}
+				<Experience />
 				<UserSettingRow
 					let:labelId
 					description={$i18n.t('Review saved turns. FreeLLM and swarm answers are reviewed locally. Cloud models receive only generic task checks from memory. Temporary chats are excluded.')}
