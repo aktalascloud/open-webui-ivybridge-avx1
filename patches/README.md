@@ -5,7 +5,7 @@ Only currently applied maintainer differences from the exact official baseline a
 Mainstream-only commits, rejected proposals and reverted experiments are excluded.
 Коммиты самого mainstream, неприменённые предложения и отменённые эксперименты исключены.
 
-Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `c630b878ea826cf4f024655a9927138780755955`.
+Official baseline: `58fb2453b301e1c62273ff6171c8a4ed1bed890d`. Downstream snapshot: `0793f8982aeeec1fee169d9e39b418a91dd6ea02`.
 Patches are already applied in this fork. Apply `series` only to a clean checkout of that exact baseline.
 В этом форке патчи уже применены. `series` предназначен только для чистого checkout указанной базы.
 Apply the numbered patches in the order listed in `series`. Each row describes one topic.
@@ -31,12 +31,12 @@ Assistant microphone/voice/VRM hooks, Strata/FreeLLM controls, scoped tool polic
 | 13 | [13-provider-redirects.patch](13-provider-redirects.patch) | Honor the redirect flag for OpenAI and Ollama HTTP requests (adapted #37276), retaining provider changes / Учитывает запрет редиректов OpenAI и Ollama, сохраняет настройки провайдеров. | 2 |
 | 14 | [14-swarm.patch](14-swarm.patch) | Sandbox cached SVG (#37289). Изоляция SVG в кэше. Use the chat model as coordinator with up to five Kilo advisors, report each role and handle quotas. Default Ponytail in chat / Рой из пяти FreeLLM с выбором участников, ролями, статусами и заменой при лимите. Ponytail по умолчанию. | 5 |
 | 15 | [15-socket-reconnect.patch](15-socket-reconnect.patch) | Resume tool dialogs only in the same user’s saved chat (#36424, #36429) / Восстанавливает вызовы инструментов только в сохранённом чате того же пользователя. | 1 |
-| 16 | [16-dependencies.patch](16-dependencies.patch) | Pin compatible Python and frontend dependencies, including pypdf 7.4.2, and check optional API advisory scope / Закрепляет совместимые зависимости и pypdf 7.4.2, проверяет применимость предупреждений о необязательных функциях. | 16 |
+| 16 | [16-dependencies.patch](16-dependencies.patch) | Pin compatible Python and frontend dependencies, including pypdf 7.4.2, and check optional API advisory scope / Закрепляет совместимые зависимости и pypdf 7.4.2, проверяет применимость предупреждений о необязательных функциях. | 17 |
 | 17 | [17-free-llm.patch](17-free-llm.patch) | Add FreeLLM icons, generation defaults, master prompt and provider policy / Добавляет значки, параметры генерации, мастер-промпт и правила FreeLLM. | 8 |
 | 18 | [18-strata-reasoning.patch](18-strata-reasoning.patch) | Add Strata reasoning controls and adaptive Mnemosyne profile selection / Добавляет настройки рассуждений Strata и адаптивный выбор профиля Mnemosyne. | 9 |
 | 19 | [19-voice-avatars.patch](19-voice-avatars.patch) | Render model VRMs with bounded textures and wire voice call and avatar controls / Отображает VRM моделей с лимитами текстур и подключает настройки звонков и аватаров. | 11 |
 | 20 | [20-protected-media.patch](20-protected-media.patch) | Load and download protected audio, video and files through authenticated requests and skip redundant direction updates (#36762) / Загружает защищённые аудио, видео и файлы с авторизацией. Убирает повторные обновления направления текста при стриминге. | 9 |
-| 21 | [21-terminal-browser-access.patch](21-terminal-browser-access.patch) | Bind browser and watch tickets to the terminal owner, token and chat scope / Привязывает браузерные и файловые билеты к владельцу терминала, токену и чату. | 5 |
+| 21 | [21-terminal-browser-access.patch](21-terminal-browser-access.patch) | Bind browser and watch tickets to the terminal owner, token and chat scope / Привязывает браузерные и файловые билеты к владельцу терминала, токену и чату. | 6 |
 | 22 | [22-tools-and-subagents.patch](22-tools-and-subagents.patch) | Deduplicate knowledge IDs (#37290). Убирает повторные ID знаний. Scope tool discovery to selected IDs and resolve subagents under the caller’s access rights. Preserve Unicode in tool descriptions (#36767) / Ограничивает инструменты выбранными ID и проверяет права вызывающего для субагентов. Сохраняет кириллицу в описаниях инструментов. | 8 |
 | 23 | [23-audio-utf8.patch](23-audio-utf8.patch) | Write speech metadata and transcripts in UTF-8 on Windows / Записывает метаданные и расшифровки речи в UTF-8 на Windows. | 1 |
 | 24 | [24-stream-buffer.patch](24-stream-buffer.patch) | Discard oversized stream tails without buffering (#37434), preserving BM25 and streamed message handling / Пропускает остатки слишком длинных строк без накопления, сохраняет BM25 и потоковую обработку. | 1 |
@@ -57,7 +57,5 @@ Assistant microphone/voice/VRM hooks, Strata/FreeLLM controls, scoped tool polic
 | 39 | [39-portable-install.patch](39-portable-install.patch) | Provide portable build commands and the fork installer / Добавляет команды переносимой сборки и установщик. | 4 |
 | 40 | [40-ci-build.patch](40-ci-build.patch) | Pin toolchains and package inputs, and run the fork build and publication checks / Закрепляет инструменты и входы сборки, запускает проверки пакетов и публикации. | 10 |
 | 41 | [41-upstream-regressions.patch](41-upstream-regressions.patch) | Exercise adapted upstream contracts and regression fixtures / Проверяет адаптированные контракты upstream и сценарии регрессий. | 4 |
-| 42 | [42-project-docs.patch](42-project-docs.patch) | Document fork setup, support and license terms / Описывает установку, поддержку и условия лицензирования форка. | 1 |
-| 43 | [43-fork-records.patch](43-fork-records.patch) | Record fork changes, upstream reviews and qualification measurements / Хранит журнал изменений, разбор upstream и результаты проверок. | 3 |
-| 44 | [44-runtime.patch](44-runtime.patch) | Local runtime, integration, security, dependency and platform adaptations / Наши изменения работы, интеграций, безопасности и платформ. | 1 |
-| 45 | [45-build.patch](45-build.patch) | Our reproducible build, toolchain and CI recipes / Наши сборочные рецепты, toolchain и CI. | 1 |
+| 42 | [42-project-docs.patch](42-project-docs.patch) | Setup, license and packaged index of applied patches / Инструкции, лицензия и указатель на патчи в пакете. | 2 |
+| 43 | [43-measurement-records.patch](43-measurement-records.patch) | Archived measurements only, excluded from runtime / Архив замеров. Не меняет работу приложения. | 2 |

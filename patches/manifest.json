@@ -4,8 +4,8 @@
   "ownership": "applied-downstream-only",
   "project": "webui",
   "upstream": "58fb2453b301e1c62273ff6171c8a4ed1bed890d",
-  "snapshot_source": "c630b878ea826cf4f024655a9927138780755955",
-  "downstream_tree_without_patches": "9ac508deebe542417c828f284252fd5cc3b14638",
+  "snapshot_source": "0793f8982aeeec1fee169d9e39b418a91dd6ea02",
+  "downstream_tree_without_patches": "0c0c763928fbf01677b44a91fff07e14036b21bd",
   "groups": [
     {
       "patch": "01-ollama-tool-text.patch",
@@ -139,6 +139,7 @@
       "patch": "16-dependencies.patch",
       "description": "Pin compatible Python and frontend dependencies, including pypdf 7.4.2, and check optional API advisory scope / Закрепляет совместимые зависимости и pypdf 7.4.2, проверяет применимость предупреждений о необязательных функциях.",
       "paths": [
+        ".avx1/audit_frontend.py",
         ".avx1/audit_requirements.py",
         ".avx1/json_dependencies.py",
         ".avx1/security_scope.py",
@@ -156,7 +157,7 @@
         "pyproject.toml",
         "uv.lock"
       ],
-      "sha256": "7e3dcd8310c604f569bd3f41c5fe44bd4689cd526db4619d762e80d5c89e9192"
+      "sha256": "c90bac6be7c9b8f54569296d5b512c398d3515cb03d3e19bc29091a80be189fb"
     },
     {
       "patch": "17-free-llm.patch",
@@ -231,9 +232,10 @@
         ".avx1/test_terminal.py",
         "LICENSE-NOVNC.txt",
         "backend/open_webui/routers/terminals.py",
-        "backend/open_webui/utils/browser.py"
+        "backend/open_webui/utils/browser.py",
+        "src/lib/components/chat/Tabs/ChromeBrowser.svelte"
       ],
-      "sha256": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e"
+      "sha256": "f45fc62083ec9b3df4caccb1a146daca2ef03d67aec21857891a4080569f90d9"
     },
     {
       "patch": "22-tools-and-subagents.patch",
@@ -464,37 +466,21 @@
     },
     {
       "patch": "42-project-docs.patch",
-      "description": "Document fork setup, support and license terms / Описывает установку, поддержку и условия лицензирования форка.",
-      "paths": [
-        "README.md"
-      ],
-      "sha256": "8bfa07753c800303724c8752376dd83082dffa48f7bb3692b6f8179d3cab1282"
-    },
-    {
-      "patch": "43-fork-records.patch",
-      "description": "Record fork changes, upstream reviews and qualification measurements / Хранит журнал изменений, разбор upstream и результаты проверок.",
+      "description": "Setup, license and packaged index of applied patches / Инструкции, лицензия и указатель на патчи в пакете.",
       "paths": [
         ".avx1/PATCHES.json",
+        "README.md"
+      ],
+      "sha256": "9f6f42aca37435bc78510bf2a5c2e7458f0229ee5acf8528cdf5f0ac19c51a53"
+    },
+    {
+      "patch": "43-measurement-records.patch",
+      "description": "Archived measurements only, excluded from runtime / Архив замеров. Не меняет работу приложения.",
+      "paths": [
         ".avx1/measurements/latest.json",
         ".avx1/measurements/performance-20261119.json"
       ],
-      "sha256": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a"
-    },
-    {
-      "patch": "44-runtime.patch",
-      "description": "Local runtime, integration, security, dependency and platform adaptations / Наши изменения работы, интеграций, безопасности и платформ.",
-      "paths": [
-        "src/lib/components/chat/Tabs/ChromeBrowser.svelte"
-      ],
-      "sha256": "386f5d7f757465eb9fd9c45718015ec925aa2d0ccfe2afa15721b1f75af12392"
-    },
-    {
-      "patch": "45-build.patch",
-      "description": "Our reproducible build, toolchain and CI recipes / Наши сборочные рецепты, toolchain и CI.",
-      "paths": [
-        ".avx1/audit_frontend.py"
-      ],
-      "sha256": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55"
+      "sha256": "81610c93dbd7a5dbbc4e6d79cc453bc34e36bdffdd814fd6893ff4e80d3ecb90"
     }
   ],
   "files": {
@@ -513,12 +499,12 @@
     "13-provider-redirects.patch": "85017aaa0f6919704206ba4427f7a08d76c08f7c54c440a6f698c5f7bda22173",
     "14-swarm.patch": "0bb14eab2871719800269ec8cb8a38aa38a22ad4ed062051dc8ffd16d965e266",
     "15-socket-reconnect.patch": "305da3cf123578f648752850bcfac2423e8e6576d4f1edbe06abc99b90a9d4a8",
-    "16-dependencies.patch": "7e3dcd8310c604f569bd3f41c5fe44bd4689cd526db4619d762e80d5c89e9192",
+    "16-dependencies.patch": "c90bac6be7c9b8f54569296d5b512c398d3515cb03d3e19bc29091a80be189fb",
     "17-free-llm.patch": "470817bd3bd3b60bb15ad8cd7b5a466d9da24e1bf66d2512a1095d04698393f3",
     "18-strata-reasoning.patch": "98af29563d674c56b6f9f8bba81787d8154bfe85724e84584b97f3e36c30b595",
     "19-voice-avatars.patch": "867f5f63734a2820a741fc4e7c3db2e783ea4091368de4c9f38bab8617f25e4a",
     "20-protected-media.patch": "9c093a7d87754b874eb7f29d6fa7f55f8192e1962c52b5d8896e3e4e7772d78f",
-    "21-terminal-browser-access.patch": "5aa5275466daaf53abf9a2315ac47fb8f0ede8e010348f1a9e3353b101eba45e",
+    "21-terminal-browser-access.patch": "f45fc62083ec9b3df4caccb1a146daca2ef03d67aec21857891a4080569f90d9",
     "22-tools-and-subagents.patch": "c32fb2da954a0f4311b953ea86f2ac05755c80afdfee66d32c3ee5089975788d",
     "23-audio-utf8.patch": "26f582df48c43ee280c12695e3b2b11272e5975926c3ef1a611e8298d35f3545",
     "24-stream-buffer.patch": "cfc9177f905a6c7d4df9116b82d326546e18795c1c5372c3c35ed7b883f80916",
@@ -539,12 +525,10 @@
     "39-portable-install.patch": "a5f4c34a7c7c47f8f56c4bebdee4b03422237c66a6b0445f57c1f5d3aceeb4c9",
     "40-ci-build.patch": "e8709685c9d7c0368d713519a2dba4873317e7b1533ca65bd0c7bfcb0fe79c14",
     "41-upstream-regressions.patch": "8e24823d589e09ad48583adde5b48dead74f2bb8fbcae7dd3b649b70d1e22a3d",
-    "42-project-docs.patch": "8bfa07753c800303724c8752376dd83082dffa48f7bb3692b6f8179d3cab1282",
-    "43-fork-records.patch": "7055aac80aaef46d674fdfa2167c10ebb40bf1ad4432d19e46b4d6e3937f652a",
-    "44-runtime.patch": "386f5d7f757465eb9fd9c45718015ec925aa2d0ccfe2afa15721b1f75af12392",
-    "45-build.patch": "66ab9a8359facf8485630095318b42b1c287c2dd0e989e8c6c1d248fbb25ef55",
+    "42-project-docs.patch": "9f6f42aca37435bc78510bf2a5c2e7458f0229ee5acf8528cdf5f0ac19c51a53",
+    "43-measurement-records.patch": "81610c93dbd7a5dbbc4e6d79cc453bc34e36bdffdd814fd6893ff4e80d3ecb90",
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
-    "series": "d107064d4f81bea656c6dffcfdb272986346466ccaacf47303e162597cc49200",
-    "README.md": "98395d3190433ac4f9483233ee960679bc8dece4067c3e2bf8664d7d384f4a58"
+    "series": "31c000df2e29098d2f7a018c2778f2182da7d0c4375e6ca8a570f2a71483f6da",
+    "README.md": "301b9e1921ee2ac5d4f94f8495e7a0d6ab2a10216d40813dd1eb8f3a02ec83cc"
   }
 }

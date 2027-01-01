@@ -1,0 +1,245 @@
+diff --git a/.avx1/measurements/latest.json b/.avx1/measurements/latest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9050215273058f02f6b8e55e4f321ae5933649c6
+--- /dev/null
++++ b/.avx1/measurements/latest.json
+@@ -0,0 +1,90 @@
++{
++  "scope": "Actual get_files_with_directory_ids and actual FileModel; synthetic in-memory SQLite/SQLAlchemy tables on local CPU; NOT LLM inference or phone speed",
++  "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
++  "fixture_files": 160,
++  "extracted_chars_per_file": 131072,
++  "warmup_pairs": 1,
++  "alternating_measured_pairs": 5,
++  "before_ref": "7f03b6e778374aca1eca4f8c6f29cbf8a8b1aeda",
++  "candidate_source": "873bd0660beacf36572758eb3484b2c292d30329",
++  "method_sha256": {
++    "before": "41838b8a717ba98dcdede56d93358bc321f890fd86c25ef7c6a588b03e61b8c4",
++    "after": "5f2e30ba8d45ac4c97da958d09c7ca286a595c381a50fdcfbcd55d17a7177d77"
++  },
++  "samples": {
++    "before": [
++      {
++        "cpu_seconds": 0.09375,
++        "wall_seconds": 0.08552900000358932,
++        "process_cycles": 230013080
++      },
++      {
++        "cpu_seconds": 0.09375,
++        "wall_seconds": 0.09135560000140686,
++        "process_cycles": 245683632
++      },
++      {
++        "cpu_seconds": 0.109375,
++        "wall_seconds": 0.10598759999265894,
++        "process_cycles": 285055004
++      },
++      {
++        "cpu_seconds": 0.09375,
++        "wall_seconds": 0.09783890000835527,
++        "process_cycles": 263082660
++      },
++      {
++        "cpu_seconds": 0.09375,
++        "wall_seconds": 0.09207719999540132,
++        "process_cycles": 247474536
++      }
++    ],
++    "after": [
++      {
++        "cpu_seconds": 0.015625,
++        "wall_seconds": 0.00546790000225883,
++        "process_cycles": 14602968
++      },
++      {
++        "cpu_seconds": 0.0,
++        "wall_seconds": 0.004982400001608767,
++        "process_cycles": 13289604
++      },
++      {
++        "cpu_seconds": 0.0,
++        "wall_seconds": 0.0048790000000735745,
++        "process_cycles": 13022240
++      },
++      {
++        "cpu_seconds": 0.015625,
++        "wall_seconds": 0.005006000006687827,
++        "process_cycles": 13357664
++      },
++      {
++        "cpu_seconds": 0.015625,
++        "wall_seconds": 0.004816400003619492,
++        "process_cycles": 12875648
++      }
++    ]
++  },
++  "median_cpu_seconds": {
++    "before": 0.09375,
++    "after": 0.015625
++  },
++  "process_time_caveat": "Windows process-time ticks can round short queries to zero; no percentage is inferred from those ticks",
++  "median_process_cycles": {
++    "before": 247474536,
++    "after": 13289604
++  },
++  "median_wall_seconds": {
++    "before": 0.09207719999540132,
++    "after": 0.004982400001608767
++  },
++  "extracted_text_chars_materialized": {
++    "before": 20971520,
++    "after": 0
++  },
++  "compiler_flags": "Standard CPython3.12 runtime and installed SQLite/SQLAlchemy; no new native compilation, affinity or power changes",
++  "cpu_cycle_reduction_percent": 94.63,
++  "wall_time_reduction_percent": 94.59
++}
+diff --git a/.avx1/measurements/performance-20261119.json b/.avx1/measurements/performance-20261119.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f42f7ad6aca33a024777fdc0d29d72ec189eadb3
+--- /dev/null
++++ b/.avx1/measurements/performance-20261119.json
+@@ -0,0 +1,143 @@
++{
++  "scope": "Synthetic fixtures on E5-2697 v2; batched process CPU medians overcome Windows clock granularity; no private data or model inference",
++  "source_before": "97ef89cab11eb39ffd34a0183eefd5b7f45d83db",
++  "source_after": "68d47cde8fd62e3e810c2b0dd324784cba1343c5",
++  "disabled_compaction": {
++    "before": {
++      "median_cpu_ns": 58593750.0,
++      "sample_cpu_ns": [
++        58593750.0,
++        58593750.0,
++        58593750.0,
++        60546875.0,
++        58593750.0,
++        58593750.0,
++        56640625.0
++      ],
++      "sql_reads_per_call": 1.0,
++      "batch_loops": 8,
++      "function_sha256": "abb7b04dcf4517d245e578b7f65eb879e3ed0d9bd1e8a32b1bc9065ab9bde04c"
++    },
++    "after": {
++      "median_cpu_ns": 566.2441253662109,
++      "sample_cpu_ns": [
++        566.2441253662109,
++        596.0464477539062,
++        566.2441253662109,
++        566.2441253662109,
++        536.4418029785156,
++        596.0464477539062,
++        566.2441253662109
++      ],
++      "sql_reads_per_call": 0.0,
++      "batch_loops": 524288,
++      "function_sha256": "aafc84628744014d95624cd9c7db3d71e7bae35aaeacc4ce6beca000cc61c88e"
++    },
++    "synthetic_history_bytes": 15756981,
++    "limit": "Real source functions with a controlled SQLite message-map adapter; not a live HTTP latency test"
++  },
++  "tool_json": {
++    "before": {
++      "median_cpu_ns": 39062500.0,
++      "sample_cpu_ns": [
++        37109375.0,
++        39062500.0,
++        42968750.0,
++        39062500.0,
++        41015625.0,
++        39062500.0,
++        41015625.0
++      ],
++      "characters": 554601,
++      "bytes": 554601,
++      "batch_loops": 8
++    },
++    "after": {
++      "median_cpu_ns": 5371093.75,
++      "sample_cpu_ns": [
++        5126953.125,
++        5371093.75,
++        5371093.75,
++        5371093.75,
++        5126953.125,
++        5371093.75,
++        5371093.75
++      ],
++      "characters": 194593,
++      "bytes": 194593,
++      "batch_loops": 64
++    },
++    "cpu_reduction_percent": 86.25,
++    "bytes_reduction_percent": 64.91297347101789
++  },
++  "hardware": {
++    "cpu": "2x Xeon E5-2697 v2; 8 visible cores per socket; AVX/F16C; AVX2/FMA unavailable",
++    "ram": "16 x 16 GiB DDR3-1866 reported by Windows",
++    "gpu": "Tesla P40 24 GiB, PCIe 3.0 x16, TCC",
++    "runtime": {
++      "torch": "2.14.0+cpu",
++      "torch_threads": 16,
++      "torch_interop_threads": 16,
++      "onnxruntime": "1.26.0",
++      "onnx_providers": [
++        "AzureExecutionProvider",
++        "CPUExecutionProvider"
++      ]
++    }
++  },
++  "decisions": [
++    {
++      "change": "47cf51eb7 / upstream #34640",
++      "decision": "adopted via upstream",
++      "evidence": "tool_json benchmark; JSON round-trip equality"
++    },
++    {
++      "change": "3a7291ba7 / upstream #34671",
++      "decision": "adopted via upstream",
++      "evidence": "disabled_compaction benchmark; same None result, zero message-map reads"
++    },
++    {
++      "change": "PR #34675",
++      "decision": "reviewed; await isolated transaction/ownership/legacy-row tests",
++      "reason": "changes chat SQL lookup and ownership metadata, outside current upstream"
++    },
++    {
++      "change": "PR #34673",
++      "decision": "reviewed; await cancellation, continuation and multi-model tests",
++      "reason": "moves task IDs and saved response start timestamps"
++    },
++    {
++      "change": "Conduit #1050",
++      "decision": "reviewed; defer isolated mobile validation",
++      "reason": "LRU retains large prepared messages under a 16 MiB character budget; mobile memory/FPS not measured"
++    },
++    {
++      "change": "Cline integration removal",
++      "decision": "applied",
++      "evidence": "removed standalone gateway/client/routes; four SSH-only dependencies gone; CI checks retired-backend routing"
++    },
++    {
++      "change": "compiler flags",
++      "decision": "retain measured compatible profiles",
++      "evidence": "Ivy Bridge AVX/F16C; native O3/LTO; ARMv8-A O3 ThinLTO; no AVX2/FMA on this CPU"
++    },
++    {
++      "change": "additional inference engines",
++      "decision": "existing Python CPU runtime and pinned native Android providers retained",
++      "reason": "WebUI mainly transports data to configured inference services; no matched model benchmark for a runtime replacement"
++    }
++  ],
++  "limits": [
++    "Synthetic CPU measurements do not establish LLM token generation gains.",
++    "No physical Android timing or phone test.",
++    "No changes to Strata, model weights, GPU drivers or private CODE.",
++    "Only relevant listed PRs were semantically reviewed."
++  ],
++  "reproduction": {
++    "python": "Installed CPython 3.12 runtime, standard json/sqlite3, exact source functions extracted through AST",
++    "timing": "Double batch iterations until at least 250 ms of process_time_ns CPU; report median of seven batches per arm",
++    "tool_json_fixture": "{'results': [{'path': f'synthetic/{i}.json', 'status': 'ok', 'details': {'count': i, 'description': 'synthetic output', 'values': list(range(20))}} for i in range(1200)]}",
++    "history_fixture": "{str(i): {'id': str(i), 'parentId': str(i-1) if i else None, 'content': 'synthetic latency measurement '*1024} for i in range(512)}",
++    "history_adapter": "One SQLite in-memory TEXT row storing json.dumps(history_fixture), select and json.loads on each Chats.get_messages_map_by_chat_id call; _load_config returns enable=False; both real get_chat_context_usage functions must return None"
++  }
++}
