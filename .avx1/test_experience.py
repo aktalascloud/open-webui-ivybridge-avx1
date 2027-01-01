@@ -16,7 +16,7 @@ class Experience(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve(strict=True)
         self.scope = xp.digest('synthetic')
         self.chat = xp.digest('chat')
 

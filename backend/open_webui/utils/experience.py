@@ -47,7 +47,7 @@ def digest(value):
 def home(uid):
     from open_webui.env import DATA_DIR
 
-    root = Path(DATA_DIR) / 'agent-memory' / digest(uid)
+    root = Path(DATA_DIR).resolve(strict=True) / 'agent-memory' / digest(uid)
     if root.resolve() != root.absolute() or any((p / '.git').exists() for p in root.parents):
         raise ValueError('Private memory requires a non-repository data directory')
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -56,7 +56,10 @@ def home(uid):
 
 @contextmanager
 def connect(root):
-    db = sqlite3.connect(root / 'experience.sqlite3', timeout=5)
+    path = root.resolve(strict=True) / 'experience.sqlite3'
+    if path.is_symlink() or path.resolve() != path:
+        raise ValueError('Invalid database path')
+    db = sqlite3.connect(path, timeout=5)
     db.row_factory = sqlite3.Row
     try:
         db.execute('PRAGMA secure_delete=ON')
@@ -87,7 +90,7 @@ def export(root, db, scope, kinds=KINDS):
 
     if scope != 'global' and not re.fullmatch('[0-9a-f]{64}', scope):
         raise ValueError('Invalid scope')
-    path = root / scope
+    path = root.resolve(strict=True) / scope
     if path.resolve() != path.absolute():
         raise ValueError('Invalid directory')
     path.mkdir(mode=0o700, exist_ok=True)
