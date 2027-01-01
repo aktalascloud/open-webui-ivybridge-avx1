@@ -1107,13 +1107,15 @@ ENABLE_RESPONSES_API_STATEFUL = os.getenv('ENABLE_RESPONSES_API_STATEFUL', 'Fals
 
 CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = os.getenv('CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE', '')
 
-if CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE == '':
-    CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = None
-else:
+try:
+    CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = int(CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE)
+except ValueError:
+    # Allow for Base64 expansion and keep the default bounded even with an invalid upload limit.
     try:
-        CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = int(CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE)
-    except Exception:
-        CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = None
+        _stream_upload_mb = int(os.getenv('FILE_MAX_SIZE') or os.getenv('RAG_FILE_MAX_SIZE') or '0')
+    except ValueError:
+        _stream_upload_mb = 0
+    CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE = max(_stream_upload_mb, 0) * 1024 * 1024 * 4 // 3 or 32 * 1024 * 1024
 
 
 # Sentence transformers
